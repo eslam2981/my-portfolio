@@ -10,7 +10,8 @@ export default function CompactProjectCard({
   highlights = [],
   technologies = [],
   onOpenCaseStudy,
-  githubUrl
+  githubUrl,
+  demoUrl
 }) {
   return (
     <div className="rounded-3xl bg-[#10131A] border border-white/10 p-3.5 sm:p-8 flex flex-col justify-between gap-6 shadow-xl hover:border-white/20 transition-all">
@@ -21,7 +22,7 @@ export default function CompactProjectCard({
             <span className="hidden sm:inline">{badgeFull}</span>
           </span>
           <span className="px-2 py-0.5 rounded bg-blue-500/10 text-blue-400 text-[10px] font-mono-code border border-blue-500/20 shrink-0 whitespace-nowrap">
-            Verified GitHub
+            Open Source
           </span>
         </div>
 
@@ -36,7 +37,7 @@ export default function CompactProjectCard({
 
         {highlights.length > 0 && (
           <div className="p-3 rounded-xl bg-[#0A0C10] border border-white/[0.06] text-xs font-mono-code text-[#9BA3B4] space-y-1">
-            <div className="text-white font-semibold">Engineered Highlights:</div>
+            <div className="text-white font-semibold">Highlights:</div>
             {highlights.map((highlight, index) => (
               <div key={index} className="text-green-400">
                 ✓ {highlight}
@@ -64,6 +65,9 @@ export default function CompactProjectCard({
           <span>Case Study</span>
         </button>
 
+        {demoUrl && (
+          <a href={demoUrl} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 rounded-xl bg-[#CEFF00] text-[#0A0C10] font-bold text-xs font-mono-code whitespace-nowrap col-span-2 order-first">Live Demo</a>
+        )}
         <a
           href={githubUrl}
           target="_blank"
