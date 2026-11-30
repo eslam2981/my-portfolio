@@ -40,7 +40,7 @@ export default function Capabilities() {
 
           <div className="flex items-center gap-2 lg:self-end shrink-0">
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#161A23] border border-white/10 text-xs font-mono-code text-[#CEFF00]">
-              <span>Verified Skill Matrix</span>
+              <span>Skills</span>
             </div>
           </div>
         </div>
@@ -101,7 +101,7 @@ export default function Capabilities() {
                 {/* Skills list */}
                 <div className="space-y-2.5">
                   {group.skills.map((skill) => {
-                    const isCore = skill.level === 'Core Production';
+                    const isCore = skill.level === 'Strong';
                     const isDiploma = skill.level === 'Diploma Verified';
 
                     return (
@@ -147,7 +147,7 @@ export default function Capabilities() {
 
               {/* Category footer */}
               <div className="mt-5 pt-3.5 border-t border-white/[0.06] flex flex-col xs:flex-row items-start xs:items-center justify-between gap-1 text-[10px] sm:text-[11px] font-mono-code text-[#8E96A7]">
-                <span className="break-words">Status: Fully Verified Curriculum</span>
+                <span className="break-words">Completed training tracks</span>
                 <span className="text-[#CEFF00] shrink-0 font-semibold">{group.skills.length} Demonstrated Areas</span>
               </div>
 
