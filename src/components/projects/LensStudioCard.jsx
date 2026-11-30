@@ -8,8 +8,8 @@ export default function LensStudioCard({ onOpenCaseStudy }) {
       <div className="space-y-3 max-w-2xl min-w-0">
         <div className="flex flex-wrap items-center gap-2">
           <span className="px-2.5 py-1 rounded bg-white/5 border border-white/10 text-[#CEFF00] font-mono-code text-[10px] sm:text-[11px] font-bold whitespace-nowrap">
-            <span className="sm:hidden">PROJECT 03 // SHOWCASE</span>
-            <span className="hidden sm:inline">PROJECT 03 // CREATIVE VISUAL SHOWCASE</span>
+            <span className="sm:hidden">PROJECT 05 // BLOG</span>
+            <span className="hidden sm:inline">PROJECT 05 // PHOTOGRAPHY BLOG</span>
           </span>
           <span className="px-2 py-0.5 rounded bg-green-500/10 text-green-400 text-[10px] font-mono-code flex items-center gap-1.5 shrink-0 whitespace-nowrap">
             <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse"></span>
@@ -22,11 +22,11 @@ export default function LensStudioCard({ onOpenCaseStudy }) {
         </h3>
 
         <p className="text-xs sm:text-sm text-[#9BA3B4] leading-relaxed">
-          An editorial photography and visual storytelling web experience featuring asymmetric typography grids, jitter-free image rendering with strict aspect-ratio containers, and fluid responsiveness from mobile to 4K displays.
+          Arabic photography blog built with React and Tailwind CSS: dark theme, full RTL support, article search and category filters, grid and list views, pagination and dynamic article routes.
         </p>
 
         <div className="flex flex-wrap gap-2 pt-1">
-          {['JavaScript ES6+', 'Modern CSS Grid', 'Vite', 'Zero CLS Layouts', 'Vercel'].map(t => (
+          {['React 18', 'Vite', 'Tailwind CSS', 'React Router DOM', 'Vercel'].map(t => (
             <span key={t} className="px-2.5 py-1 rounded bg-[#0A0C10] text-[11px] font-mono-code text-[#9BA3B4] border border-white/[0.08]">
               {t}
             </span>
