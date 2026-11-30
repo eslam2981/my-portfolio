@@ -3,21 +3,21 @@ import { ExternalLink, BookOpen, Check } from 'lucide-react';
 import { GithubIcon } from './Icons';
 import { portfolioData } from '../data/portfolioData';
 import CaseStudyModal from './CaseStudyModal';
+import freshCartShot from '../assets/1-freshcart.png';
 import { 
   SpheraSimulator, 
   BabyZoneChecklist, 
-  LensStudioCard, 
   CompactProjectCard 
 } from './projects/index';
 
 export default function Projects() {
   const [selectedCaseStudy, setSelectedCaseStudy] = useState(null);
 
-  const spheraProject = portfolioData.projects[0];
-  const babyZoneProject = portfolioData.projects[1];
-  const lensStudioProject = portfolioData.projects[2];
-  const quizMasterProject = portfolioData.projects[3];
-  const nutriPlanProject = portfolioData.projects[4];
+  const byId = (id) => portfolioData.projects.find(p => p.id === id);
+  const spheraProject = byId("sphera-social");
+  const freshCartProject = byId("freshcart");
+  const babyZoneProject = byId("baby-zone-store");
+  const novaShopProject = byId("novashop");
 
   return (
     <section id="work" className="py-16 sm:py-28 relative bg-[#0A0C10] border-t border-white/[0.08]" aria-label="Selected Projects">
@@ -30,25 +30,25 @@ export default function Projects() {
             <div className="flex flex-wrap items-center gap-2 font-mono-code text-[11px] sm:text-xs text-[#CEFF00] mb-2 uppercase tracking-widest">
               <span>01 // Selected Work</span>
               <span className="text-[#8E96A7]">—</span>
-              <span className="text-[#9BA3B4]">Verified Deployed Projects</span>
+              <span className="text-[#9BA3B4]">Selected Projects</span>
             </div>
             <h2 className="font-display-title text-2xl xs:text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight mb-3">
-              Real code. Live deployments.
+              Real code. Live demos.
             </h2>
             <p className="text-xs sm:text-sm md:text-base text-[#9BA3B4] font-normal leading-relaxed">
-              Every project below is an active repository on my GitHub (<strong className="text-white">@eslam2981</strong>) deployed live on Vercel with real users and architecture.
+              Projects I built and deployed on Vercel. Source code is on my GitHub (<strong className="text-white">@eslam2981</strong>).
             </p>
           </div>
 
           <div className="flex items-center gap-2 lg:self-end shrink-0">
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#161A23] border border-white/10 text-xs font-mono-code text-[#10B981]">
               <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse"></span>
-              <span>5 Deployed Applications</span>
+              <span>4 Projects</span>
             </div>
           </div>
         </div>
 
-        {/* Project 01: Sphera Social */}
+        {/* Project 02: Sphera Social */}
         <div className="mb-14 sm:mb-20 rounded-3xl bg-[#10131A] border border-white/10 p-3.5 sm:p-8 lg:p-10 shadow-2xl relative overflow-hidden text-left">
           
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
@@ -154,7 +154,58 @@ export default function Projects() {
 
         </div>
 
-        {/* Project 02: Baby Zone Store */}
+        {/* Project 02: FreshCart */}
+        <div className="mb-14 sm:mb-20 rounded-3xl bg-[#10131A] border border-white/10 p-3.5 sm:p-8 lg:p-10 shadow-2xl relative overflow-hidden text-left">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            <div className="lg:col-span-6 flex flex-col gap-4 sm:gap-5">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="px-2.5 py-1 rounded bg-[#CEFF00]/10 border border-[#CEFF00]/30 text-[#CEFF00] font-mono-code text-[10px] sm:text-[11px] font-bold uppercase whitespace-nowrap">Project 02 // Next.js E-Commerce</span>
+                <span className="px-2.5 py-1 rounded bg-green-500/10 border border-green-500/30 text-green-400 font-mono-code text-[10px] sm:text-[11px] flex items-center gap-1.5 shrink-0 whitespace-nowrap">
+                  <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse"></span>
+                  Live on Vercel
+                </span>
+              </div>
+              <h3 className="font-display-title text-xl xs:text-2xl sm:text-4xl font-extrabold text-white tracking-tight">FreshCart</h3>
+              <p className="text-xs sm:text-base text-[#9BA3B4] leading-relaxed">{freshCartProject.description}</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono-code text-[#9BA3B4]">
+                {freshCartProject.highlights.map(h => (
+                  <div key={h} className="p-2.5 rounded-lg bg-[#0A0C10] border border-white/[0.06] flex items-center gap-2">
+                    <Check className="w-3.5 h-3.5 text-[#CEFF00] shrink-0" />
+                    <span className="break-words">{h}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="flex flex-wrap gap-2 pt-1">
+                {freshCartProject.technologies.map(tech => (
+                  <span key={tech} className="px-2.5 py-1 rounded bg-[#0A0C10] text-xs font-mono-code text-[#F3F5F9] border border-white/10">{tech}</span>
+                ))}
+              </div>
+              <div className="flex flex-col gap-3 pt-4 border-t border-white/[0.08] mt-2">
+                <a href="https://fresh-cart-zone.vercel.app" target="_blank" rel="noreferrer" className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#CEFF00] text-[#0A0C10] font-bold text-xs tracking-wider uppercase transition-all hover:bg-[#d8ff33] whitespace-nowrap">
+                  <ExternalLink className="w-4 h-4 shrink-0" />
+                  <span>Launch Live App</span>
+                </a>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <button type="button" onClick={() => setSelectedCaseStudy(freshCartProject)} className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2.5 rounded-xl bg-[#161A23] border border-white/10 text-xs font-mono-code text-white hover:border-[#CEFF00] hover:text-[#CEFF00] transition-colors cursor-pointer whitespace-nowrap">
+                    <BookOpen className="w-4 h-4 text-[#CEFF00] shrink-0" />
+                    <span>Case Study</span>
+                  </button>
+                  <a href="https://github.com/eslam2981/FreshCart-E-Commerce-App" target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2.5 rounded-xl bg-[#0A0C10] border border-white/10 text-xs font-mono-code text-[#9BA3B4] hover:text-white hover:border-white/20 transition-colors whitespace-nowrap">
+                    <GithubIcon className="w-4 h-4 shrink-0" />
+                    <span>GitHub Repo</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div className="lg:col-span-6 w-full min-w-0">
+              <a href="https://fresh-cart-zone.vercel.app" target="_blank" rel="noreferrer" aria-label="Open FreshCart live demo" className="block rounded-2xl overflow-hidden border border-white/10 bg-[#0A0C10]">
+                <img src={freshCartShot} alt="FreshCart home page screenshot" className="w-full h-auto block" loading="lazy" />
+              </a>
+            </div>
+          </div>
+        </div>
+
+        {/* Project 03: Baby Zone Store */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch mb-20 text-left">
           
           {/* Interactive checklist */}
@@ -165,8 +216,8 @@ export default function Projects() {
             <div className="space-y-4">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="px-2.5 py-1 rounded bg-[#CEFF00]/10 border border-[#CEFF00]/30 text-[#CEFF00] font-mono-code text-[10px] sm:text-[11px] font-bold whitespace-nowrap">
-                  <span className="sm:hidden">PROJECT 02 // E-COMMERCE</span>
-                  <span className="hidden sm:inline">PROJECT 02 // KIDS E-COMMERCE</span>
+                  <span className="sm:hidden">PROJECT 03 // E-COMMERCE</span>
+                  <span className="hidden sm:inline">PROJECT 03 // KIDS E-COMMERCE</span>
                 </span>
                 <span className="px-2.5 py-1 rounded bg-green-500/10 border border-green-500/30 text-green-400 font-mono-code text-[10px] sm:text-[11px] flex items-center gap-1.5 shrink-0 whitespace-nowrap">
                   <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse"></span>
@@ -213,7 +264,7 @@ export default function Projects() {
                 <span>Visit Live Store</span>
               </a>
 
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-1 gap-2.5">
                 <button
                   type="button"
                   onClick={() => setSelectedCaseStudy(babyZoneProject)}
@@ -223,57 +274,28 @@ export default function Projects() {
                   <span>Case Study</span>
                 </button>
 
-                <a
-                  href="https://github.com/eslam2981/baby-zone-store"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2.5 rounded-xl bg-[#0A0C10] border border-white/10 text-xs font-mono-code text-[#9BA3B4] hover:text-white transition-colors whitespace-nowrap"
-                >
-                  <GithubIcon className="w-4 h-4 shrink-0" />
-                  <span>GitHub Repo</span>
-                </a>
+                
               </div>
             </div>
           </div>
 
         </div>
 
-        {/* Project 03: Lens Studio */}
-        <LensStudioCard 
-          onOpenCaseStudy={() => setSelectedCaseStudy(lensStudioProject)} 
-        />
-
-        {/* Projects 04 & 05: QuizMaster & NutriPlan */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 text-left">
-          
+        {/* Project 04: NovaShop */}
+        <div className="grid grid-cols-1 gap-8 text-left">
           <CompactProjectCard
-            badgeShort="PROJECT 04 // LOGIC"
-            badgeFull="PROJECT 04 // LOGIC & STATE"
-            title="QuizMaster — Ultimate Trivia"
-            description="Interactive trivia quiz app with dynamic question sequencing, interval countdown timers per question, state machine flow, and defensive lifecycle teardown to prevent memory leaks."
+            badgeShort="PROJECT 04 // FULL-STACK"
+            badgeFull="PROJECT 04 // FULL-STACK E-COMMERCE"
+            title="NovaShop — E-Commerce Storefront"
+            description="E-commerce storefront in React and TypeScript with Tailwind, Framer Motion animations, Zustand cart and wishlist state, and a Node/Express and Prisma backend with role-based access. Source code only, no live demo yet."
             highlights={[
-              "Real-time countdown timer with timeout transitions",
-              "Multi-category questions & dynamic score analytics"
+              "Cart and wishlist state with Zustand",
+              "Role-based access control for shoppers and admins"
             ]}
-            technologies={['React', 'JavaScript ES6+', 'Tailwind CSS', 'Timer APIs', 'State Machine']}
-            onOpenCaseStudy={() => setSelectedCaseStudy(quizMasterProject)}
-            githubUrl="https://github.com/eslam2981/QuizMaster---The-Ultimate-Trivia-Challenge"
+            technologies={['React', 'TypeScript', 'Tailwind CSS', 'Zustand', 'Node.js', 'Prisma']}
+            onOpenCaseStudy={() => setSelectedCaseStudy(novaShopProject)}
+            githubUrl="https://github.com/eslam2981/NovaShop"
           />
-
-          <CompactProjectCard
-            badgeShort="PROJECT 05 // HEALTH"
-            badgeFull="PROJECT 05 // PRODUCTIVITY & HEALTH"
-            title="NutriPlan — Fitness & Nutrition"
-            description="Food, nutrition, and workout planning app featuring automated calorie and macronutrient breakdown (proteins, carbs, fats), visual ratios, and workout goal tracking with local persistence."
-            highlights={[
-              "Instant macro breakdown calculations (Carbs/Protein/Fat)",
-              "Custom workout routines with persistent LocalStorage"
-            ]}
-            technologies={['React', 'JavaScript ES6+', 'Tailwind CSS', 'LocalStorage', 'Analytics UI']}
-            onOpenCaseStudy={() => setSelectedCaseStudy(nutriPlanProject)}
-            githubUrl="https://github.com/eslam2981/nutriplan-fitness"
-          />
-
         </div>
 
       </div>
