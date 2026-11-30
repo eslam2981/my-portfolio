@@ -139,7 +139,7 @@ export function useLikePostMutation(postId: string) {
                 href="#contact"
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#161A23] border border-white/10 text-white font-semibold text-sm hover:bg-[#1E2330] hover:border-white/20 transition-all active:scale-[0.98] w-full sm:w-auto"
               >
-                <span>Initiate Dialogue</span>
+                <span>Contact Me</span>
                 <ArrowUpRight className="w-4 h-4 text-[#9BA3B4] shrink-0" aria-hidden="true" />
               </a>
             </div>
@@ -147,7 +147,7 @@ export function useLikePostMutation(postId: string) {
             {/* Tech stack */}
             <div className="pt-2">
               <span className="text-xs font-mono-code uppercase tracking-wider text-[#8E96A7] block mb-2.5">
-                Verified Production Tech Stack:
+                Main Tech Stack:
               </span>
               <div className="flex flex-wrap gap-1.5 sm:gap-2">
                 {[
@@ -240,7 +240,7 @@ export function useLikePostMutation(postId: string) {
                     </div>
 
                     <p className="text-xs text-[#F3F5F9] leading-relaxed pt-1">
-                      "Building responsive frontend feeds with React 19 & TanStack Query. Optimistic state updates ensure sub-50ms interaction feedback!"
+                      "Building responsive frontend feeds with React 19 & TanStack Query. Optimistic updates keep likes and comments feeling instant."
                     </p>
 
                     {/* Post actions */}
@@ -277,7 +277,7 @@ export function useLikePostMutation(postId: string) {
                   <div className="grid grid-cols-1 xs:grid-cols-2 gap-2 text-[10px] sm:text-[11px] font-mono-code text-left">
                     <div className="p-2 rounded bg-[#0A0C10]/60 border border-white/[0.04]">
                       <span className="text-[#8E96A7] block">Optimistic Feedback:</span>
-                      <span className="text-[#CEFF00] font-medium">Sub-50ms Reaction</span>
+                      <span className="text-[#CEFF00] font-medium">Optimistic Reaction</span>
                     </div>
                     <div className="p-2 rounded bg-[#0A0C10]/60 border border-white/[0.04]">
                       <span className="text-[#8E96A7] block">Cache Strategy:</span>
@@ -590,7 +590,7 @@ export function useLikePostMutation(postId: string) {
 
               {/* Card footer */}
               <div className="mt-4 pt-3 border-t border-white/[0.06] flex flex-col xs:flex-row items-start xs:items-center justify-between gap-1 text-[10px] sm:text-[11px] font-mono-code text-[#8E96A7]">
-                <span>Status: Verified Architecture</span>
+                <span>Demo preview</span>
                 <span className="text-[#CEFF00]">GitHub: eslam2981</span>
               </div>
 
