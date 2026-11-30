@@ -50,6 +50,23 @@ export const portfolioData = {
 
   projects: [
     {
+      id: "freshcart", index: "04", name: "FreshCart", year: "2026", badge: "Next.js E-Commerce",
+      tagline: "Grocery store with catalog, filters, cart and login",
+      category: "Full E-Commerce Application",
+      technologies: ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS v4", "NextAuth"],
+      status: "Live on Vercel", statusType: "live",
+      description: "Online grocery store built with Next.js 16 (App Router), React 19, TypeScript and Tailwind CSS v4. Catalog with category and brand filters, search, sorting and pagination, product pages with reviews, cart, and NextAuth login, connected to a REST API.",
+      highlights: ["Category, brand and sort filters with server-side pagination", "Product pages with image gallery and reviews", "Cart and authentication with NextAuth", "Typed API layer in TypeScript"],
+      caseStudy: {
+        summary: "A grocery storefront that exercises the Next.js App Router, authentication and a real REST API.",
+        problem: "Shopping apps need fast filtering, a reliable cart and a clear login flow.",
+        role: "Built the app end to end on the frontend: pages, components, data fetching, auth and styling.",
+        techDecisions: [], challenges: [],
+        metrics: [],
+        links: { code: "https://github.com/eslam2981/FreshCart-E-Commerce-App", demo: "https://fresh-cart-zone.vercel.app", isDemoPlaceholder: false }
+      }
+    },
+    {
       id: "sphera-social",
       index: "01",
       name: "Sphera Social",
@@ -69,14 +86,14 @@ export const portfolioData = {
         "React Router v7", 
         "JWT Decode"
       ],
-      status: "Live on Vercel • Active Production Project",
+      status: "Live on Vercel",
       statusType: "live",
       description: "A feature-rich social media web application built with React, TypeScript, and TanStack Query. Features secure JWT authentication, infinite-scroll newsfeed, post creation with image uploads, real-time optimistic reactions, interactive comments, user profiles with cover banners, friend connection workflows, and full dark mode.",
       highlights: [
-        "Infinite-scroll newsfeed with TanStack Query caching and sub-50ms optimistic UI reactions",
-        "Robust JWT authentication flow with client-side form validation using Zod and React Hook Form",
+        "Infinite-scroll newsfeed with TanStack Query caching and optimistic UI reactions",
+        "JWT authentication flow with client-side form validation using Zod and React Hook Form",
         "Interactive post reactions, nested comments thread, follow/unfollow and saved posts repository",
-        "Comprehensive user profile views with cover banners, custom avatars, and personal post history",
+        "User profile views with cover banners, custom avatars, and personal post history",
         "First-class dark mode support with automatic system-preference detection and manual toggling"
       ],
       caseStudy: {
@@ -136,7 +153,7 @@ export const portfolioData = {
         "LocalStorage Sync", 
         "Lucide React"
       ],
-      status: "Live on Vercel • Deployed Application",
+      status: "Live on Vercel",
       statusType: "live",
       description: "A specialized kids and maternity e-commerce platform featuring 17 age-targeted product categories, an interactive Hospital Bag Checklist with live progress tracking, a 4-stage live order tracking system, quick-view product modals, and reactive cart management with free shipping progress meter.",
       highlights: [
@@ -179,151 +196,26 @@ export const portfolioData = {
           { label: "Catalog Breadth", value: "17 Age Categories" }
         ],
         links: {
-          code: "https://github.com/eslam2981/baby-zone-store",
+          code: "",
           demo: "https://baby-zone-store.vercel.app",
           isDemoPlaceholder: false
         }
       }
     },
     {
-      id: "lens-studio",
-      index: "03",
-      name: "Lens Studio",
-      year: "2025",
-      badge: "Creative Visual Showcase",
-      tagline: "Editorial Photography & Visual Experience Web Application",
-      category: "Creative Web Experience",
-      technologies: [
-        "JavaScript (ES6+)", 
-        "Modern CSS3", 
-        "Vite", 
-        "Responsive Design", 
-        "Vercel"
-      ],
-      status: "Live on Vercel • Deployed Application",
-      statusType: "live",
-      description: "An editorial photography and creative studio showcase highlighting asymmetric typography, smooth gallery interactions, dynamic visual lighting adjustments, and responsive image presentation.",
-      highlights: [
-        "Editorial asymmetrical grid layouts showcasing visual portfolio items",
-        "High-performance image loading with reserved aspect-ratio dimensions to prevent layout shifts",
-        "Fluid responsive design adapting gracefully from mobile phones to high-DPI displays",
-        "Clean, semantic modern frontend architecture built with Vite"
-      ],
+      id: "novashop", index: "04", name: "NovaShop", year: "2026", badge: "Full-Stack E-Commerce",
+      tagline: "E-commerce storefront with role-based access",
+      category: "Full-Stack Web Application",
+      technologies: ["React", "TypeScript", "Tailwind CSS", "Framer Motion", "Zustand", "Node.js", "Prisma"],
+      status: "Source on GitHub", statusType: "live",
+      description: "E-commerce storefront built with React and TypeScript, Tailwind CSS and Framer Motion animations, Zustand for cart and wishlist state, and a Node/Express and Prisma backend with role-based access control. Source code only, no live demo yet.",
+      highlights: ["Cart and wishlist state with Zustand", "Role-based access for shoppers and admins", "Animated dark-mode UI with Framer Motion"],
       caseStudy: {
-        summary: "A focused creative-development project exploring editorial web design, subtle typography hierarchy, and visual storytelling.",
-        problem: "Creative portfolios often suffer from sluggish image rendering and cluttered interfaces that distract from visual content.",
-        role: "Creative Developer — Concept design, typography pairing, CSS architecture, and deployment.",
-        techDecisions: [
-          {
-            tech: "Modern CSS Grid & Flexbox",
-            rationale: "Engineered responsive magazine-style layouts with clean negative space and zero layout shift."
-          }
-        ],
-        challenges: [
-          {
-            challenge: "Preventing Layout Shifts (CLS)",
-            solution: "Defined strict aspect-ratio containers and image load handlers for jitter-free viewing."
-          }
-        ],
-        metrics: [
-          { label: "Deployment", value: "Live on Vercel" },
-          { label: "CLS Target", value: "0.0 Layout Shift" }
-        ],
-        links: {
-          code: "https://github.com/eslam2981/lens-studio",
-          demo: "https://lens-studio-alpha.vercel.app",
-          isDemoPlaceholder: false
-        }
-      }
-    },
-    {
-      id: "quiz-master",
-      index: "04",
-      name: "QuizMaster — Ultimate Trivia",
-      year: "2026",
-      badge: "Logic & State Handling",
-      tagline: "Interactive Trivia Quiz App with Dynamic Flow, Live Timer & Score Tracking",
-      category: "Logic-Driven Web App",
-      technologies: ["React", "JavaScript (ES6+)", "Tailwind CSS", "Timer APIs", "State Machines"],
-      status: "Verified GitHub Project",
-      statusType: "live",
-      description: "An interactive trivia quiz application engineered with dynamic question flow, score tracking, multiple categories and difficulty levels, with a live countdown timer per question and instant tactical feedback.",
-      highlights: [
-        "Interval-based countdown timer per question with automatic timeout handling",
-        "Multiple categories and difficulty levels with randomized question sequencing",
-        "Responsive, replayable UI with instant feedback and animated final score summary",
-        "Defensive interval cleanup to prevent memory leaks on component unmount"
-      ],
-      caseStudy: {
-        summary: "Engineered to master state-machine transitions, timer lifecycles, and algorithmic question sequencing in React.",
-        problem: "Timed quizzes often suffer from timer drift, interval memory leaks, and brittle score tracking on rapid user clicking.",
-        role: "Frontend Developer — State architecture, timer loops, feedback animations, and responsive layout.",
-        techDecisions: [
-          {
-            tech: "React & Custom Hooks",
-            rationale: "Encapsulated countdown timer logic into reusable hooks with strict interval cleanup routines."
-          }
-        ],
-        challenges: [
-          {
-            challenge: "Memory Leak Prevention",
-            solution: "Defensive cleanup lifecycle hooks ensuring no dangling interval timers persist."
-          }
-        ],
-        metrics: [
-          { label: "Timer Precision", value: "Defensive Interval Teardown" },
-          { label: "Difficulty Tiers", value: "Multi-Category Matrix" }
-        ],
-        links: {
-          code: "https://github.com/eslam2981/QuizMaster---The-Ultimate-Trivia-Challenge",
-          demo: "https://github.com/eslam2981/QuizMaster---The-Ultimate-Trivia-Challenge",
-          isDemoPlaceholder: false
-        }
-      }
-    },
-    {
-      id: "nutriplan",
-      index: "05",
-      name: "NutriPlan — Fitness & Nutrition",
-      year: "2026",
-      badge: "Health & Analytics Web App",
-      tagline: "Food, Nutrition & Fitness Planner with Macro Breakdown & Workout Tracker",
-      category: "Productivity & Health Web App",
-      technologies: ["React", "JavaScript", "Tailwind CSS", "LocalStorage", "Data Visualization"],
-      status: "Verified GitHub Project",
-      statusType: "live",
-      description: "A comprehensive nutrition and fitness planning application to track daily meals, macronutrients, and custom workout goals. Features automatic calorie breakdown, macro ratio visualization, and workout progress tracking.",
-      highlights: [
-        "Automated calorie and macronutrient breakdown (proteins, carbs, fats)",
-        "Workout planner with progress tracking across custom fitness milestones",
-        "Intuitive macro distribution charts and responsive daily log interface",
-        "Local persistence for meal records and training routines"
-      ],
-      caseStudy: {
-        summary: "Created to help users monitor caloric intake and exercise routines through a clear, intuitive visual interface.",
-        problem: "Fitness trackers are often bloated with ads and paywalls; NutriPlan provides an instant, clean, zero-clutter planning tool.",
-        role: "Frontend Developer — Full architecture, calculation engine, and responsive UI.",
-        techDecisions: [
-          {
-            tech: "React State & LocalStorage",
-            rationale: "Instant client-side calculation of macro distributions with zero server latency."
-          }
-        ],
-        challenges: [
-          {
-            challenge: "Real-Time Macro Math Calculation",
-            solution: "Optimized aggregation reducers calculating nutritional percentages in real time."
-          }
-        ],
-        metrics: [
-          { label: "Macro Tracking", value: "Carbs / Protein / Fats" },
-          { label: "Architecture", value: "Modular React Components" }
-        ],
-        links: {
-          code: "https://github.com/eslam2981/nutriplan-fitness",
-          demo: "https://github.com/eslam2981/nutriplan-fitness",
-          isDemoPlaceholder: false
-        }
+        summary: "A larger TypeScript project that pairs a React storefront with a Node backend.",
+        problem: "Stores need separate experiences and permissions for shoppers and admins.",
+        role: "Frontend and backend work: UI, state management and access control.",
+        techDecisions: [], challenges: [], metrics: [],
+        links: { code: "https://github.com/eslam2981/NovaShop", demo: "", isDemoPlaceholder: false }
       }
     }
   ],
@@ -344,21 +236,21 @@ export const portfolioData = {
       category: "Front-End Core & Modern React",
       summary: "Modern React 19, TypeScript, and state architectures.",
       skills: [
-        { name: "React 19", level: "Core Production", evidence: "Sphera Social, Baby Zone, NutriPlan, QuizMaster" },
-        { name: "TypeScript", level: "Core Production", evidence: "Sphera Social (100% typed contracts & Zod)" },
-        { name: "TanStack Query v5", level: "Core Production", evidence: "Sphera Social infinite feed, cache & mutations" },
-        { name: "JavaScript (ES6+)", level: "Core Production", evidence: "DOM APIs, Async, Closures, Algorithms" },
-        { name: "HTML5 & CSS3 Semantic Layouts", level: "Core Production", evidence: "Clean landmarks, responsive flexbox & grid" }
+        { name: "React 19", level: "Strong", evidence: "Sphera Social, Baby Zone, FreshCart" },
+        { name: "TypeScript", level: "Strong", evidence: "Sphera Social (100% typed contracts & Zod)" },
+        { name: "TanStack Query v5", level: "Strong", evidence: "Sphera Social infinite feed, cache & mutations" },
+        { name: "JavaScript (ES6+)", level: "Strong", evidence: "DOM APIs, Async, Closures, Algorithms" },
+        { name: "HTML5 & CSS3 Semantic Layouts", level: "Strong", evidence: "Clean landmarks, responsive flexbox & grid" }
       ]
     },
     {
       category: "Styling & UI Systems",
       summary: "Tailwind CSS v4, component systems, and responsive design.",
       skills: [
-        { name: "Tailwind CSS (v3 / v4)", level: "Core Production", evidence: "Sphera Social, Baby Zone, Portfolio" },
-        { name: "Framer Motion & Micro-Interactions", level: "Core Production", evidence: "Sphera Social animations & feed" },
-        { name: "HeroUI & Component Systems", level: "Core Production", evidence: "Sphera Social modal, dropdown & nav components" },
-        { name: "Responsive & Touch-First Design", level: "Core Production", evidence: "Mobile-first testing (320px to 4K)" },
+        { name: "Tailwind CSS (v3 / v4)", level: "Strong", evidence: "Sphera Social, Baby Zone, Portfolio" },
+        { name: "Framer Motion & Micro-Interactions", level: "Strong", evidence: "Sphera Social animations & feed" },
+        { name: "HeroUI & Component Systems", level: "Strong", evidence: "Sphera Social modal, dropdown & nav components" },
+        { name: "Responsive & Touch-First Design", level: "Strong", evidence: "Mobile-first testing (320px to 4K)" },
         { name: "Bootstrap 5", level: "Diploma Verified", evidence: "Route Academy responsive coursework" }
       ]
     },
@@ -366,9 +258,9 @@ export const portfolioData = {
       category: "Tools, Routing & Delivery",
       summary: "Developer experience, version control, and production deployment.",
       skills: [
-        { name: "React Router DOM v7", level: "Core Production", evidence: "Sphera Social, Baby Zone SPA navigation" },
-        { name: "Git, GitHub & Postman", level: "Core Production", evidence: "Active GitHub profile (github.com/eslam2981)" },
-        { name: "Vercel Cloud Deployment", level: "Core Production", evidence: "Live deployed SPAs with SPA rewrites" },
+        { name: "React Router DOM v7", level: "Strong", evidence: "Sphera Social, Baby Zone SPA navigation" },
+        { name: "Git, GitHub & Postman", level: "Strong", evidence: "Active GitHub profile (github.com/eslam2981)" },
+        { name: "Vercel Cloud Deployment", level: "Strong", evidence: "Live deployed SPAs with SPA rewrites" },
         { name: "DEPI & Route Academy", level: "Certified Tracks", evidence: "MCIT DEPI (2025) & Route Diploma" }
       ]
     }
@@ -385,7 +277,7 @@ export const portfolioData = {
       number: "02",
       title: "Defensive State & Zero Perceived Latency",
       tagline: "Optimistic updates, smart query caching, and resilient error recovery.",
-      description: "In Sphera Social and commercial applications, users expect sub-50ms feedback. Using TanStack Query, optimistic mutations, and defensive lifecycles, interfaces feel instantaneous while handling failures gracefully."
+      description: "In Sphera Social, users expect instant feedback. Using TanStack Query, optimistic mutations, and defensive lifecycles, interfaces feel instantaneous while handling failures gracefully."
     },
     {
       number: "03",
@@ -412,7 +304,7 @@ export const portfolioData = {
     paragraphs: [
       "I am currently studying at the Faculty of Computing and Data Science, Alexandria University (2024–2028, GPA 3.66 - Excellent). My academic foundation in Data Structures, Algorithms, and Object-Oriented Programming gives me a technical depth that goes far beyond basic UI styling.",
       "To complement my academic studies with industry-standard engineering practices, I completed the intensive Digital Egypt Pioneers Initiative (DEPI) React Frontend Track (2025) backed by the Egyptian Ministry of Communications (MCIT), alongside specialized training at Route Academy. This dual foundation enables me to bridge theoretical computer science with modern React and TypeScript architecture.",
-      "As a competitive programmer with over 200+ algorithmic problems solved across Codeforces and LeetCode, I approach frontend development with an algorithmic mindset: optimizing re-render lifecycles, managing complex client-side state, and building robust, production-grade applications like Sphera Social, Baby Zone Store, and NutriPlan."
+      "As a competitive programmer with over 200+ algorithmic problems solved across Codeforces and LeetCode, I approach frontend development with an algorithmic mindset: optimizing re-render lifecycles, managing complex client-side state, and building applications like Sphera Social, FreshCart, and Baby Zone Store."
     ],
     educationDetails: {
       university: "Alexandria University",
