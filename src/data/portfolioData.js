@@ -203,19 +203,19 @@ export const portfolioData = {
       }
     },
     {
-      id: "novashop", index: "04", name: "NovaShop", year: "2026", badge: "Full-Stack E-Commerce",
-      tagline: "E-commerce storefront with role-based access",
-      category: "Full-Stack Web Application",
-      technologies: ["React", "TypeScript", "Tailwind CSS", "Framer Motion", "Zustand", "Node.js", "Prisma"],
+      id: "nutriplan", index: "04", name: "NutriPlan", year: "2026", badge: "Nutrition & Recipe App",
+      tagline: "Recipe discovery, nutrition estimates and a daily food log",
+      category: "Front-End Web Application",
+      technologies: ["JavaScript (ES6)", "Tailwind CSS v4", "TheMealDB API", "Open Food Facts API", "LocalStorage"],
       status: "Source on GitHub", statusType: "live",
-      description: "E-commerce storefront built with React and TypeScript, Tailwind CSS and Framer Motion animations, Zustand for cart and wishlist state, and a Node/Express and Prisma backend with role-based access control. Source code only, no live demo yet.",
-      highlights: ["Cart and wishlist state with Zustand", "Role-based access for shoppers and admins", "Animated dark-mode UI with Framer Motion"],
+      description: "Front-end web app for discovering recipes, estimating nutrition per serving and scanning packaged foods by name or barcode. Built with vanilla JavaScript (ES6 modules, OOP classes) and Tailwind CSS v4, using the TheMealDB and Open Food Facts APIs, with a LocalStorage food log. Source code only, no live demo yet.",
+      highlights: ["Recipe search and categories with step-by-step instructions", "Estimated calories and macros per serving", "Product search with Nutri-Score, Eco-Score and NOVA group", "Daily food log with progress bars saved in LocalStorage"],
       caseStudy: {
-        summary: "A larger TypeScript project that pairs a React storefront with a Node backend.",
-        problem: "Stores need separate experiences and permissions for shoppers and admins.",
-        role: "Frontend and backend work: UI, state management and access control.",
+        summary: "A front-end project that combines two public APIs with a modular, class-based JavaScript codebase.",
+        problem: "Planning meals and checking packaged foods usually means switching between several apps.",
+        role: "Built the whole front end: modules, API integration, UI and the local food log.",
         techDecisions: [], challenges: [], metrics: [],
-        links: { code: "https://github.com/eslam2981/NovaShop", demo: "", isDemoPlaceholder: false }
+        links: { code: "https://github.com/eslam2981/nutriplan-fitness", demo: "", isDemoPlaceholder: false }
       }
     }
   ],
