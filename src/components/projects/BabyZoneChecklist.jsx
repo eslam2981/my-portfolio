@@ -99,7 +99,7 @@ export default function BabyZoneChecklist() {
           rel="noreferrer"
           className="text-[#CEFF00] hover:underline flex items-center gap-1 shrink-0 max-w-[140px] sm:max-w-none"
         >
-          <span className="truncate">baby-zone.app</span>
+          <span className="truncate">baby-zone-store.vercel.app</span>
           <ExternalLink className="w-3 h-3 shrink-0" />
         </a>
       </div>
