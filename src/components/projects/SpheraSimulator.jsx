@@ -54,7 +54,7 @@ export default function SpheraSimulator() {
           className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#161A23] border border-white/10 text-[10px] sm:text-[11px] font-mono-code text-[#CEFF00] hover:underline shrink-0 whitespace-nowrap"
           title="sphera-social-amber.vercel.app"
         >
-          <span>sphera-social.app</span>
+          <span>sphera-social-amber.vercel.app</span>
           <ExternalLink className="w-3 h-3 shrink-0" />
         </a>
       </div>
