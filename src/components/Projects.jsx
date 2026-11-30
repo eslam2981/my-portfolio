@@ -17,7 +17,7 @@ export default function Projects() {
   const spheraProject = byId("sphera-social");
   const freshCartProject = byId("freshcart");
   const babyZoneProject = byId("baby-zone-store");
-  const novaShopProject = byId("novashop");
+  const nutriPlanProject = byId("nutriplan");
 
   return (
     <section id="work" className="py-16 sm:py-28 relative bg-[#0A0C10] border-t border-white/[0.08]" aria-label="Selected Projects">
@@ -281,20 +281,20 @@ export default function Projects() {
 
         </div>
 
-        {/* Project 04: NovaShop */}
+        {/* Project 04: NutriPlan */}
         <div className="grid grid-cols-1 gap-8 text-left">
           <CompactProjectCard
-            badgeShort="PROJECT 04 // FULL-STACK"
-            badgeFull="PROJECT 04 // FULL-STACK E-COMMERCE"
-            title="NovaShop — E-Commerce Storefront"
-            description="E-commerce storefront in React and TypeScript with Tailwind, Framer Motion animations, Zustand cart and wishlist state, and a Node/Express and Prisma backend with role-based access. Source code only, no live demo yet."
+            badgeShort="PROJECT 04 // FRONT-END APP"
+            badgeFull="PROJECT 04 // NUTRITION & RECIPE APP"
+            title="NutriPlan — Recipes, Nutrition & Food Log"
+            description="Front-end web app for discovering recipes, estimating nutrition per serving, and scanning packaged foods by name or barcode. Built with vanilla JavaScript (ES6 modules, OOP classes) and Tailwind CSS v4, using the TheMealDB and Open Food Facts APIs, with a LocalStorage food log that tracks daily calories and macros. Source code only, no live demo yet."
             highlights={[
-              "Cart and wishlist state with Zustand",
-              "Role-based access control for shoppers and admins"
+              "Recipe search and categories with step-by-step instructions",
+              "Daily food log with calorie and macro progress bars"
             ]}
-            technologies={['React', 'TypeScript', 'Tailwind CSS', 'Zustand', 'Node.js', 'Prisma']}
-            onOpenCaseStudy={() => setSelectedCaseStudy(novaShopProject)}
-            githubUrl="https://github.com/eslam2981/NovaShop"
+            technologies={['JavaScript (ES6)', 'Tailwind CSS v4', 'TheMealDB API', 'Open Food Facts API', 'LocalStorage']}
+            onOpenCaseStudy={() => setSelectedCaseStudy(nutriPlanProject)}
+            githubUrl="https://github.com/eslam2981/nutriplan-fitness"
           />
         </div>
 
