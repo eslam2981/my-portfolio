@@ -247,7 +247,7 @@ export default function Header({ onReplayIntro }) {
                 onClick={handleCloseMobileMenu}
                 className="w-full py-2.5 sm:py-3 rounded-xl bg-[#CEFF00] text-[#0A0C10] font-bold text-center text-xs sm:text-sm shadow-[0_0_25px_rgba(206,255,0,0.3)] hover:bg-[#d8ff33] transition-all"
               >
-                Initiate Dialogue
+                Contact Me
               </a>
             </div>
           </div>
