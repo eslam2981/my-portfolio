@@ -20,7 +20,7 @@ export default function About() {
               Engineering with scientific depth.
             </h2>
             <p className="text-xs sm:text-sm md:text-base text-[#9BA3B4] font-normal leading-relaxed">
-              Bridging rigorous computer science theory with production-grade frontend engineering and certified industry tracks.
+              Bridging rigorous computer science theory with practical frontend engineering and certified industry tracks.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 lg:self-end shrink-0">
