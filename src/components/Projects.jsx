@@ -7,7 +7,8 @@ import freshCartShot from '../assets/1-freshcart.png';
 import { 
   SpheraSimulator, 
   BabyZoneChecklist, 
-  CompactProjectCard 
+  CompactProjectCard,
+  LensStudioCard
 } from './projects/index';
 
 export default function Projects() {
@@ -18,6 +19,7 @@ export default function Projects() {
   const freshCartProject = byId("freshcart");
   const babyZoneProject = byId("baby-zone-store");
   const nutriPlanProject = byId("nutriplan");
+  const lensStudioProject = byId("lens-studio");
 
   return (
     <section id="work" className="py-16 sm:py-28 relative bg-[#0A0C10] border-t border-white/[0.08]" aria-label="Selected Projects">
@@ -43,7 +45,7 @@ export default function Projects() {
           <div className="flex items-center gap-2 lg:self-end shrink-0">
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#161A23] border border-white/10 text-xs font-mono-code text-[#10B981]">
               <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse"></span>
-              <span>4 Projects</span>
+              <span>5 Projects</span>
             </div>
           </div>
         </div>
@@ -287,7 +289,7 @@ export default function Projects() {
             badgeShort="PROJECT 04 // FRONT-END APP"
             badgeFull="PROJECT 04 // NUTRITION & RECIPE APP"
             title="NutriPlan — Recipes, Nutrition & Food Log"
-            description="Front-end web app for discovering recipes, estimating nutrition per serving, and scanning packaged foods by name or barcode. Built with vanilla JavaScript (ES6 modules, OOP classes) and Tailwind CSS v4, using the TheMealDB and Open Food Facts APIs, with a LocalStorage food log that tracks daily calories and macros. Source code only, no live demo yet."
+            description="Front-end web app for discovering recipes, estimating nutrition per serving, and scanning packaged foods by name or barcode. Built with vanilla JavaScript (ES6 modules, OOP classes) and Tailwind CSS v4, using the TheMealDB and Open Food Facts APIs, with a LocalStorage food log that tracks daily calories and macros."
             highlights={[
               "Recipe search and categories with step-by-step instructions",
               "Daily food log with calorie and macro progress bars"
@@ -295,7 +297,13 @@ export default function Projects() {
             technologies={['JavaScript (ES6)', 'Tailwind CSS v4', 'TheMealDB API', 'Open Food Facts API', 'LocalStorage']}
             onOpenCaseStudy={() => setSelectedCaseStudy(nutriPlanProject)}
             githubUrl="https://github.com/eslam2981/nutriplan-fitness"
+            demoUrl="https://eslam2981.github.io/nutriplan-fitness/"
           />
+        </div>
+
+        {/* Project 05: Lens Studio */}
+        <div className="mt-8">
+          <LensStudioCard onOpenCaseStudy={() => setSelectedCaseStudy(lensStudioProject)} />
         </div>
 
       </div>
