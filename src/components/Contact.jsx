@@ -86,7 +86,7 @@ export default function Contact() {
         <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-12 sm:mb-16 gap-4 sm:gap-6 text-left">
           <div className="max-w-2xl xl:max-w-3xl">
             <div className="flex flex-wrap items-center gap-2 font-mono-code text-[11px] sm:text-xs text-[#CEFF00] mb-2 uppercase tracking-widest">
-              <span>05 // Initiate Dialogue</span>
+              <span>05 // Contact</span>
               <span className="text-[#8E96A7]">—</span>
               <span className="text-[#9BA3B4]">Inquiries & Opportunities</span>
             </div>
@@ -166,7 +166,7 @@ export default function Contact() {
 
                 <div className="flex items-start gap-2 text-[11px] font-mono-code text-[#10B981]">
                   <Check className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-                  <span className="break-all">Verified contact: {contact.email}</span>
+                  <span className="break-all">{contact.email}</span>
                 </div>
               </div>
 
