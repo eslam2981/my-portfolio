@@ -92,7 +92,7 @@ export default function CaseStudyModal({ project, isOpen, onClose }) {
             { id: 'overview', label: 'Overview & Problem' },
             { id: 'architecture', label: 'Architecture & Tech' },
             { id: 'challenges', label: 'Engineering Challenges' },
-            { id: 'status', label: 'Verified Status' }
+            { id: 'status', label: 'Status' }
           ].map((tab) => (
             <button
               key={tab.id}
@@ -179,7 +179,7 @@ export default function CaseStudyModal({ project, isOpen, onClose }) {
 
               <div>
                 <h3 className="font-mono-code text-xs uppercase tracking-wider text-[#CEFF00] mb-2">
-                  Verified Feature Highlights
+                  Feature Highlights
                 </h3>
                 <ul className="space-y-2">
                   {project.highlights?.map((h, idx) => (
@@ -243,10 +243,11 @@ export default function CaseStudyModal({ project, isOpen, onClose }) {
                       rel="noreferrer"
                       className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#CEFF00] text-[#0A0C10] text-xs font-mono-code font-bold hover:bg-[#d8ff33] transition-colors"
                     >
-                      <span>Open Live Vercel App</span>
+                      <span>Open Live Demo</span>
                     </a>
                   )}
 
+                  {caseStudy.links.code && (
                   <a
                     href={caseStudy.links.code}
                     target="_blank"
@@ -256,9 +257,10 @@ export default function CaseStudyModal({ project, isOpen, onClose }) {
                     <GithubIcon className="w-4 h-4 text-[#CEFF00]" />
                     <span>View GitHub Repository</span>
                   </a>
+                  )}
                 </div>
                 <span className="block mt-2 text-[11px] font-mono-code text-[#10B981]">
-                  ✓ Verified active repository on github.com/eslam2981
+                  Source on github.com/eslam2981
                 </span>
               </div>
             </div>
