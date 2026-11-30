@@ -207,15 +207,31 @@ export const portfolioData = {
       tagline: "Recipe discovery, nutrition estimates and a daily food log",
       category: "Front-End Web Application",
       technologies: ["JavaScript (ES6)", "Tailwind CSS v4", "TheMealDB API", "Open Food Facts API", "LocalStorage"],
-      status: "Source on GitHub", statusType: "live",
-      description: "Front-end web app for discovering recipes, estimating nutrition per serving and scanning packaged foods by name or barcode. Built with vanilla JavaScript (ES6 modules, OOP classes) and Tailwind CSS v4, using the TheMealDB and Open Food Facts APIs, with a LocalStorage food log. Source code only, no live demo yet.",
+      status: "Live demo", statusType: "live",
+      description: "Front-end web app for discovering recipes, estimating nutrition per serving and scanning packaged foods by name or barcode. Built with vanilla JavaScript (ES6 modules, OOP classes) and Tailwind CSS v4, using the TheMealDB and Open Food Facts APIs, with a LocalStorage food log.",
       highlights: ["Recipe search and categories with step-by-step instructions", "Estimated calories and macros per serving", "Product search with Nutri-Score, Eco-Score and NOVA group", "Daily food log with progress bars saved in LocalStorage"],
       caseStudy: {
         summary: "A front-end project that combines two public APIs with a modular, class-based JavaScript codebase.",
         problem: "Planning meals and checking packaged foods usually means switching between several apps.",
         role: "Built the whole front end: modules, API integration, UI and the local food log.",
         techDecisions: [], challenges: [], metrics: [],
-        links: { code: "https://github.com/eslam2981/nutriplan-fitness", demo: "", isDemoPlaceholder: false }
+        links: { code: "https://github.com/eslam2981/nutriplan-fitness", demo: "https://eslam2981.github.io/nutriplan-fitness/", isDemoPlaceholder: false }
+      }
+    },
+    {
+      id: "lens-studio", index: "05", name: "Lens Studio (Adasa Blog)", year: "2026", badge: "Photography Blog",
+      tagline: "Arabic RTL photography blog with search, filters and article pages",
+      category: "Front-End Web Application",
+      technologies: ["React 18", "Vite", "Tailwind CSS", "React Router DOM"],
+      status: "Live on Vercel", statusType: "live",
+      description: "Arabic photography blog built with React and Tailwind CSS: dark theme, full RTL support, article search and category filters, grid and list views, pagination, dynamic article routes and a custom 404 page.",
+      highlights: ["Full Arabic and RTL support with a dark theme", "Search and category filtering with grid and list views", "Pagination and dynamic routing for article pages"],
+      caseStudy: {
+        summary: "A content-driven React blog with client-side routing, filtering and pagination.",
+        problem: "A photography blog needs fast browsing and filtering of articles, in Arabic and right to left.",
+        role: "Built the whole front end: components, routing, filtering, pagination and styling.",
+        techDecisions: [], challenges: [], metrics: [],
+        links: { code: "https://github.com/eslam2981/lens-studio", demo: "https://lens-studio-alpha.vercel.app", isDemoPlaceholder: false }
       }
     }
   ],
