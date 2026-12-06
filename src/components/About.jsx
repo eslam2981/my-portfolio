@@ -1,9 +1,11 @@
 import { Award, CheckCircle, GraduationCap, Code2, Trophy } from 'lucide-react';
 import { portfolioData } from '../data/portfolioData';
+import { useTilt } from '../showcase/useTilt';
 import portrait from '../assets/eslam-portrait.jpg?format=webp&w=800&quality=82';
 
 export default function About() {
   const { education, achievements } = portfolioData.developer;
+  const frameRef = useTilt(6);
 
   return (
     <section id="about" className="py-16 sm:py-28 relative bg-[#0A0C10] border-t border-white/[0.08]" aria-label="About and Background">
@@ -78,8 +80,9 @@ export default function About() {
 
           {/* Portrait: starts on the same line as the bio */}
           <div className="lg:col-span-5 reveal">
-            <div className="relative rounded-3xl border border-white/10 bg-[#10131A] p-2.5">
+            <div ref={frameRef} className="frame3d relative rounded-3xl border border-white/10 bg-[#10131A] p-2.5 shadow-[0_40px_80px_-30px_rgba(0,0,0,0.8),0_0_0_1px_rgba(206,255,0,0.04)]">
               <div className="relative aspect-[4/5] rounded-2xl overflow-hidden bg-[#0A0C10] ring-1 ring-[#CEFF00]/20">
+                <div className="frame3d-img absolute inset-0">
                 <img
                   src={portfolioData.developer.photo ?? portrait}
                   alt="Eslam Gamil Ebrahim"
@@ -88,6 +91,8 @@ export default function About() {
                   className="w-full h-full object-cover object-top [filter:saturate(0.95)_brightness(0.97)]"
                   loading="lazy"
                 />
+                </div>
+                <div className="frame3d-sheen absolute inset-0 pointer-events-none" aria-hidden="true" />
                 {/* sinks the bright sky into the page without touching his face */}
                 <div className="absolute inset-0 pointer-events-none shadow-[inset_0_0_70px_rgba(10,12,16,0.55)]" aria-hidden="true" />
                 <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0A0C10]/85 to-transparent pointer-events-none" aria-hidden="true" />

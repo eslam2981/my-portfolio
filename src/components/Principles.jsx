@@ -1,6 +1,16 @@
 import { useState } from 'react';
 import { Target, ShieldAlert, Eye, CodeSquare, Flame, ChevronRight } from 'lucide-react';
 import { portfolioData } from '../data/portfolioData';
+import { useTilt } from '../showcase/useTilt';
+
+function TiltCard({ className, onClick, children }) {
+  const ref = useTilt(3);
+  return (
+    <div ref={ref} className={`tilt-card ${className}`} onClick={onClick}>
+      {children}
+    </div>
+  );
+}
 
 export default function Principles() {
   const [expandedIndex, setExpandedIndex] = useState(0);
@@ -47,7 +57,7 @@ export default function Principles() {
             const isExpanded = expandedIndex === idx;
 
             return (
-              <div
+              <TiltCard
                 key={p.number}
                 className={`p-3.5 sm:p-8 rounded-2xl border transition-all duration-300 cursor-pointer ${
                   isExpanded
@@ -101,7 +111,7 @@ export default function Principles() {
                     </div>
                   </div>
                 </div>
-              </div>
+              </TiltCard>
             );
           })}
         </div>

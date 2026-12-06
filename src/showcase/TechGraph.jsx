@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useMemo, useRef, useState } from 'react';
 import { can3D, isLite, prefersReducedMotion, useIdle, useStage } from './shared';
 import { getSkillGraph } from './skillGraph';
 
@@ -15,6 +15,7 @@ export default function TechGraph({ active, setActive }) {
   const [hostRef, near, visible] = useStage('60% 0px', '140% 0px');
   const idle = useIdle();
   const [pinned, setPinned] = useState(null);
+  const hudRef = useRef([]);
   const [ok] = useState(() => can3D());
   const lite = useMemo(() => isLite(), []);
   const reduced = useMemo(() => prefersReducedMotion(), []);
@@ -43,18 +44,18 @@ export default function TechGraph({ active, setActive }) {
     <div className="reveal grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 mb-10 sm:mb-14 text-left">
       <div
         ref={hostRef}
-        className="lg:col-span-8 relative h-[340px] sm:h-[420px] lg:h-[460px] rounded-3xl border border-white/10 bg-[radial-gradient(ellipse_at_center,rgba(206,255,0,0.045),transparent_62%)] overflow-hidden select-none"
+        className="lg:col-span-8 relative h-[600px] sm:h-[480px] lg:h-[500px] rounded-3xl border border-white/10 bg-[radial-gradient(ellipse_at_center,rgba(206,255,0,0.045),transparent_62%)] overflow-hidden select-none"
         style={{ touchAction: 'pan-y', cursor: 'grab' }}
       >
         {idle && near && (
           <Suspense fallback={null}>
-            <TechGraphCanvas graph={graph} active={active} onHover={onHover} onSelect={onSelect} visible={visible} lite={lite} reduced={reduced} hostRef={hostRef} />
+            <TechGraphCanvas graph={graph} active={active} onHover={onHover} onSelect={onSelect} visible={visible} lite={lite} reduced={reduced} hostRef={hostRef} hudRef={hudRef} />
           </Suspense>
         )}
-        <div className="pointer-events-none absolute left-4 top-3.5 font-mono-code text-[10px] sm:text-[11px] uppercase tracking-widest text-[#8E96A7]">
+        <div ref={(el) => (hudRef.current[0] = el)} className="pointer-events-none absolute left-4 top-3.5 font-mono-code text-[10px] sm:text-[11px] uppercase tracking-widest text-[#8E96A7]">
           skill_graph <span className="text-[#CEFF00]">/</span> {graph.skills.length} nodes
         </div>
-        <div className="pointer-events-none absolute right-4 bottom-3 font-mono-code text-[10px] text-[#8E96A7]">
+        <div ref={(el) => (hudRef.current[1] = el)} className="pointer-events-none absolute right-4 bottom-3 font-mono-code text-[10px] text-[#8E96A7]">
           {lite ? 'tap a node · swipe to rotate' : 'hover a node · drag to rotate'}
         </div>
       </div>

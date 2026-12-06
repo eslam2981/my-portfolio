@@ -110,36 +110,7 @@ export function buildSkillGraph() {
       if (shared.length >= 2 && skills[i].ci !== skills[j].ci && !skills[i].everywhere && !skills[j].everywhere) edges.push({ a: skills[i].id, b: skills[j].id, kind: 'shared', shared });
     }
 
-  // 3D layout: hubs on a tetrahedron, skills on a cap around their hub (deterministic)
-  const tet = [
-    [1, 1, 1],
-    [-1, -1, 1],
-    [-1, 1, -1],
-    [1, -1, -1],
-  ].map((v) => v.map((c) => c / Math.sqrt(3)));
-  hubs.forEach((h, i) => {
-    const d = tet[i % 4];
-    h.pos = [d[0] * 1.25, d[1] * 0.8, d[2] * 1.25];
-  });
-  hubs.forEach((h, hi) => {
-    const mine = skills.filter((s) => s.ci === h.ci);
-    const d = tet[hi % 4];
-    // orthonormal basis around the hub direction
-    const up = Math.abs(d[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0];
-    const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-    const nrm = (v) => {
-      const l = Math.hypot(...v);
-      return v.map((c) => c / l);
-    };
-    const u = nrm(cross(d, up));
-    const w = nrm(cross(d, u));
-    mine.forEach((s, k) => {
-      const a = (k / mine.length) * Math.PI * 2 + hi * 0.7;
-      const rad = 0.46 + (k % 2) * 0.1;
-      const out = 0.28 + (k % 3) * 0.08;
-      s.pos = [0, 1, 2].map((c) => h.pos[c] + d[c] * out + (u[c] * Math.cos(a) + w[c] * Math.sin(a)) * rad);
-    });
-  });
+  layoutGraph({ hubs, skills }, 2);
 
   const byId = Object.fromEntries(nodes.map((n) => [n.id, n]));
   const neighbours = Object.fromEntries(nodes.map((n) => [n.id, new Set()]));
@@ -149,6 +120,61 @@ export function buildSkillGraph() {
   });
   const idByName = Object.fromEntries(skills.map((s) => [s.name, s.id]));
   return { nodes, hubs, skills, edges, byId, neighbours, idByName, projects: all };
+}
+
+/**
+ * Deterministic, overlap-free layout. Clusters sit on a 2×2 grid (wide boxes) or a tall 2×2 (narrow
+ * boxes), facing the camera; skills fan out on an arc AWAY from the centre of the graph so every label
+ * can be written outward (left clusters → labels on the left, right clusters → on the right).
+ * Small z offsets give real depth/parallax without letting nodes slide over each other.
+ * Mutates node.pos / node.out (unit 2D direction for the label) and returns the graph.
+ */
+const HUB_SLOT = [
+  [-1, 1], // CS & Algorithms — top left
+  [1, 1], // Front-End Core — top right
+  [-1, -1], // Styling — bottom left
+  [1, -1], // Tools — bottom right
+];
+export function layoutGraph(graph, aspect = 2) {
+  const narrow = aspect < 1.3;
+  graph.layout = narrow ? 'column' : 'grid';
+  graph.hubs.forEach((h, i) => {
+    const mine = graph.skills.filter((s) => s.ci === h.ci);
+    const n = mine.length;
+    if (narrow) {
+      // phones: one column of clusters; skills split left / right, labels written outward
+      h.pos = [0, (1.5 - i) * 1.3, 0];
+      h.out = [0, 1];
+      const left = Math.ceil(n / 2);
+      mine.forEach((s, k) => {
+        const onLeft = k < left;
+        const m = onLeft ? left : n - left;
+        const j = onLeft ? k : k - left;
+        const t = m === 1 ? 0.5 : j / (m - 1);
+        const dy = (0.5 - t) * 0.72;
+        const dx = (onLeft ? -1 : 1) * (0.62 + 0.1 * (1 - Math.abs(t - 0.5) * 2));
+        s.pos = [dx, h.pos[1] + dy, (k % 3 - 1) * 0.12];
+        s.out = [onLeft ? -1 : 1, 0];
+      });
+      return;
+    }
+    const [cx, cy] = HUB_SLOT[i % 4];
+    h.pos = [cx * 1.42, cy * 0.8, 0];
+    h.out = [0, -1];
+    // the fan opens away from the graph centre
+    const centre = Math.atan2(cy * 0.55, cx);
+    const span = Math.PI * 1.12;
+    mine.forEach((s, k) => {
+      const t = n === 1 ? 0.5 : k / (n - 1);
+      const a = centre - span / 2 + span * t;
+      const r = 0.56 * (k % 2 ? 1.08 : 0.94);
+      const dx = Math.cos(a);
+      const dy = Math.sin(a);
+      s.pos = [h.pos[0] + dx * r, h.pos[1] + dy * r * 0.9, (k % 3 - 1) * 0.16];
+      s.out = [dx, dy];
+    });
+  });
+  return graph;
 }
 
 let cached = null;
