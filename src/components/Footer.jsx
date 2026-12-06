@@ -96,7 +96,7 @@ export default function Footer({ onReplayIntro }) {
           </div>
 
           <div className="flex items-center gap-2">
-            <span>Built with React 19, TypeScript & Tailwind CSS</span>
+            <span>Built with React 19, Three.js & Tailwind CSS</span>
           </div>
         </div>
 

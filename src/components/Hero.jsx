@@ -1,11 +1,23 @@
-import { useState, useEffect } from 'react';
-import { ArrowDown, ArrowUpRight, CheckCircle2, Clock, Globe } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowDown, ArrowUpRight, CheckCircle2, Clock, Globe, Download } from 'lucide-react';
 import { portfolioData } from '../data/portfolioData';
-import RobotStage from './RobotStage';
 import RobotTalk from './RobotTalk';
+import RobotHome from '../robot/RobotHome';
+
+const cairoFmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit' });
+
+/** Live local time in Alexandria (Africa/Cairo), refreshed every 30 s. */
+function useCairoTime() {
+  const [now, setNow] = useState(() => cairoFmt.format(new Date()));
+  useEffect(() => {
+    const id = setInterval(() => setNow(cairoFmt.format(new Date())), 30000);
+    return () => clearInterval(id);
+  }, []);
+  return now;
+}
 
 export default function Hero() {
-  const [cairoTime, setCairoTime] = useState('');
+  const cairoTime = useCairoTime();
 
   return (
     <section
@@ -35,19 +47,22 @@ export default function Hero() {
               <span className="hidden sm:inline">React 19 & Algorithmic Problem Solver</span>
             </div>
 
+            {/* Phones: reserved resting slot for the robot, above the headline */}
+            <RobotHome className="h-56 md:hidden -my-2" />
+
             {/* Headline */}
             <h1 className="font-display-title text-[22px] min-[360px]:text-[26px] sm:text-5xl lg:text-5xl xl:text-6xl font-extrabold tracking-tight text-white leading-[1.2] sm:leading-[1.12] max-w-2xl xl:max-w-3xl break-words">
-              Thoughtful interfaces. <br />
-              <span className="text-[#CEFF00]">Precise engineering.</span>
+              <span data-robot-target data-robot-effect="decode">Thoughtful interfaces.</span> <br />
+              <span className="text-[#CEFF00]" data-robot-target data-robot-effect="ripple">Precise engineering.</span>
             </h1>
 
             {/* Description */}
             <p className="text-xs sm:text-base lg:text-lg text-[#9BA3B4] max-w-xl xl:max-w-2xl font-normal leading-relaxed">
               <span className="sm:hidden">
-                Hi, I'm <strong className="text-white font-semibold">{portfolioData.developer.name}</strong>. Frontend Engineer working in <span className="text-white">React 19</span>, <span className="text-white">TypeScript</span> and <span className="text-white">TanStack Query</span>.
+                Hi, I'm <strong className="text-white font-semibold" data-robot-target data-robot-effect="underline">{portfolioData.developer.name}</strong>. Frontend Engineer working in <span className="text-white">React 19</span>, <span className="text-white">TypeScript</span> and <span className="text-white">TanStack Query</span>.
               </span>
               <span className="hidden sm:inline">
-                Hi, I'm <strong className="text-white font-semibold">{portfolioData.developer.name}</strong>. Computing & Data Science student at Alexandria University and Frontend Engineer specializing in <span className="text-white">React 19</span>, <span className="text-white">TypeScript</span>, and <span className="text-white">TanStack Query</span>, with over 200+ algorithmic problems solved on Codeforces & LeetCode.
+                Hi, I'm <strong className="text-white font-semibold" data-robot-target data-robot-effect="underline">{portfolioData.developer.name}</strong>. Computing & Data Science student at Alexandria University and Frontend Engineer specializing in <span className="text-white">React 19</span>, <span className="text-white">TypeScript</span>, and <span className="text-white">TanStack Query</span>, with 200+ algorithmic problems solved on Codeforces & LeetCode.
               </span>
             </p>
 
@@ -60,7 +75,7 @@ export default function Hero() {
               <span className="text-[#8E96A7] hidden sm:inline">•</span>
               <div className="flex items-center gap-1.5">
                 <Clock className="w-3.5 h-3.5 text-[#9BA3B4] shrink-0" aria-hidden="true" />
-                <span>Local Time: <span className="text-white font-semibold">{cairoTime || 'Egypt (UTC+2)'}</span></span>
+                <span>Local Time: <span className="text-white font-semibold">{cairoTime} <span className="text-[#8E96A7] font-normal">Cairo</span></span></span>
               </div>
               <span className="text-[#8E96A7] hidden sm:inline">•</span>
               <div className="flex items-center gap-1.5">
@@ -73,6 +88,8 @@ export default function Hero() {
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2 w-full sm:w-auto">
               <a
                 href="#work"
+                data-robot-target
+                data-robot-effect="pulse"
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#CEFF00] text-[#0A0C10] font-bold text-sm tracking-wide transition-all hover:bg-[#d8ff33] hover:shadow-[0_0_30px_rgba(206,255,0,0.4)] active:scale-[0.98] w-full sm:w-auto"
               >
                 <span>Explore Live Projects</span>
@@ -81,10 +98,22 @@ export default function Hero() {
 
               <a
                 href="#contact"
+                data-robot-target
+                data-robot-effect="push"
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#161A23] border border-white/10 text-white font-semibold text-sm hover:bg-[#1E2330] hover:border-white/20 transition-all active:scale-[0.98] w-full sm:w-auto"
               >
                 <span>Contact Me</span>
                 <ArrowUpRight className="w-4 h-4 text-[#9BA3B4] shrink-0" aria-hidden="true" />
+              </a>
+
+              <a
+                href="/Eslam_Gamil_Ebrahim_CV.pdf"
+                download="Eslam_Gamil_Ebrahim_CV.pdf"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-transparent border border-white/10 text-[#F3F5F9] font-semibold text-sm hover:border-[#CEFF00]/50 hover:text-[#CEFF00] transition-all active:scale-[0.98] w-full sm:w-auto"
+                aria-label="Download CV (PDF)"
+              >
+                <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Download CV</span>
               </a>
             </div>
 
@@ -119,9 +148,9 @@ export default function Hero() {
 
           </div>
 
-          {/* Robot stage: the 3D character takes this column */}
-          <div className="lg:col-span-5 flex flex-col w-full max-w-full">
-            <RobotStage />
+          {/* Desktop: the robot's resting slot (the 3D overlay itself is mounted once for the whole page) */}
+          <div className="hidden md:flex lg:col-span-5 w-full max-w-full items-center justify-center">
+            <RobotHome className="w-full max-w-[420px] h-[300px] lg:h-[460px]" />
           </div>
 
         </div>

@@ -3,7 +3,7 @@
  * Finger joints live in the GLB as Index1L/Index2L, Middle1L/2L, Ring1L/2L, Thumb1L/2L (and …R).
  * Fingers extend along local -Y; curl = rotation about local +Z (sign per side); spread = about local X.
  */
-import { Euler, Object3D, Quaternion, Vector3 } from 'three';
+import { Euler, Matrix4, Object3D, Quaternion, Vector3 } from 'three';
 
 export type HandPose =
   | 'relax'
@@ -133,6 +133,7 @@ export class ArmIK {
   private l2: number;
   private restDir1 = new Vector3();
   private restDir2 = new Vector3();
+  private m = new Matrix4();
   private v1 = new Vector3();
   private v2 = new Vector3();
   private v3 = new Vector3();

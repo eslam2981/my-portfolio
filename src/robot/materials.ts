@@ -71,9 +71,6 @@ function grainNormal() {
 
 type Recipe = Partial<{
   color: string;
-  emissive: string;
-  emissiveIntensity: number;
-  toneMapped: boolean;
   metalness: number;
   roughness: number;
   clearcoat: number;
@@ -95,12 +92,6 @@ export const FINISHES = {
 };
 export type FinishName = keyof typeof FINISHES;
 export let FINISH: (typeof FINISHES)['graphite'] = FINISHES.titanium; // approved 2026-12-06 02:16
-
-/** Site accent for the robot's light parts (Pharos brass/amber instead of the package lime). */
-export let ACCENT = '#f2b35b';
-export function setRobotAccent(hex: string) {
-  ACCENT = hex;
-}
 export function setRobotFinish(name: FinishName | (typeof FINISHES)['graphite']) {
   FINISH = typeof name === 'string' ? FINISHES[name] ?? FINISHES.titanium : name;
 }
@@ -121,9 +112,6 @@ const RECIPES: Record<string, Recipe> = {
   Gunmetal: { color: '#3a3e46', metalness: 1, roughness: 0.38, clearcoat: 0, envMapIntensity: 1.0, grain: 0.18, anisotropy: 0.45 },
   Satin: { color: '#7d828b', metalness: 1, roughness: 0.3, clearcoat: 0, envMapIntensity: 0.85, grain: 0.12, anisotropy: 0.6 },
   BlackGlass: { color: '#020304', metalness: 0, roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.25, specularIntensity: 1 },
-  // the GLB bakes its light parts in lime: recolour them to the site accent instead of shipping green
-  Lime: { color: '#000000', metalness: 0, roughness: 0.4, emissive: ACCENT, emissiveIntensity: 1.1, toneMapped: false },
-  LimeJoint: { color: '#000000', metalness: 0, roughness: 0.4, emissive: ACCENT, emissiveIntensity: 1.25, toneMapped: false },
 };
 
 /** Swap the GLB materials for tuned MeshPhysicalMaterials (shared per material name). */
@@ -146,11 +134,6 @@ export function tuneMaterials(root: Object3D) {
       mm.clearcoatRoughness = r.clearcoatRoughness ?? 0.3;
       mm.envMapIntensity = r.envMapIntensity ?? 1;
       mm.specularIntensity = r.specularIntensity ?? 1;
-      if (r.emissive) {
-        mm.emissive = new Color(r.emissive);
-        mm.emissiveIntensity = r.emissiveIntensity ?? 1;
-        mm.toneMapped = r.toneMapped ?? true;
-      }
       if (r.anisotropy) {
         mm.anisotropy = r.anisotropy;
         mm.anisotropyRotation = Math.PI / 2;
@@ -169,7 +152,7 @@ export function tuneMaterials(root: Object3D) {
 }
 
 /** Dark studio environment for reflections (no HDR download): one large soft top box, two vertical strips, a faint lime kicker. */
-export function makeStudioEnvScene(accent = ACCENT) {
+export function makeStudioEnvScene(accent = '#CEFF00') {
   const s = new Scene();
   const room = new Mesh(new BoxGeometry(20, 12, 20), new MeshBasicMaterial({ color: new Color('#030405'), side: BackSide }));
   room.position.y = 3;

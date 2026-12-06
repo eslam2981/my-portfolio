@@ -332,7 +332,7 @@ class StrokeFx extends FxHandle {
   private glow: SVGPathElement;
   private len = 1;
   private hl: HTMLDivElement | null = null;
-  constructor(el: HTMLElement, kind: TextEffect, accent: string) {
+  constructor(el: HTMLElement, kind: TextEffect, private accent: string) {
     super(el, kind);
     const NS = 'http://www.w3.org/2000/svg';
     this.svg = document.createElementNS(NS, 'svg');

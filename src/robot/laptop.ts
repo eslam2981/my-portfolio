@@ -46,14 +46,11 @@ export class Laptop {
   private kR = new Vector3();
   tris = 0;
   /** soft code-glow light at the screen: lights the robot's face / lens while it codes */
-  readonly light = new PointLight('#ffe4bd', 0, 0, 2);
+  readonly light = new PointLight('#e4f6c8', 0, 0, 2);
   /** world scale of one laptop unit (set by the overlay each frame) */
   lightScale = 1;
 
-  private accent: string;
-
   constructor(accent = '#CEFF00') {
-    this.accent = accent;
     const { W, D, T, LT } = LAPTOP;
     const alu = new MeshPhysicalMaterial({ color: new Color(FINISH.body), metalness: FINISH.bodyMetal, roughness: FINISH.bodyRough, clearcoat: 0.3, clearcoatRoughness: 0.3, envMapIntensity: FINISH.bodyEnv, specularIntensity: 0.6 }); // same recipe as the robot's Graphite
     const aluDark = new MeshPhysicalMaterial({ color: new Color('#30343b'), metalness: 0.4, roughness: 0.6, envMapIntensity: 0.7 });
@@ -148,8 +145,8 @@ export class Laptop {
   }
 
   private makeCode() {
-    // restrained on-brand palette: accent keywords, soft white/greys, one muted cool accent
-    const pal = [this.accent, '#e6e8ec', '#a9afb9', '#6f7682', '#8a9bb8', '#c9ccd2'];
+    // restrained on-brand palette: lime keywords, soft white/greys, one muted cool accent
+    const pal = ['#CEFF00', '#e6e8ec', '#a9afb9', '#6f7682', '#8a9bb8', '#c9ccd2'];
     let indent = 0;
     for (let i = 0; i < 64; i++) {
       if (i % 9 === 0) indent = 0;
@@ -196,10 +193,10 @@ export class Laptop {
       g.globalAlpha = 1;
       if (i === 14) {
         // active line + blinking caret
-        g.fillStyle = this.accent + '0f';
+        g.fillStyle = 'rgba(206,255,0,.06)';
         g.fillRect(28, y - 1, 484, lh);
         if (this.caret % 1 < 0.55) {
-          g.fillStyle = this.accent;
+          g.fillStyle = '#CEFF00';
           g.fillRect(x, y, 2, 10);
         }
       }
@@ -220,7 +217,7 @@ export class Laptop {
   setGlow(g: number) {
     this.glow = g;
     this.screenMat.emissiveIntensity = 1.15 * g;
-    this.glowMat.color.set(this.accent).multiplyScalar(0.22 * g);
+    this.glowMat.color.set('#CEFF00').multiplyScalar(0.22 * g);
   }
   /** typing 0..1 scrolls the code + moves the caret */
   update(dt: number, typing: number) {

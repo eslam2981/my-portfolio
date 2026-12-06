@@ -1,6 +1,6 @@
 import { Award, CheckCircle, GraduationCap, Code2, Trophy } from 'lucide-react';
 import { portfolioData } from '../data/portfolioData';
-import portrait from '../assets/eslam-portrait.jpg';
+import portrait from '../assets/eslam-portrait.jpg?format=webp&w=800&quality=82';
 
 export default function About() {
   const { education, achievements } = portfolioData.developer;
