@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowDown, ArrowUpRight, CheckCircle2, Clock, Globe } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, CheckCircle2, Clock, Globe, Download } from 'lucide-react';
 import { portfolioData } from '../data/portfolioData';
 import RobotTalk from './RobotTalk';
 import RobotHome from '../robot/RobotHome';
@@ -104,6 +104,16 @@ export default function Hero() {
               >
                 <span>Contact Me</span>
                 <ArrowUpRight className="w-4 h-4 text-[#9BA3B4] shrink-0" aria-hidden="true" />
+              </a>
+
+              <a
+                href="/Eslam_Gamil_Ebrahim_CV.pdf"
+                download="Eslam_Gamil_Ebrahim_CV.pdf"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-transparent border border-white/10 text-[#F3F5F9] font-semibold text-sm hover:border-[#CEFF00]/50 hover:text-[#CEFF00] transition-all active:scale-[0.98] w-full sm:w-auto"
+                aria-label="Download CV (PDF)"
+              >
+                <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Download CV</span>
               </a>
             </div>
 

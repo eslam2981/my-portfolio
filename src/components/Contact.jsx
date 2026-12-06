@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Copy, Check, Send, ArrowUpRight, X } from 'lucide-react';
+import { Copy, Check, Send, ArrowUpRight, X, Loader2, AlertCircle } from 'lucide-react';
 import { GithubIcon, LinkedinIcon } from './Icons';
 import { portfolioData } from '../data/portfolioData';
 import RobotHome from '../robot/RobotHome';
@@ -17,13 +17,16 @@ export default function Contact() {
   });
   const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
+  // 'idle' | 'sending' | 'error'
+  const [sendState, setSendState] = useState('idle');
+  const [honey, setHoney] = useState('');
 
   // Auto-hide success message after 4.5s
   useEffect(() => {
     if (!submitted) return;
     const timer = setTimeout(() => {
       setSubmitted(false);
-    }, 4500);
+    }, 6000);
     return () => clearTimeout(timer);
   }, [submitted]);
 
@@ -55,28 +58,53 @@ export default function Contact() {
     return Object.keys(errs).length === 0;
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (!validate()) return;
-
-    // Open email client with form data
+  const buildMailto = () => {
     const mailtoSubject = encodeURIComponent(formData.subject || `Inquiry from ${formData.name}`);
     const mailtoBody = encodeURIComponent(
       `Hello Eslam,\n\n${formData.message}\n\nFrom: ${formData.name}\nContact Email: ${formData.email}`
     );
-    const mailtoUrl = `mailto:${contact.email}?subject=${mailtoSubject}&body=${mailtoBody}`;
+    return `mailto:${contact.email}?subject=${mailtoSubject}&body=${mailtoBody}`;
+  };
 
-    window.location.href = mailtoUrl;
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (sendState === 'sending') return;
+    if (!validate()) return;
 
-    // Reset form and trigger success banner
-    setFormData({
-      name: '',
-      email: '',
-      subject: '',
-      message: ''
-    });
-    setErrors({});
-    setSubmitted(true);
+    // Honeypot: real visitors never see or fill this field
+    if (honey) {
+      setSubmitted(true);
+      return;
+    }
+
+    setSendState('sending');
+    try {
+      const res = await fetch(`https://formsubmit.co/ajax/${contact.email}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          name: formData.name,
+          email: formData.email,
+          subject: formData.subject || '(no subject)',
+          message: formData.message,
+          _subject: `Portfolio inquiry: ${formData.subject || formData.name}`,
+          _replyto: formData.email,
+          _template: 'table',
+          _captcha: 'false',
+          _honey: ''
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      const ok = res.ok && String(data.success) !== 'false';
+      if (!ok) throw new Error(data.message || 'Request failed');
+
+      setFormData({ name: '', email: '', subject: '', message: '' });
+      setErrors({});
+      setSendState('idle');
+      setSubmitted(true);
+    } catch {
+      setSendState('error');
+    }
   };
 
   return (
@@ -219,11 +247,22 @@ export default function Contact() {
                 Compose a Message
               </h3>
               <p className="text-xs text-[#9BA3B4] font-mono-code">
-                Submissions automatically format a draft in your local email client. No third-party tracking or fake delivery claims.
+                Messages are delivered straight to my inbox, no email app needed.
               </p>
             </div>
 
-            <form onSubmit={handleSubmit} noValidate className="space-y-5">
+            <form onSubmit={handleSubmit} noValidate className="space-y-5" aria-busy={sendState === 'sending'}>
+              {/* Honeypot (spam trap), hidden from people and screen readers */}
+              <input
+                type="text"
+                name="_honey"
+                value={honey}
+                onChange={(e) => setHoney(e.target.value)}
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                className="hidden"
+              />
               
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {/* Name */}
@@ -335,16 +374,35 @@ export default function Contact() {
                   type="submit"
                   data-robot-target
                   data-robot-effect="pulse"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#CEFF00] text-[#0A0C10] font-bold text-xs tracking-wider uppercase transition-all hover:bg-[#d8ff33] hover:shadow-[0_0_25px_rgba(206,255,0,0.35)] active:scale-[0.98]"
+                  disabled={sendState === 'sending'}
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#CEFF00] text-[#0A0C10] font-bold text-xs tracking-wider uppercase transition-all hover:bg-[#d8ff33] hover:shadow-[0_0_25px_rgba(206,255,0,0.35)] active:scale-[0.98] disabled:opacity-70 disabled:cursor-wait"
                 >
-                  <Send className="w-4 h-4" />
-                  <span>Open in Email App</span>
+                  {sendState === 'sending' ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Send className="w-4 h-4" />
+                  )}
+                  <span>{sendState === 'sending' ? 'Sending…' : 'Send Message'}</span>
                 </button>
 
                 <span className="text-[11px] font-mono-code text-[#8E96A7]">
                   Direct delivery to: {contact.email}
                 </span>
               </div>
+
+              {/* Error banner, with the email-app route as a backup */}
+              {sendState === 'error' && (
+                <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-xs font-mono-code text-red-300 flex items-start gap-3" role="alert">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <p className="leading-relaxed">
+                    The message couldn&apos;t be sent right now.{' '}
+                    <a href={buildMailto()} className="underline text-white hover:text-[#CEFF00]">
+                      Open it in your email app instead
+                    </a>{' '}
+                    or email {contact.email} directly.
+                  </p>
+                </div>
+              )}
 
               {/* Feedback banner */}
               <div
@@ -356,7 +414,7 @@ export default function Contact() {
                   <div className="pt-2">
                     <div className="p-3.5 rounded-xl bg-green-500/10 border border-green-500/30 text-xs font-mono-code text-green-300 flex items-start justify-between gap-3" role="status" aria-live="polite">
                       <p className="leading-relaxed">
-                        ✓ Message drafted! Your email client has been summoned with your message. If it didn't open automatically, use the copy button on the left to email directly.
+                        ✓ Message sent! Thanks for reaching out. I&apos;ll get back to you soon.
                       </p>
                       <button
                         type="button"
