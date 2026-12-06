@@ -1,10 +1,11 @@
 import { ExternalLink, BookOpen } from 'lucide-react';
 import { GithubIcon } from '../Icons';
+import ProjectShot from '../ProjectShot';
 
 /** Project 03 showcase card */
-export default function LensStudioCard({ onOpenCaseStudy }) {
+export default function LensStudioCard({ onOpenCaseStudy, image }) {
   return (
-    <div className="mb-12 rounded-3xl bg-[#10131A] border border-white/10 p-3.5 sm:p-8 flex flex-col xl:flex-row xl:items-center justify-between gap-6 text-left shadow-xl hover:border-white/20 transition-all">
+    <div className="reveal mb-12 rounded-3xl bg-[#10131A] border border-white/10 p-3.5 sm:p-8 flex flex-col xl:flex-row xl:items-center justify-between gap-6 text-left shadow-xl hover:border-white/20 transition-all">
       <div className="space-y-3 max-w-2xl min-w-0">
         <div className="flex flex-wrap items-center gap-2">
           <span className="px-2.5 py-1 rounded bg-white/5 border border-white/10 text-[#CEFF00] font-mono-code text-[10px] sm:text-[11px] font-bold whitespace-nowrap">
@@ -64,6 +65,11 @@ export default function LensStudioCard({ onOpenCaseStudy }) {
           <span>GitHub</span>
         </a>
       </div>
+          {image && (
+        <div className="xl:w-[380px] w-full shrink-0">
+          <ProjectShot src={image} alt="Lens Studio blog screenshot" href="https://lens-studio-alpha.vercel.app" domain="lens-studio-alpha.vercel.app" />
+        </div>
+      )}
     </div>
   );
 }

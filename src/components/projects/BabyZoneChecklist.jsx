@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { ExternalLink, Check, Baby, Package } from 'lucide-react';
+import ProjectShot from '../ProjectShot';
 
 /** Interactive checklist widget for Baby Zone */
-export default function BabyZoneChecklist() {
+export default function BabyZoneChecklist({ image }) {
   const [checklistItems, setChecklistItems] = useState([
     { id: 'b1', name: 'Newborn Cotton Onesies (Pack of 3)', category: 'Newborn', checked: true },
     { id: 'b2', name: 'Baby Swaddle & Receiving Blanket', category: 'Newborn', checked: true },
@@ -21,7 +22,8 @@ export default function BabyZoneChecklist() {
   const progressPercent = Math.round((completedCount / checklistItems.length) * 100);
 
   return (
-    <div className="lg:col-span-6 rounded-3xl bg-[#10131A] border border-white/10 p-4 sm:p-8 flex flex-col justify-between shadow-xl">
+    <div className="reveal lg:col-span-6 rounded-3xl bg-[#10131A] border border-white/10 p-4 sm:p-8 flex flex-col justify-between gap-4 shadow-xl">
+      {image && <ProjectShot src={image} alt="Baby Zone storefront screenshot" href="https://baby-zone-store.vercel.app" domain="baby-zone-store.vercel.app" />}
       <div>
         <div className="flex items-center justify-between pb-4 border-b border-white/[0.08] mb-5 gap-2">
           <div className="flex items-center gap-2 min-w-0">

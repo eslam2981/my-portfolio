@@ -216,3 +216,23 @@
   animation: mobileNavItemFade 0.28s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
+
+/* light motion: sections and cards rise in once as they enter */
+.reveal,
+section h2 {
+  opacity: 0;
+  transform: translateY(14px);
+}
+.reveal.is-in,
+section h2.is-in {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  section h2 {
+    opacity: 1;
+    transform: none;
+  }
+}

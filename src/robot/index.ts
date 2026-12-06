@@ -1,0 +1,13 @@
+export { default as RobotOverlay } from './RobotOverlay';
+export type { RobotOverlayProps, RobotOverlayApi } from './RobotOverlay';
+export { RoamBrain } from './roam';
+export { TextFxManager } from './textfx';
+export type { TextEffect } from './textfx';
+export { default as RobotHero } from './RobotHero';
+export { default as RobotContact } from './RobotContact';
+export { useRobot, preloadRobot, DEFAULT_ROBOT_URL } from './useRobot';
+export { RobotController, IDLE_VARIATIONS, SHOWCASE_MOVES } from './robotController';
+export type { RobotGesture, RobotMode, RobotControllerOptions, RobotDrive } from './robotController';
+export { setRobotFinish, FINISHES } from './materials';
+export type { FinishName } from './materials';
+export { default as RobotHome } from './RobotHome';

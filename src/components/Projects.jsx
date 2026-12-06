@@ -3,7 +3,12 @@ import { ExternalLink, BookOpen, Check } from 'lucide-react';
 import { GithubIcon } from './Icons';
 import { portfolioData } from '../data/portfolioData';
 import CaseStudyModal from './CaseStudyModal';
-import freshCartShot from '../assets/1-freshcart.png';
+import ProjectShot from './ProjectShot';
+import freshCartShot from '../assets/1-freshcart-new.png';
+import spheraShot from '../assets/2-sphera.png';
+import babyZoneShot from '../assets/3-babyzone.png';
+import nutriPlanShot from '../assets/4-nutriplan.png';
+import lensStudioShot from '../assets/5-lensstudio.png';
 import { 
   SpheraSimulator, 
   BabyZoneChecklist, 
@@ -27,7 +32,7 @@ export default function Projects() {
       <div className="max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1536px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10">
         
         {/* Section Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-12 sm:mb-16 gap-4 sm:gap-6 text-left">
+        <div className="reveal flex flex-col lg:flex-row lg:items-end justify-between mb-12 sm:mb-16 gap-4 sm:gap-6 text-left">
           <div className="max-w-2xl xl:max-w-3xl">
             <div className="flex flex-wrap items-center gap-2 font-mono-code text-[11px] sm:text-xs text-[#CEFF00] mb-2 uppercase tracking-widest">
               <span>01 // Selected Work</span>
@@ -51,7 +56,7 @@ export default function Projects() {
         </div>
 
         {/* Project 02: Sphera Social */}
-        <div className="mb-14 sm:mb-20 rounded-3xl bg-[#10131A] border border-white/10 p-3.5 sm:p-8 lg:p-10 shadow-2xl relative overflow-hidden text-left">
+        <div className="reveal mb-14 sm:mb-20 rounded-3xl bg-[#10131A] border border-white/10 p-3.5 sm:p-8 lg:p-10 shadow-2xl relative overflow-hidden text-left">
           
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             
@@ -148,7 +153,8 @@ export default function Projects() {
             </div>
 
             {/* Live simulator */}
-            <div className="lg:col-span-6 w-full min-w-0">
+            <div className="lg:col-span-6 w-full min-w-0 space-y-4">
+              <ProjectShot src={spheraShot} alt="Sphera Social feed screenshot" href="https://sphera-social-amber.vercel.app" domain="sphera-social-amber.vercel.app" />
               <SpheraSimulator />
             </div>
 
@@ -157,7 +163,7 @@ export default function Projects() {
         </div>
 
         {/* Project 02: FreshCart */}
-        <div className="mb-14 sm:mb-20 rounded-3xl bg-[#10131A] border border-white/10 p-3.5 sm:p-8 lg:p-10 shadow-2xl relative overflow-hidden text-left">
+        <div className="reveal mb-14 sm:mb-20 rounded-3xl bg-[#10131A] border border-white/10 p-3.5 sm:p-8 lg:p-10 shadow-2xl relative overflow-hidden text-left">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             <div className="lg:col-span-6 flex flex-col gap-4 sm:gap-5">
               <div className="flex flex-wrap items-center gap-2">
@@ -200,9 +206,7 @@ export default function Projects() {
               </div>
             </div>
             <div className="lg:col-span-6 w-full min-w-0">
-              <a href="https://fresh-cart-zone.vercel.app" target="_blank" rel="noreferrer" aria-label="Open FreshCart live demo" className="block rounded-2xl overflow-hidden border border-white/10 bg-[#0A0C10]">
-                <img src={freshCartShot} alt="FreshCart home page screenshot" className="w-full h-auto block" loading="lazy" />
-              </a>
+              <ProjectShot src={freshCartShot} alt="FreshCart storefront screenshot" href="https://fresh-cart-zone.vercel.app" domain="fresh-cart-zone.vercel.app" />
             </div>
           </div>
         </div>
@@ -211,7 +215,7 @@ export default function Projects() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch mb-20 text-left">
           
           {/* Interactive checklist */}
-          <BabyZoneChecklist />
+          <BabyZoneChecklist image={babyZoneShot} />
 
           {/* Project details */}
           <div className="lg:col-span-6 rounded-3xl bg-[#10131A] border border-white/10 p-3.5 sm:p-8 flex flex-col justify-between shadow-xl">
@@ -295,6 +299,8 @@ export default function Projects() {
               "Daily food log with calorie and macro progress bars"
             ]}
             technologies={['JavaScript (ES6)', 'Tailwind CSS v4', 'TheMealDB API', 'Open Food Facts API', 'LocalStorage']}
+            image={nutriPlanShot}
+            demoDomain="eslam2981.github.io/nutriplan-fitness"
             onOpenCaseStudy={() => setSelectedCaseStudy(nutriPlanProject)}
             githubUrl="https://github.com/eslam2981/nutriplan-fitness"
             demoUrl="https://eslam2981.github.io/nutriplan-fitness/"
@@ -303,7 +309,7 @@ export default function Projects() {
 
         {/* Project 05: Lens Studio */}
         <div className="mt-8">
-          <LensStudioCard onOpenCaseStudy={() => setSelectedCaseStudy(lensStudioProject)} />
+          <LensStudioCard image={lensStudioShot} onOpenCaseStudy={() => setSelectedCaseStudy(lensStudioProject)} />
         </div>
 
       </div>

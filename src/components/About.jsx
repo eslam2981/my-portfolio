@@ -1,5 +1,6 @@
 import { Award, CheckCircle, GraduationCap, Code2, Trophy } from 'lucide-react';
 import { portfolioData } from '../data/portfolioData';
+import portrait from '../assets/eslam-portrait.jpg';
 
 export default function About() {
   const { education, achievements } = portfolioData.developer;
@@ -9,7 +10,7 @@ export default function About() {
       <div className="max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1536px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10">
         
         {/* Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-12 sm:mb-16 gap-4 sm:gap-6 text-left">
+        <div className="reveal flex flex-col lg:flex-row lg:items-end justify-between mb-12 sm:mb-16 gap-4 sm:gap-6 text-left">
           <div className="max-w-2xl xl:max-w-3xl">
             <div className="flex flex-wrap items-center gap-2 font-mono-code text-[11px] sm:text-xs text-[#CEFF00] mb-2 uppercase tracking-widest">
               <span>04 // About</span>
@@ -39,7 +40,7 @@ export default function About() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start text-left">
           
           {/* Bio */}
-          <div className="lg:col-span-7 space-y-5 sm:space-y-6 text-[#9BA3B4] leading-relaxed text-sm sm:text-base">
+          <div className="lg:col-span-7 reveal space-y-5 sm:space-y-6 text-[#9BA3B4] leading-relaxed text-sm sm:text-base">
             <p className="font-display-title text-base sm:text-2xl text-white font-semibold leading-snug break-words">
               "{portfolioData.about.lead}"
             </p>
@@ -75,8 +76,35 @@ export default function About() {
             </div>
           </div>
 
-          {/* Education & tracks */}
-          <div className="lg:col-span-5 space-y-6">
+          {/* Portrait: starts on the same line as the bio */}
+          <div className="lg:col-span-5 reveal">
+            <div className="relative rounded-3xl border border-white/10 bg-[#10131A] p-2.5">
+              <div className="relative aspect-[4/5] rounded-2xl overflow-hidden bg-[#0A0C10] ring-1 ring-[#CEFF00]/20">
+                <img
+                  src={portfolioData.developer.photo ?? portrait}
+                  alt="Eslam Gamil Ebrahim"
+                  width="960"
+                  height="1200"
+                  className="w-full h-full object-cover object-top [filter:saturate(0.95)_brightness(0.97)]"
+                  loading="lazy"
+                />
+                {/* sinks the bright sky into the page without touching his face */}
+                <div className="absolute inset-0 pointer-events-none shadow-[inset_0_0_70px_rgba(10,12,16,0.55)]" aria-hidden="true" />
+                <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0A0C10]/85 to-transparent pointer-events-none" aria-hidden="true" />
+                <span className="absolute left-3 bottom-3 font-mono-code text-[10px] text-[#9BA3B4]">Alexandria, EG</span>
+              </div>
+              <div className="flex items-center justify-between gap-2 px-1.5 pt-2.5 pb-1">
+                <span className="font-mono-code text-[10px] uppercase tracking-widest text-[#CEFF00] truncate">Eslam Gamil Ebrahim</span>
+                <span className="font-mono-code text-[10px] text-[#8E96A7] shrink-0">Frontend Engineer</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        {/* Education & tracks: full width under the pair */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-10 sm:mt-12">
+          <div className="space-y-6 lg:contents">
             
             {/* University */}
             <div className="rounded-3xl bg-[#10131A] border border-white/10 p-4 sm:p-7 shadow-xl relative overflow-hidden">

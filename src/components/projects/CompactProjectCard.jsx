@@ -1,5 +1,6 @@
 import { BookOpen } from 'lucide-react';
 import { GithubIcon } from '../Icons';
+import ProjectShot from '../ProjectShot';
 
 /** Reusable project card for 2-column grid */
 export default function CompactProjectCard({
@@ -11,10 +12,15 @@ export default function CompactProjectCard({
   technologies = [],
   onOpenCaseStudy,
   githubUrl,
-  demoUrl
+  demoUrl,
+  image,
+  demoDomain
 }) {
   return (
-    <div className="rounded-3xl bg-[#10131A] border border-white/10 p-3.5 sm:p-8 flex flex-col justify-between gap-6 shadow-xl hover:border-white/20 transition-all">
+    <div className="reveal rounded-3xl bg-[#10131A] border border-white/10 p-3.5 sm:p-8 flex flex-col justify-between gap-6 shadow-xl hover:border-white/20 transition-all">
+      {image && (
+        <ProjectShot src={image} alt={`${title} screenshot`} href={demoUrl} domain={demoDomain} />
+      )}
       <div className="space-y-4">
         <div className="flex flex-wrap items-center gap-2">
           <span className="px-2.5 py-1 rounded bg-[#CEFF00]/10 border border-[#CEFF00]/30 text-[#CEFF00] font-mono-code text-[10px] sm:text-[11px] font-bold whitespace-nowrap">
