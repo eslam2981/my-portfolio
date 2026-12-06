@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUpRight, CheckCircle2, Clock, Globe, Download } from 'l
 import { portfolioData } from '../data/portfolioData';
 import RobotTalk from './RobotTalk';
 import RobotHome from '../robot/RobotHome';
+import HeroFloor from '../showcase/HeroFloor';
 
 const cairoFmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit' });
 
@@ -28,6 +29,9 @@ export default function Hero() {
     >
       {/* Ambient glow */}
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-[#CEFF00]/[0.035] blur-[140px] pointer-events-none rounded-full" aria-hidden="true" />
+
+      {/* 3D grid floor + dust (WebGL only, lazy, below the content) */}
+      <HeroFloor />
 
       <div className="max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1536px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 w-full relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-8 xl:gap-12 items-center">

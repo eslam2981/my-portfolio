@@ -1,9 +1,14 @@
 import { useState } from 'react';
 import { Code, Layout, Wrench, Compass, CheckCircle2 } from 'lucide-react';
 import { portfolioData } from '../data/portfolioData';
+import TechGraph from '../showcase/TechGraph';
+import { getSkillGraph } from '../showcase/skillGraph';
 
 export default function Capabilities() {
   const [selectedCategory, setSelectedCategory] = useState('all');
+  // skill highlighted in the 3D graph ↔ list (hover either one)
+  const [activeSkill, setActiveSkill] = useState(null);
+  const skillIds = getSkillGraph().idByName;
 
   const categories = portfolioData.capabilities;
 
@@ -44,6 +49,9 @@ export default function Capabilities() {
             </div>
           </div>
         </div>
+
+        {/* 3D skill graph (WebGL only; the list below holds the same information) */}
+        <TechGraph active={activeSkill} setActive={setActiveSkill} />
 
         {/* Filter pills */}
         <div className="flex items-center gap-2 overflow-x-auto pb-4 mb-8 sm:mb-10 text-left">
@@ -107,7 +115,13 @@ export default function Capabilities() {
                     return (
                       <div
                         key={skill.name}
-                        className="p-2.5 sm:p-3 rounded-xl bg-[#0A0C10] border border-white/[0.06] hover:border-white/15 transition-colors flex flex-col gap-2"
+                        onMouseEnter={() => skillIds[skill.name] && setActiveSkill({ id: skillIds[skill.name], source: 'list' })}
+                        onMouseLeave={() => setActiveSkill(null)}
+                        className={`p-2.5 sm:p-3 rounded-xl bg-[#0A0C10] border transition-colors flex flex-col gap-2 ${
+                          activeSkill?.id && activeSkill.id === skillIds[skill.name]
+                            ? 'border-[#CEFF00]/50 shadow-[0_0_18px_rgba(206,255,0,0.08)]'
+                            : 'border-white/[0.06] hover:border-white/15'
+                        }`}
                       >
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-2 min-w-0 flex-1">

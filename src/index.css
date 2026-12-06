@@ -93,6 +93,12 @@
   background-size: 40px 40px;
 }
 
+/* the hero's 3D floor replaces the flat grid while it is showing */
+section[data-floor3d].bg-tech-grid {
+  background-image: radial-gradient(circle at 50% 0%, rgba(206, 255, 0, 0.06) 0%, transparent 65%);
+  background-size: auto;
+}
+
 .bg-radial-gradient {
   background: radial-gradient(circle at 50% 0%, rgba(206, 255, 0, 0.06) 0%, transparent 65%);
 }
