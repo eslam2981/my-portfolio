@@ -4,11 +4,11 @@ import { GithubIcon } from './Icons';
 import { portfolioData } from '../data/portfolioData';
 import CaseStudyModal from './CaseStudyModal';
 import ProjectShot from './ProjectShot';
-import freshCartShot from '../assets/1-freshcart-new.png';
-import spheraShot from '../assets/2-sphera.png';
-import babyZoneShot from '../assets/3-babyzone.png';
-import nutriPlanShot from '../assets/4-nutriplan.png';
-import lensStudioShot from '../assets/5-lensstudio.png';
+import freshCartShot from '../assets/1-freshcart-new.png?format=webp&quality=82';
+import spheraShot from '../assets/2-sphera.png?format=webp&quality=82';
+import babyZoneShot from '../assets/3-babyzone.png?format=webp&quality=82';
+import nutriPlanShot from '../assets/4-nutriplan.png?format=webp&quality=82';
+import lensStudioShot from '../assets/5-lensstudio.png?format=webp&quality=82';
 import { 
   SpheraSimulator, 
   BabyZoneChecklist, 

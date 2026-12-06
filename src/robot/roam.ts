@@ -22,6 +22,7 @@ const smooth = (a: number, b: number, t: number) => {
   return x * x * (3 - 2 * x);
 };
 const ease = (u: number) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
+const easeOut = (u: number) => 1 - Math.pow(1 - u, 3);
 const damp = (c: number, t: number, l: number, dt: number) => c + (t - c) * (1 - Math.exp(-l * dt));
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 const pick = <T,>(arr: [T, number][]) => {
@@ -114,8 +115,6 @@ export interface RoamOptions {
   /** Seconds between roaming beats [min, max]. */
   roamInterval: [number, number];
   textEffects: boolean;
-  /** Optional roam box (viewport fractions): free flights stay inside it, so the robot can be kept off a headline. */
-  bounds?: { x0: number; y0: number; x1: number; y1: number };
   /** phone light mode: home = [data-robot-home] slot, else peek from the right edge */
   lite?: boolean;
 }
@@ -195,7 +194,6 @@ export class RoamBrain {
   private zoneName = '';
   private state: 'boot' | 'idle' | 'fly' | 'visit' | 'held' | 'thrown' | 'recover' | 'away' | 'enter' | 'code' = 'boot';
   private flight: Flight | null = null;
-  private lastScroll = -1;
   private visit: Visit | null = null;
   private nextBeat = 4.2;
   private visitsSinceHome = 0;
@@ -212,6 +210,7 @@ export class RoamBrain {
   private pitchUser = 0;
   private spinExtra = 0;
   private held = { on: false, ox: 0, oy: 0, px: 0, py: 0, hist: [] as { x: number; y: number; t: number }[], rotating: false, lastX: 0, twist: 0 };
+  private thrown = { vx: 0, vy: 0, spin: 0, ax: 0, az: 0, t: 0 };
   private recoverT = 0;
   /* rigid-body physics for throws (fixed 120 Hz steps + interpolation) */
   private ph = { x: 0, y: 0, vx: 0, vy: 0, ax: 0, az: 0, wx: 0, wz: 0, px: 0, py: 0, pax: 0, paz: 0, acc: 0, t: 0, phase: 'fly' as 'fly' | 'recover', recT: 0, tx: 0, tz: 0, bounced: 0 };
@@ -226,6 +225,7 @@ export class RoamBrain {
   private lapSO = new SO2(2.3, 0.72, 0);
   private lastCodeT = -30;
   private lastShowcaseT = 0;
+  private lapV = { a: null as unknown as Vector3, b: null as unknown as Vector3 };
   private pointer: { x: number; y: number } | null = null;
   private targetsCache: { t: number; list: HTMLElement[]; text: DOMRect[] } = { t: -1, list: [], text: [] };
   private zonesCache: HTMLElement[] | null = null;
@@ -234,6 +234,7 @@ export class RoamBrain {
   private drive: RobotDrive = {};
   private lastGesture = '';
   private wv = { a: null as unknown as Vector3, b: null as unknown as Vector3 };
+  private startedAt = 0;
 
   constructor(env: RoamEnv, opts: Partial<RoamOptions> = {}, V3: new () => Vector3) {
     this.env = env;
@@ -250,6 +251,7 @@ export class RoamBrain {
     };
     this.fx = new TextFxManager(this.o.accent, this.o.textEffects && !this.o.reducedMotion);
     this.wv = { a: new V3(), b: new V3() };
+    this.lapV = { a: new V3(), b: new V3() };
     this.v3a = new V3();
     this.v3b = new V3();
     this.spot = { ...this.o.home };
@@ -313,9 +315,7 @@ export class RoamBrain {
   }
   private clampPx(x: number, y: number) {
     const s = this.env.size();
-    // the drawn body is ~1.0·size wide and ~1.35·size tall (antennas + hover emitter), so the package's
-    // 0.34/0.55 margins let it clip at the viewport edges; these match the real extents.
-    const mx = s * 0.5, mt = s * 0.76, mb = s * 0.68;
+    const mx = s * 0.34, mt = s * 0.55, mb = s * 0.55;
     // peek mode (phone, no home slot): may rest half outside the right edge
     const mr = this.peekHome && this.state !== 'visit' ? -s * 0.02 : mx;
     return { x: clamp(x, mx, this.W - mr), y: clamp(y, mt, this.H - mb) };
@@ -324,28 +324,24 @@ export class RoamBrain {
   /** a reserved home slot (<RobotHome /> / [data-robot-home]) in the current zone, if laid out */
   private homeSlot(): DOMRect | null {
     const z = this.zone?.el;
-    const el = (z?.querySelector('[data-robot-home]') ?? null) as HTMLElement | null;
-    if (!el) return null;
-    const r = el.getBoundingClientRect();
-    return r.height > 40 && r.width > 40 ? r : null;
+    if (!z) return null;
+    // several slots may exist (e.g. one per breakpoint): use the first one that is actually laid out
+    for (const el of Array.from(z.querySelectorAll<HTMLElement>('[data-robot-home]'))) {
+      const r = el.getBoundingClientRect();
+      if (r.height > 40 && r.width > 40) return r;
+    }
+    return null;
   }
   /** random free spot in the visible part of the zone, not on top of text */
   private freeSpot(minDist = 0.25): { x: number; y: number } {
     const s = this.env.size();
     const r = this.zoneBox();
-    const bd = this.o.bounds;
-    const zh = Math.min(r.height, this.H);
-    // bounds are fractions of the ZONE box, so the roam area follows its section on scroll
-    const bx0 = bd ? Math.max(r.left, r.left + bd.x0 * r.width) : Math.max(r.left, 0);
-    const bx1 = bd ? Math.min(r.right, r.left + bd.x1 * r.width) : Math.min(r.right, this.W);
-    const by0 = bd ? Math.max(r.top, r.top + bd.y0 * zh) : Math.max(r.top, 0);
-    const by1 = bd ? Math.min(r.bottom, r.top + bd.y1 * zh) : Math.min(r.bottom, this.H);
     this.targets();
     const text = this.targetsCache.text;
     let best = this.clampPx(this.W * 0.75, this.H * 0.5), bestScore = -1e9;
     for (let i = 0; i < 24; i++) {
-      const x = rand(bx0 + s * 0.4, Math.max(bx0 + s * 0.42, bx1 - s * 0.4));
-      const y = rand(by0 + s * 0.6, Math.max(by0 + s * 0.62, by1 - s * 0.6));
+      const x = rand(Math.max(r.left, 0) + s * 0.4, Math.min(r.right, this.W) - s * 0.4);
+      const y = rand(Math.max(r.top, 0) + s * 0.6, Math.min(r.bottom, this.H) - s * 0.6);
       const c = this.clampPx(x, y);
       let overlap = 0;
       for (const t of text) {
@@ -437,9 +433,7 @@ export class RoamBrain {
     if (choice === 'zigzag') {
       // back and forth across the zone with a barrel roll each way
       const r = this.zoneBox();
-      const bd = this.o.bounds;
-      const zx0 = bd ? r.left + bd.x0 * r.width : Math.max(r.left, 0), zx1 = bd ? r.left + bd.x1 * r.width : Math.min(r.right, this.W);
-      const far = this.clampPx(this.pos.x > (zx0 + zx1) / 2 ? zx0 + s * 0.6 : zx1 - s * 0.6, this.pos.y + rand(-0.2, 0.2) * s);
+      const far = this.clampPx(this.pos.x > this.W / 2 ? Math.max(r.left, 0) + s * 0.6 : Math.min(r.right, this.W) - s * 0.6, this.pos.y + rand(-0.2, 0.2) * s);
       const back = { x: this.pos.x, y: this.pos.y };
       return this.fly(far.x, far.y, {
         T: 1.15,
@@ -710,11 +704,6 @@ export class RoamBrain {
   }
 
   /* ------------------------------------------------------------------ user input */
-  /** Demo / capture hook: fly to an element now and run its text effect. */
-  forceVisit(el: HTMLElement) {
-    if (el) this.startVisit(el);
-  }
-
   hitTest(x: number, y: number) {
     const s = this.env.size();
     return this.visible && Math.abs(x - this.pos.x) < s * 0.36 && y > this.pos.y - s * 0.62 && y < this.pos.y + s * 0.42;
@@ -1289,16 +1278,6 @@ export class RoamBrain {
     this.time += dt;
     this.W = W;
     this.H = H;
-    // the canvas is fixed but the page scrolls: carry the robot (and its flight) along with the document
-    const sy = typeof window !== 'undefined' ? window.scrollY : 0;
-    if (this.lastScroll < 0) this.lastScroll = sy;
-    const dy = sy - this.lastScroll;
-    if (dy !== 0) {
-      this.lastScroll = sy;
-      this.pos.y -= dy;
-      const f = this.flight;
-      if (f) { f.y0 -= dy; f.y1 -= dy; f.cy -= dy; }
-    }
     this.drive = {};
     const s = this.env.size();
     const ctl = this.ctl;
@@ -1321,6 +1300,7 @@ export class RoamBrain {
       this.spot = this.pxToFrac(p.x, p.y); // rest where it booted (home slot on phones)
       this.visible = true;
       this.state = 'idle';
+      this.startedAt = this.time;
       this.nextBeat = this.time + 4.2;
     }
 
@@ -1349,7 +1329,10 @@ export class RoamBrain {
         const tg = this.targets();
         const form = tg.find((e) => /input|textarea/i.test(e.tagName)) ?? tg[0] ?? null;
         let land = this.fracToPx(this.homes.get(wanted) ?? this.defaultHome());
-        if (form) {
+        // a reserved slot in this zone wins: land in the free space and point at the form from there
+        if (this.homeSlot()) {
+          // keep `land` (defaultHome() already resolved the slot)
+        } else if (form) {
           const r = form.getBoundingClientRect();
           const side = r.left + r.width / 2 > W * 0.55 ? -1 : 1;
           land = this.clampPx(side > 0 ? r.right + s * 0.5 : r.left - s * 0.5, r.top + r.height / 2);

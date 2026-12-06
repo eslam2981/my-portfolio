@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 /**
  * <RobotOverlay /> — ONE full-viewport, transparent, click-through canvas. The robot lives on the whole page:
  * it roams, visits [data-robot-target] elements, animates their text ([data-robot-effect]), can be dragged,
@@ -32,15 +33,13 @@ export interface RobotOverlayProps {
   roam?: boolean;
   /** Drag / throw / rotate with mouse or touch (default true). */
   drag?: boolean;
-  /** Optional roam box in viewport fractions: free flights stay inside it (keeps the robot off a headline). */
-  bounds?: { x0: number; y0: number; x1: number; y1: number };
   /** Robot height in px (default clamp(220, 36vh, 380)). */
   size?: number;
   /** Text effects on [data-robot-effect] elements (default true). */
   textEffects?: boolean;
   /** Soft light FX (trails, scan beam, hover emitter) (default true). */
   effects?: boolean;
-  /** Keep the robot on stage (false pauses the render loop and hides it, e.g. while another page is open). */
+  /** Keep the robot on stage (false pauses the render loop and hides it). */
   active?: boolean;
   /** Site accent colour. */
   accent?: string;
@@ -76,13 +75,11 @@ function useViewport() {
   return vp;
 }
 
-const PHAROS_ACCENT = '#f2b35b'; // brass/amber: the Pharos accent (the package shipped lime #CEFF00)
-
-function Studio({ accent }: { accent: string }) {
+function Studio() {
   const { gl, scene } = useThree();
   useEffect(() => {
     const pmrem = new PMREMGenerator(gl);
-    const env = pmrem.fromScene(makeStudioEnvScene(accent), 0.03).texture;
+    const env = pmrem.fromScene(makeStudioEnvScene(), 0.03).texture;
     scene.environment = env;
     scene.environmentIntensity = 1;
     return () => {
@@ -90,15 +87,12 @@ function Studio({ accent }: { accent: string }) {
       env.dispose();
       pmrem.dispose();
     };
-  }, [gl, scene, accent]);
+  }, [gl, scene]);
   return (
     <>
       <ambientLight intensity={0.12} />
       <directionalLight position={[-4, 5, 6]} intensity={1.5} color="#fff4ea" />
-      <directionalLight position={[4, 2.5, -4]} intensity={2.0} color={accent} />
-      {/* brass rim from behind-right: separates the dark body from the night sky */}
-      <directionalLight position={[5.5, 3.2, -5.5]} intensity={2.6} color="#ffcf94" />
-      <directionalLight position={[-2.5, 1.2, 5.5]} intensity={0.55} color="#ffe9cc" />
+      <directionalLight position={[4, 2.5, -4]} intensity={2.2} color="#d7ff4d" />
       <directionalLight position={[-4.5, 3, -4]} intensity={2.4} color="#b9cdff" />
       <directionalLight position={[4.5, 4, -5]} intensity={1.6} color="#c4d4ff" />{/* soft cool rim from behind so the silhouette reads on #0A0C10 */}
       <directionalLight position={[3, -1, 4]} intensity={0.25} color="#dbe6ff" />
@@ -107,7 +101,6 @@ function Studio({ accent }: { accent: string }) {
 }
 
 interface InnerProps extends Required<Pick<RobotOverlayProps, 'modelUrl' | 'roam' | 'drag' | 'textEffects' | 'effects' | 'accent'>> {
-  bounds?: { x0: number; y0: number; x1: number; y1: number };
   reduced: boolean;
   sizePx: number;
   vp: { w: number; h: number };
@@ -166,7 +159,7 @@ function OverlayRobot(p: InnerProps) {
         return kind === 'key' ? laptop.keyPoints(side, phase, out) : laptop.gripPoint(side, out);
       },
     };
-    const b = new RoamBrain(env, { roam: p.roam, drag: p.drag, reducedMotion: p.reduced, accent: p.accent, home: p.home, contactHome: p.contactHome, textEffects: p.textEffects, lite: p.lite, bounds: p.bounds }, Vector3);
+    const b = new RoamBrain(env, { roam: p.roam, drag: p.drag, reducedMotion: p.reduced, accent: p.accent, home: p.home, contactHome: p.contactHome, textEffects: p.textEffects, lite: p.lite }, Vector3);
     b.attach(controller);
     b.partGrab = !p.lite;
     return b;
@@ -263,10 +256,7 @@ function OverlayRobot(p: InnerProps) {
   }, [brain, p.hitRef, p.drag, p.lite]);
 
   useEffect(() => {
-    if (p.apiRef) {
-      p.apiRef.current = { brain, controller, box: () => brain.robotBox };
-      (window as unknown as { __eslamRobot?: unknown }).__eslamRobot = p.apiRef.current; // capture / debugging hook
-    }
+    if (p.apiRef) p.apiRef.current = { brain, controller, box: () => brain.robotBox };
     p.onReady();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [brain, controller]);
@@ -372,19 +362,10 @@ export default function RobotOverlay(props: RobotOverlayProps) {
   const active = props.active !== false;
   const style: CSSProperties = { position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: props.zIndex ?? 40, opacity: active ? 1 : 0, visibility: active ? 'visible' : 'hidden', transition: 'opacity 600ms ease' };
   if (can3D === null) return null;
-  if (!can3D) {
-    // static fallback: floats softly at the hero home spot
-    return (
-      <div style={style} aria-hidden>
-        <style>{`@keyframes eslamRobotFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}`}</style>
-        <img
-          src={props.fallbackUrl ?? '/images/eslam-robot-fallback.png'}
-          alt=""
-          draggable={false}
-          style={{ position: 'absolute', left: `calc(${home.x * 100}% - ${size * 0.4}px)`, top: `calc(${home.y * 100}vh - ${size * 0.5}px)`, height: size, animation: reduced ? undefined : 'eslamRobotFloat 5s ease-in-out infinite' }}
-        />
-      </div>
-    );
+  if (!can3D || reduced) {
+    // static fallback (weak devices, data saver, prefers-reduced-motion): the still image sits in the hero's
+    // visible home slot and scrolls with the page (never floats over other sections)
+    return <StaticRobot src={props.fallbackUrl ?? '/images/eslam-robot-fallback.png'} />;
   }
   return (
     <div style={style} aria-hidden data-robot-overlay>
@@ -396,12 +377,12 @@ export default function RobotOverlay(props: RobotOverlayProps) {
         camera={{ fov: FOV, position: [0, 0, CAM_Z], near: 0.1, far: 60 }}
         onCreated={({ gl }) => {
           gl.toneMapping = ACESFilmicToneMapping;
-          gl.toneMappingExposure = 1.08;
+          gl.toneMappingExposure = 1.0;
           gl.outputColorSpace = SRGBColorSpace;
           gl.setClearColor(0x000000, 0);
         }}
       >
-        <Studio accent={props.accent ?? PHAROS_ACCENT} />
+        <Studio />
         <Suspense fallback={null}>
           <OverlayRobot
             modelUrl={props.modelUrl ?? DEFAULT_ROBOT_URL}
@@ -409,7 +390,7 @@ export default function RobotOverlay(props: RobotOverlayProps) {
             drag={(props.drag ?? true) && !reduced}
             textEffects={props.textEffects ?? true}
             effects={props.effects ?? true}
-            accent={props.accent ?? PHAROS_ACCENT}
+            accent={props.accent ?? '#CEFF00'}
             reduced={reduced}
             sizePx={size}
             vp={vp}
@@ -421,11 +402,30 @@ export default function RobotOverlay(props: RobotOverlayProps) {
             wakeRef={wakeRef}
             onReady={() => setReady(true)}
             lite={lite}
-            bounds={props.bounds}
           />
         </Suspense>
       </Canvas>
       <div ref={hitRef} style={{ position: 'absolute', left: 0, top: 0, display: 'none', pointerEvents: 'auto', cursor: 'grab', touchAction: 'none', borderRadius: '40%' }} />
     </div>
+  );
+}
+
+/** Still image placed inside the first laid-out [data-robot-home] slot of the first robot zone. */
+function StaticRobot({ src }: { src: string }) {
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    const find = () => {
+      const zone = document.querySelector('[data-robot-zone]');
+      const slots = Array.from((zone ?? document).querySelectorAll<HTMLElement>('[data-robot-home]'));
+      setSlot(slots.find((el) => el.getBoundingClientRect().width > 40 && el.getBoundingClientRect().height > 40) ?? null);
+    };
+    find();
+    window.addEventListener('resize', find);
+    return () => window.removeEventListener('resize', find);
+  }, []);
+  if (!slot) return null;
+  return createPortal(
+    <img src={src} alt="" draggable={false} style={{ display: 'block', width: '100%', height: '100%', objectFit: 'contain', pointerEvents: 'none' }} />,
+    slot,
   );
 }

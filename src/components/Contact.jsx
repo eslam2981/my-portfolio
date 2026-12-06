@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Copy, Check, Send, ArrowUpRight, X } from 'lucide-react';
 import { GithubIcon, LinkedinIcon } from './Icons';
 import { portfolioData } from '../data/portfolioData';
+import RobotHome from '../robot/RobotHome';
 
 export default function Contact() {
   const { contact, status } = portfolioData.developer;
@@ -79,7 +80,7 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" className="py-16 sm:py-28 relative bg-[#0A0C10] border-t border-white/[0.08]" aria-label="Contact and Inquiries">
+    <section id="contact" data-robot-zone="contact" className="py-16 sm:py-28 relative bg-[#0A0C10] border-t border-white/[0.08]" aria-label="Contact and Inquiries">
       <div className="max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1536px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10">
         
         {/* Header */}
@@ -91,7 +92,7 @@ export default function Contact() {
               <span className="text-[#9BA3B4]">Inquiries & Opportunities</span>
             </div>
             <h2 className="font-display-title text-2xl xs:text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight mb-3">
-              Let's build something exceptional.
+              <span data-robot-target data-robot-effect="underline">Let's build something exceptional.</span>
             </h2>
             <p className="text-xs sm:text-sm md:text-base text-[#9BA3B4] font-normal leading-relaxed">
               Available for full-time frontend engineering roles, freelance opportunities, and impactful collaborations.
@@ -158,8 +159,8 @@ export default function Contact() {
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="text-[#8E96A7]">Phone:</span>
-                    <a href="tel:+2001211735629" className="text-[#CEFF00] hover:underline">
-                      +20 01211735629
+                    <a href="tel:+201211735629" className="text-[#CEFF00] hover:underline">
+                      {contact.phone}
                     </a>
                   </div>
                 </div>
@@ -206,6 +207,9 @@ export default function Contact() {
               </div>
 
             </div>
+
+            {/* desktop: the robot's resting spot at Contact, beside the form it points at */}
+            <RobotHome className="hidden lg:block h-[260px]" />
           </div>
 
           {/* Contact form */}
@@ -230,6 +234,8 @@ export default function Contact() {
                   <input
                     type="text"
                     id="contact-name"
+                    data-robot-target
+                    data-robot-effect="highlight"
                     name="name"
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
@@ -255,6 +261,8 @@ export default function Contact() {
                   <input
                     type="email"
                     id="contact-email"
+                    data-robot-target
+                    data-robot-effect="highlight"
                     name="email"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -301,6 +309,8 @@ export default function Contact() {
                 </div>
                 <textarea
                   id="contact-message"
+                  data-robot-target
+                  data-robot-effect="highlight"
                   name="message"
                   rows={4}
                   value={formData.message}
@@ -323,10 +333,12 @@ export default function Contact() {
               <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <button
                   type="submit"
+                  data-robot-target
+                  data-robot-effect="pulse"
                   className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#CEFF00] text-[#0A0C10] font-bold text-xs tracking-wider uppercase transition-all hover:bg-[#d8ff33] hover:shadow-[0_0_25px_rgba(206,255,0,0.35)] active:scale-[0.98]"
                 >
                   <Send className="w-4 h-4" />
-                  <span>Draft Message via Mail Client</span>
+                  <span>Open in Email App</span>
                 </button>
 
                 <span className="text-[11px] font-mono-code text-[#8E96A7]">
@@ -362,6 +374,8 @@ export default function Contact() {
             </form>
           </div>
 
+          {/* phones / tablets: the robot rests under the form and points up at it */}
+          <RobotHome className="h-44 lg:hidden" />
         </div>
 
       </div>

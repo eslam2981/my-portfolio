@@ -8,7 +8,7 @@ export const portfolioData = {
     subheadline: "Computing & Data Science student at Alexandria University (GPA 3.66). Frontend engineer specializing in React 19, TypeScript, and modern web architectures with 200+ algorithmic problems solved on Codeforces & LeetCode.",
     location: "Alexandria, Egypt",
     timezone: "UTC+2 (EET)",
-    phone: "+20 01211735629",
+    phone: "+20 12 1173 5629",
     education: {
       university: "Alexandria University",
       faculty: "Faculty of Computing and Data Science",
@@ -40,7 +40,7 @@ export const portfolioData = {
     },
     contact: {
       email: "eslamgamil214@gmail.com",
-      phone: "+20 01211735629",
+      phone: "+20 12 1173 5629",
       github: "https://github.com/eslam2981",
       linkedin: "https://www.linkedin.com/in/eslam-gamil",
       location: "Alexandria, Egypt",
@@ -320,7 +320,7 @@ export const portfolioData = {
     paragraphs: [
       "I am currently studying at the Faculty of Computing and Data Science, Alexandria University (2024–2028, GPA 3.66 - Excellent). My academic foundation in Data Structures, Algorithms, and Object-Oriented Programming gives me a technical depth that goes far beyond basic UI styling.",
       "To complement my academic studies with industry-standard engineering practices, I completed the intensive Digital Egypt Pioneers Initiative (DEPI) React Frontend Track (2025) backed by the Egyptian Ministry of Communications (MCIT), alongside specialized training at Route Academy. This dual foundation enables me to bridge theoretical computer science with modern React and TypeScript architecture.",
-      "As a competitive programmer with over 200+ algorithmic problems solved across Codeforces and LeetCode, I approach frontend development with an algorithmic mindset: optimizing re-render lifecycles, managing complex client-side state, and building applications like Sphera Social, FreshCart, and Baby Zone Store."
+      "As a competitive programmer with 200+ algorithmic problems solved across Codeforces and LeetCode, I approach frontend development with an algorithmic mindset: optimizing re-render lifecycles, managing complex client-side state, and building applications like Sphera Social, FreshCart, and Baby Zone Store."
     ],
     educationDetails: {
       university: "Alexandria University",

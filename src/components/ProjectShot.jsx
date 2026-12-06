@@ -19,6 +19,9 @@ export default function ProjectShot({ src, alt, href, domain, className = '', ra
           src={src}
           alt={alt}
           loading="lazy"
+          decoding="async"
+          width={1280}
+          height={800}
           className="w-full h-full object-cover object-top block transition-transform duration-700 ease-out group-hover:scale-[1.03]"
         />
       </div>

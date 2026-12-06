@@ -273,6 +273,7 @@ export class RobotController {
   private antR: Object3D | null;
   private antTipL: Object3D | null;
   private antTipR: Object3D | null;
+  private hoverRing: Object3D | null;
   private emitter: Object3D | null;
   private handL: RobotHand | null = null;
   private handR: RobotHand | null = null;
@@ -386,6 +387,7 @@ export class RobotController {
     this.antR = g('AntennaR');
     this.antTipL = g('AntennaNodeL');
     this.antTipR = g('AntennaNodeR');
+    this.hoverRing = g('Hover');
     this.emitter = g('EmitterCore');
     const handNodeL = g('HandL'), handNodeR = g('HandR');
     this.handL = new RobotHand(root, 'L');
