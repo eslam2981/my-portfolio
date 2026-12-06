@@ -286,6 +286,8 @@ export class RobotController {
   private scanBeam: ScanBeam | null = null;
   private hoverFx: HoverFx | null = null;
   private shockRings: ShockRing[] = [];
+  /** true only while the brain reports a real surface under the robot (landing on text) */
+  private onSurface = false;
   private fxParent: Object3D;
   private worldScale = 1;
   private heldK = 0;
@@ -1084,9 +1086,13 @@ export class RobotController {
       (this.emitter ?? this.rig)?.getWorldPosition(em);
       const up = this.vTmp.set(0, 1, 0).applyQuaternion(this.body ? this.body.getWorldQuaternion(this.q2) : this.qTmp.identity());
       const upright = smooth(0.55, 0.92, up.y);
+      // the light pool is only projected onto a REAL surface (text the robot lands on); hovering over
+      // empty page space it casts nothing, so no orphan glow ever floats on its own
+      const hasGround = d.groundY != null;
+      this.onSurface = hasGround;
       const gY = d.groundY ?? em.y - 0.62 * ws;
       const h = Math.max(0, em.y - gY);
-      const ground = (d.ground ?? 1) * upright * (1 - smooth(1.0 * ws, 2.2 * ws, h)) * (1 - Math.min(1, p * 1.6));
+      const ground = (hasGround ? (d.ground ?? 1) : 0) * upright * (1 - smooth(0.6 * ws, 1.4 * ws, h)) * (1 - Math.min(1, p * 1.6));
       const power = clamp((d.thrust ?? 0.4) + this.flare * 0.8, 0, 1.6) * (0.4 + 0.6 * upright);
       this.hoverFx.visible = visible;
       this.hoverFx.update(this.time, em, gY, power, ground, (d.poolPulse ?? 0) + this.flare * 1.5, ws * (1 + 0.35 * smooth(0, 1.2 * ws, h)), ws * 4, this.bootGlow);
@@ -1117,7 +1123,8 @@ export class RobotController {
   }
 
   private fireShock(size: number) {
-    if (!this.shockRings.length) return;
+    // a shock ring is a landing imprint: only draw it on a real surface, never as a ring in mid-air
+    if (!this.shockRings.length || !this.onSurface) return;
     const r = this.shockRings.find((x) => x.t < 0) ?? this.shockRings[0];
     const pos = new Vector3();
     (this.emitter ?? this.rig)?.getWorldPosition(pos);

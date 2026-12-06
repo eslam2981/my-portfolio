@@ -93,6 +93,12 @@
   background-size: 40px 40px;
 }
 
+/* the hero's 3D floor replaces the flat grid while it is showing */
+section[data-floor3d].bg-tech-grid {
+  background-image: radial-gradient(circle at 50% 0%, rgba(206, 255, 0, 0.06) 0%, transparent 65%);
+  background-size: auto;
+}
+
 .bg-radial-gradient {
   background: radial-gradient(circle at 50% 0%, rgba(206, 255, 0, 0.06) 0%, transparent 65%);
 }
@@ -234,5 +240,74 @@ section h2.is-in {
   section h2 {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* Principles: 3D tilt cards with a pointer-following lime edge light */
+.tilt-card {
+  --rx: 0deg;
+  --ry: 0deg;
+  --lx: 50%;
+  --ly: 50%;
+  --lo: 0;
+  position: relative;
+  transform: perspective(1100px) rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), border-color 0.3s, background-color 0.3s, box-shadow 0.3s;
+  transform-style: preserve-3d;
+}
+.tilt-card::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(260px circle at var(--lx) var(--ly), rgba(206, 255, 0, 0.75), rgba(206, 255, 0, 0) 60%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: var(--lo);
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+.tilt-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(420px circle at var(--lx) var(--ly), rgba(206, 255, 0, 0.06), transparent 60%);
+  opacity: var(--lo);
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+.tilt-card > * {
+  transform: translateZ(18px);
+}
+/* About: portrait in a 3D frame */
+.frame3d {
+  --rx: 0deg;
+  --ry: 0deg;
+  --lx: 50%;
+  --ly: 30%;
+  transform: perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry));
+  transform-style: preserve-3d;
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.frame3d .frame3d-img {
+  transform: translateZ(34px) scale(1.04) translate(calc(var(--ry) * -1.2), calc(var(--rx) * 1.2));
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.frame3d .frame3d-sheen {
+  background: radial-gradient(500px circle at var(--lx) var(--ly), rgba(255, 255, 255, 0.1), transparent 45%);
+  mix-blend-mode: screen;
+}
+.frame3d-shadow {
+  transform: translateZ(-40px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tilt-card,
+  .frame3d,
+  .frame3d .frame3d-img {
+    transform: none !important;
+    transition: none;
   }
 }

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { robotApi } from '../showcase/robotBus';
 
 const Overlay = lazy(() => import('../robot/RobotOverlay'));
 
@@ -31,7 +32,7 @@ export default function RobotStage() {
   if (!ready) return null;
   return createPortal(
     <Suspense fallback={null}>
-      <Overlay accent="#CEFF00" finish="titanium" zIndex={30} fallbackUrl="/images/eslam-robot-fallback.webp" />
+      <Overlay accent="#CEFF00" finish="titanium" zIndex={30} fallbackUrl="/images/eslam-robot-fallback.webp" apiRef={robotApi} />
     </Suspense>,
     document.body,
   );

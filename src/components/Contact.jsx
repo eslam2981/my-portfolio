@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import PaperPlane, { announceMessageSent } from '../showcase/PaperPlane';
 import { Copy, Check, Send, ArrowUpRight, X, Loader2, AlertCircle } from 'lucide-react';
 import { GithubIcon, LinkedinIcon } from './Icons';
 import { portfolioData } from '../data/portfolioData';
@@ -98,6 +99,8 @@ export default function Contact() {
       const ok = res.ok && String(data.success) !== 'false';
       if (!ok) throw new Error(data.message || 'Request failed');
 
+      // the robot folds the sent message into a paper plane (3D, skipped for reduced motion)
+      announceMessageSent({ name: formData.name, message: formData.message, el: document.getElementById('contact-message') });
       setFormData({ name: '', email: '', subject: '', message: '' });
       setErrors({});
       setSendState('idle');
@@ -458,6 +461,7 @@ export default function Contact() {
           </div>
         </div>
       )}
+      <PaperPlane />
     </section>
   );
 }

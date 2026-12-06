@@ -2,7 +2,7 @@
  * Soft, volumetric-looking effects for the robot (no hard polygon edges, no flat cards, no banding):
  *  - ScanBeam   : feathered light cone with a moving scan plane + drifting dust, aimed at a world point
  *  - ShockRing  : gaussian ring decal with noise break-up, seen as a tilted ellipse
- *  - HoverFx    : emitter thrust column + projected light pool + holographic ring + falling motes
+ *  - HoverFx    : emitter thrust column + soft projected light pool (only on a real surface) + a few motes
  * Everything is additive, depthWrite off, dithered, and fades on silhouettes (view-angle falloff).
  */
 /** particle budget multiplier (the mobile light mode sets 0.5) */
@@ -201,10 +201,10 @@ export class ShockRing {
       return;
     }
     const e = 1 - Math.pow(1 - u, 3);
-    this.mesh.scale.setScalar(this.size * 1.25);
+    this.mesh.scale.setScalar(this.size * 0.85);
     this.mat.uniforms.uR.value = 0.12 + 0.8 * e;
     this.mat.uniforms.uW.value = 0.03 + 0.09 * e;
-    this.mat.uniforms.uOpacity.value = 1.3 * (1 - u) * (1 - u) * smoothstep01(u / 0.06);
+    this.mat.uniforms.uOpacity.value = 0.55 * (1 - u) * (1 - u) * smoothstep01(u / 0.06);
     this.mat.uniforms.uTime.value = time;
   }
   dispose() {
@@ -225,13 +225,10 @@ ${NOISE}
 void main(){
   float d = length(vUv);
   float ang = atan(vUv.y, vUv.x);
-  float pool = exp(-d * d * 7.0) * 0.55;                                    // soft projected light
-  float ringR = 0.58 + 0.02 * sin(uTime * 2.2);
-  float ring = exp(-pow((d - ringR) / 0.022, 2.0)) * 0.7;                   // thin holographic ring
-  float ticks = smoothstep(0.55, 1.0, sin(ang * 36.0 + uTime * 0.8)) * exp(-pow((d - 0.7) / 0.018, 2.0)) * 0.55;
-  float arcs = smoothstep(0.2, 0.9, sin(ang * 3.0 - uTime * 1.3)) * exp(-pow((d - 0.82) / 0.012, 2.0)) * 0.6;
-  float n = 0.75 + 0.25 * fbm(vec3(vUv * 3.0, uTime * 0.6));
-  float a = uOpacity * n * (pool * (1.0 + uPulse) + ring + ticks + arcs) * (1.0 - smoothstep(0.85, 1.0, d));
+  // a single soft, feathered light pool (no rings / ticks / arcs: those read as flat decoration)
+  float pool = exp(-d * d * 6.0) * 0.42 + exp(-d * d * 22.0) * 0.18;
+  float n = 0.82 + 0.18 * fbm(vec3(vUv * 2.5, uTime * 0.4));
+  float a = uOpacity * n * pool * (1.0 + 0.6 * uPulse) * (1.0 - smoothstep(0.7, 1.0, d));
   gl_FragColor = vec4(uColor * a + dither(), a);
 }`;
 const thrustVert = /* glsl */ `
@@ -300,7 +297,7 @@ export class HoverFx {
     this.thrust = new Mesh(cg, this.thrustMat);
     this.thrust.renderOrder = 7;
     this.thrust.raycast = () => {};
-    const N = Math.round(70 * FX_SCALE), seeds = new Float32Array(N * 3);
+    const N = Math.round(34 * FX_SCALE), seeds = new Float32Array(N * 3);
     for (let i = 0; i < N * 3; i++) seeds[i] = Math.random();
     const mg = new BufferGeometry();
     mg.setAttribute('position', new BufferAttribute(new Float32Array(N * 3), 3));
@@ -332,16 +329,16 @@ export class HoverFx {
     this.thrustMat.uniforms.uPower.value = power;
     this.thrustMat.uniforms.uOpacity.value = boot * (0.55 + 0.45 * ground);
     this.motes.position.copy(emitter);
-    this.motes.scale.set(1, h, 1);
+    this.motes.scale.set(1, Math.min(h, 0.15 * pxScale), 1); // short fall (≈0.6 robot units)
     this.moteMat.uniforms.uTime.value = time;
     this.moteMat.uniforms.uPower.value = power;
-    this.moteMat.uniforms.uOpacity.value = boot * (0.5 + 0.5 * power);
-    this.moteMat.uniforms.uSize.value = 14 * pxScale;
+    this.moteMat.uniforms.uOpacity.value = boot * (0.25 + 0.3 * power) * (0.45 + 0.55 * ground);
+    this.moteMat.uniforms.uSize.value = 9 * pxScale;
     this.pool.position.set(emitter.x, groundY, emitter.z);
-    const s = 0.32 * poolScale * (1 + 0.6 * (1 - ground));
+    const s = 0.26 * poolScale;
     this.pool.scale.setScalar(s);
     this.poolMat.uniforms.uTime.value = time;
-    this.poolMat.uniforms.uOpacity.value = boot * ground * 1.1;
+    this.poolMat.uniforms.uOpacity.value = boot * ground * 0.9;
     this.poolMat.uniforms.uPulse.value = pulse;
   }
   attach(parent: Object3D) {
