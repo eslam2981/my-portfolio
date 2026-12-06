@@ -1,5 +1,5 @@
 /** A real screenshot of a live project, framed like a browser window. */
-export default function ProjectShot({ src, alt, href, domain, className = '' }) {
+export default function ProjectShot({ src, alt, href, domain, className = '', ratio = 'aspect-[16/10]' }) {
   return (
     <a
       href={href}
@@ -14,12 +14,12 @@ export default function ProjectShot({ src, alt, href, domain, className = '' }) 
         <span className="w-2 h-2 rounded-full bg-[#28C840]/70" />
         <span className="ml-2 font-mono-code text-[10px] text-[#8E96A7] truncate">{domain}</span>
       </div>
-      <div className="overflow-hidden">
+      <div className={`overflow-hidden ${ratio}`}>
         <img
           src={src}
           alt={alt}
           loading="lazy"
-          className="w-full h-auto block transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+          className="w-full h-full object-cover object-top block transition-transform duration-700 ease-out group-hover:scale-[1.03]"
         />
       </div>
     </a>

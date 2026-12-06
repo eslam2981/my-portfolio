@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 import Hero from '../components/Hero';
-import SpheraDemo from '../components/SpheraDemo';
 import Projects from '../components/Projects';
 import Capabilities from '../components/Capabilities';
 import Principles from '../components/Principles';
@@ -33,7 +32,6 @@ export default function Home() {
   return (
     <main id="main-content">
       <Hero />
-      <SpheraDemo />
       <Projects />
       <Capabilities />
       <Principles />

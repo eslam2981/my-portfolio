@@ -17,11 +17,14 @@ export default function CompactProjectCard({
   demoDomain
 }) {
   return (
-    <div className="reveal rounded-3xl bg-[#10131A] border border-white/10 p-3.5 sm:p-8 flex flex-col justify-between gap-6 shadow-xl hover:border-white/20 transition-all">
-      {image && (
-        <ProjectShot src={image} alt={`${title} screenshot`} href={demoUrl} domain={demoDomain} />
-      )}
-      <div className="space-y-4">
+    <div className="reveal rounded-3xl bg-[#10131A] border border-white/10 p-3.5 sm:p-8 shadow-xl hover:border-white/20 transition-all">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+        {image && (
+          <div className="lg:col-span-6 order-first lg:order-last">
+            <ProjectShot src={image} alt={`${title} screenshot`} href={demoUrl} domain={demoDomain} />
+          </div>
+        )}
+        <div className="lg:col-span-6 space-y-4">
         <div className="flex flex-wrap items-center gap-2">
           <span className="px-2.5 py-1 rounded bg-[#CEFF00]/10 border border-[#CEFF00]/30 text-[#CEFF00] font-mono-code text-[10px] sm:text-[11px] font-bold whitespace-nowrap">
             <span className="sm:hidden">{badgeShort}</span>
@@ -59,9 +62,8 @@ export default function CompactProjectCard({
             </span>
           ))}
         </div>
-      </div>
 
-      <div className="grid grid-cols-2 gap-2.5 pt-4 border-t border-white/[0.08]">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-4 border-t border-white/[0.08]">
         <button
           type="button"
           onClick={onOpenCaseStudy}
@@ -72,7 +74,7 @@ export default function CompactProjectCard({
         </button>
 
         {demoUrl && (
-          <a href={demoUrl} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 rounded-xl bg-[#CEFF00] text-[#0A0C10] font-bold text-xs font-mono-code whitespace-nowrap col-span-2 order-first">Live Demo</a>
+          <a href={demoUrl} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 rounded-xl bg-[#CEFF00] text-[#0A0C10] font-bold text-xs font-mono-code whitespace-nowrap col-span-2 sm:col-span-1">Live Demo</a>
         )}
         <a
           href={githubUrl}
@@ -83,6 +85,8 @@ export default function CompactProjectCard({
           <GithubIcon className="w-4 h-4 shrink-0" />
           <span>GitHub Repo</span>
         </a>
+        </div>
+      </div>
       </div>
     </div>
   );
