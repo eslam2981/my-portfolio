@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { can3D, isLite, prefersReducedMotion, useIdle, useStage } from '../showcase/shared';
+import { can3D, isLite, prefersReducedMotion, useStage } from '../showcase/shared';
 import { projectClosedLaptop } from '../showcase/laptopPose';
 import { portfolioData } from '../data/portfolioData';
 
@@ -64,10 +64,15 @@ function LaptopPlaceholder({ side, show }) {
  */
 export default function ProjectShot({ src, alt, href, domain, className = '', ratio = 'aspect-[16/10]', side = 1 }) {
   const [hostRef, near, visible] = useStage('260% 0px', '340% 0px');
-  const idle = useIdle(1800);
   const [ready, setReady] = useState(false);
   const [active] = useState(() => can3D() && !prefersReducedMotion());
-  const mount3D = active && (near || idle) && near; // ~2.6 screens ahead
+  // mount ~2.6 screens ahead and then KEEP it mounted: a laptop that was
+  // unmounted would come back closed and spring open when scrolling back up
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    if (active && near) setMounted(true);
+  }, [active, near]);
+  const mount3D = mounted;
   const tech = useMemo(() => (active ? techFor(domain) : []), [active, domain]);
 
   const blockDragClick = (e) => {

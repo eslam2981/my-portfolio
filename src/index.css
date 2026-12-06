@@ -243,22 +243,6 @@ section h2.is-in {
   }
 }
 
-/* ---- continuous 3D world (World3D) ---- */
-html[data-world3d] main > section ~ section {
-  /* a soft veil keeps the text column calm; the world shows through towards the right / edges */
-  background: linear-gradient(90deg, rgba(10, 12, 16, 0.62) 0%, rgba(10, 12, 16, 0.38) 50%, rgba(10, 12, 16, 0.12) 100%);
-}
-@media (max-width: 759px) {
-  html[data-world3d] main > section ~ section {
-    background: rgba(10, 12, 16, 0.5);
-  }
-}
-html[data-world3d] footer {
-  position: relative;
-}
-.depth-in {
-  transform-origin: 50% 0%;
-}
 /* Principles: 3D tilt cards with a pointer-following lime edge light */
 .tilt-card {
   --rx: 0deg;

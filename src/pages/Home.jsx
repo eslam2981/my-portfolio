@@ -6,7 +6,6 @@ import Principles from '../components/Principles';
 import About from '../components/About';
 import Contact from '../components/Contact';
 import RobotStage from '../components/RobotStage';
-import World3D from '../showcase/World3D';
 
 /** Main portfolio view */
 export default function Home() {
@@ -33,7 +32,6 @@ export default function Home() {
 
   return (
     <main id="main-content">
-      <World3D />
       <Hero />
       <Projects />
       <Capabilities />

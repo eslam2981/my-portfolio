@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo, useRef } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber';
 import {
   ACESFilmicToneMapping,
@@ -299,13 +299,22 @@ function Laptop({ src, domain, stateRef, lite, reduced, onReady }) {
     const s = stateRef.current;
     a.t += dt;
     const open = reduced ? 1 : s.reveal;
-    const ease = open * open * (3 - 2 * open);
+    const ease = open * open * open * (open * (open * 6 - 15) + 10); // smootherstep: soft start and end
     const lidT = LAPTOP.LID_CLOSED + (LAPTOP.LID_OPEN - LAPTOP.LID_CLOSED) * ease;
     const face = s.hover && !lite ? s.px * 0.38 : lite ? 0 : s.px * 0.12;
     const yawT = s.side * (LAPTOP.YAW0 + 0.2 * ease) + face + s.dragYaw;
     const pitchT = lite ? 0 : s.py * (s.hover ? 0.1 : 0.05);
     const liftT = s.hover ? 0.03 : 0;
-    a.lid = damp(a.lid, lidT, reduced ? 50 : 6.5, dt);
+    // The lid is a scrubbed function of scroll (both directions). The damping only smooths scroll steps;
+    // on the first frame, or after the canvas was paused off-screen, it starts exactly at the
+    // scroll-derived pose so it can never visibly spring open/closed when it comes into view.
+    if (a.first || s.resume) {
+      s.resume = false;
+      a.lid = lidT;
+      a.yaw = yawT;
+      a.glow = s.hover ? 1 : 0.35 * ease;
+    }
+    a.lid = damp(a.lid, lidT, reduced ? 50 : 9, dt);
     a.yaw = damp(a.yaw, yawT, s.dragging ? 14 : 5, dt);
     a.pitch = damp(a.pitch, pitchT, 5, dt);
     a.lift = damp(a.lift, liftT, 6, dt);
@@ -375,7 +384,20 @@ function Rig() {
  * Drag sideways to spin the laptop (inertia, springs back); a drag never triggers the link.
  */
 export default function DeviceCanvas({ src, domain, hostRef, visible, lite, reduced, side = 1, onReady, onGone }) {
+  // render the first frame even while off-screen (preloaded ahead), so the model is ready and already
+  // posed for the current scroll position before the visitor reaches it
+  const [drawnOnce, setDrawnOnce] = useState(false);
   const stateRef = useRef({ side, reveal: 0, px: 0, py: 0, hover: false, dragYaw: 0, dragV: 0, dragging: false });
+  // when the canvas was paused off-screen, its next frame starts at the current scroll pose (no catch-up spring)
+  useEffect(() => {
+    if (!visible) {
+      stateRef.current.resume = true;
+      return undefined;
+    }
+    // coming back into view: draw right away at the current scroll pose (don't wait for the next scroll event)
+    const id = requestAnimationFrame(() => invalidateRef.current?.());
+    return () => cancelAnimationFrame(id);
+  }, [visible]);
   const invalidateRef = useRef(null);
   const goneRef = useRef(onGone);
   useEffect(() => {
@@ -391,8 +413,9 @@ export default function DeviceCanvas({ src, domain, hostRef, visible, lite, redu
     const measure = () => {
       const r = el.getBoundingClientRect();
       const vh = window.innerHeight || 800;
-      // closed while below the fold, fully open by the time the card's top reaches ~35% of the screen
-      st.reveal = Math.min(1, Math.max(0, (vh * 0.98 - r.top) / (vh * 0.62)));
+      // scrubbed by scroll in both directions: closed while the card's top is at the bottom edge,
+      // fully open once it reaches ~15% from the top (a long, calm travel)
+      st.reveal = Math.min(1, Math.max(0, (vh - r.top) / (vh * 0.85)));
       kick();
     };
     let drag = null;
@@ -479,7 +502,7 @@ export default function DeviceCanvas({ src, domain, hostRef, visible, lite, redu
 
   return (
     <Canvas
-      frameloop={visible ? 'demand' : 'never'}
+      frameloop={visible || !drawnOnce ? 'demand' : 'never'}
       dpr={lite ? [1, 1.5] : [1, 2]}
       gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
       camera={{ fov: LAPTOP.FOV, position: LAPTOP.CAM, near: 0.1, far: 30 }}
@@ -498,7 +521,7 @@ export default function DeviceCanvas({ src, domain, hostRef, visible, lite, redu
       <directionalLight position={[-2.5, 4, 3]} intensity={1.15} color="#f4f1ec" />
       <directionalLight position={[3, 2, -3]} intensity={1.6} color="#c4d4ff" />
       <Suspense fallback={null}>
-        <Laptop src={src} domain={domain} stateRef={stateRef} lite={lite} reduced={reduced} onReady={onReady} />
+        <Laptop src={src} domain={domain} stateRef={stateRef} lite={lite} reduced={reduced} onReady={() => { setDrawnOnce(true); onReady?.(); }} />
       </Suspense>
     </Canvas>
   );
