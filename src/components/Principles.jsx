@@ -1,9 +1,25 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { onBeat } from '../showcase/studioBus';
 import { Target, ShieldAlert, Eye, CodeSquare, Flame, ChevronRight } from 'lucide-react';
 import { portfolioData } from '../data/portfolioData';
+import { useTilt } from '../showcase/useTilt';
+
+function TiltCard({ className, onClick, children }) {
+  const ref = useTilt(3);
+  return (
+    <div ref={ref} className={`tilt-card ${className}`} onClick={onClick}>
+      {children}
+    </div>
+  );
+}
 
 export default function Principles() {
   const [expandedIndex, setExpandedIndex] = useState(0);
+
+  // the studio canvas engraves one plate per scroll beat; the accordion follows it
+  useEffect(() => onBeat((section, index) => {
+    if (section === 'principles') setExpandedIndex(index);
+  }), []);
 
   const icons = [
     <Target className="w-5 h-5 text-[#CEFF00]" />,
@@ -14,7 +30,10 @@ export default function Principles() {
   ];
 
   return (
-    <section id="principles" className="py-16 sm:py-28 relative bg-[#0A0C10] border-t border-white/[0.08]" aria-label="Engineering Principles">
+    <section id="principles" data-robot-zone="principles" className="py-16 sm:py-28 relative border-t border-white/[0.08]" aria-label="Engineering Principles">
+      {/* robot's resting spot: between the DOM list (left) and the engraved
+          plates (right) — it presents the active plate from the middle. */}
+      <div data-robot-home aria-hidden="true" className="pointer-events-none fixed left-[30%] top-[48vh] hidden h-[300px] w-[190px] lg:block" />
       <div className="max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1536px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10">
         
         {/* Header */}
@@ -25,7 +44,7 @@ export default function Principles() {
               <span className="text-[#8E96A7]">—</span>
               <span className="text-[#9BA3B4]">Guiding Development Philosophy</span>
             </div>
-            <h2 className="font-display-title text-2xl xs:text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight mb-3">
+            <h2 data-robot-target className="font-display-title text-2xl xs:text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight mb-3">
               Standards that shape my code.
             </h2>
             <p className="text-xs sm:text-sm md:text-base text-[#9BA3B4] font-normal leading-relaxed">
@@ -41,13 +60,29 @@ export default function Principles() {
           </div>
         </div>
 
-        {/* Accordion list */}
-        <div className="space-y-3.5 sm:space-y-4 text-left">
+        {/* Plates stage (the 3D engraved plates live behind this window) + list.
+            Camera framing puts the plates right, the list left — the robot
+            presents from between them. On mobile the window sits above the list. */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start text-left">
+          <div
+            className="order-first lg:order-last lg:col-span-8 relative h-[320px] sm:h-[380px] lg:h-[560px] rounded-3xl border border-white/10 overflow-hidden select-none"
+            aria-hidden="true"
+          >
+            <div className="pointer-events-none absolute left-4 top-3.5 font-mono-code text-[10px] sm:text-[11px] uppercase tracking-widest text-[#8E96A7]">
+              engraved_plates <span className="text-[#CEFF00]">/</span> 5 pillars
+            </div>
+            <div className="pointer-events-none absolute right-4 bottom-3 font-mono-code text-[10px] text-[#8E96A7]">
+              one plate engraves per scroll beat
+            </div>
+          </div>
+
+          {/* Accordion list */}
+          <div className="order-last lg:order-first lg:col-span-4 space-y-3.5 sm:space-y-4 text-left">
           {portfolioData.principles.map((p, idx) => {
             const isExpanded = expandedIndex === idx;
 
             return (
-              <div
+              <TiltCard
                 key={p.number}
                 className={`p-3.5 sm:p-8 rounded-2xl border transition-all duration-300 cursor-pointer ${
                   isExpanded
@@ -101,9 +136,10 @@ export default function Principles() {
                     </div>
                   </div>
                 </div>
-              </div>
+              </TiltCard>
             );
           })}
+          </div>
         </div>
 
       </div>

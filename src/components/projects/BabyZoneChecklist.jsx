@@ -22,7 +22,7 @@ export default function BabyZoneChecklist({ image }) {
   const progressPercent = Math.round((completedCount / checklistItems.length) * 100);
 
   return (
-    <div className="reveal lg:col-span-6 rounded-3xl bg-[#10131A] border border-white/10 p-4 sm:p-8 flex flex-col justify-between gap-4 shadow-xl">
+    <div className="reveal work-card lg:col-span-6 rounded-3xl bg-[#10131A] border border-white/10 p-4 sm:p-8 flex flex-col justify-between gap-4 shadow-xl">
       {image && <ProjectShot src={image} alt="Baby Zone storefront screenshot" href="https://baby-zone-store.vercel.app" domain="baby-zone-store.vercel.app" />}
       <div>
         <div className="flex items-center justify-between pb-4 border-b border-white/[0.08] mb-5 gap-2">
