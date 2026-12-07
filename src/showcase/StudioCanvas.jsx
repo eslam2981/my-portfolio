@@ -111,10 +111,10 @@ function radialGlowTexture() {
 /** Camera stations: [pos, look, fov]. The world is one long studio; stations sit further down -z. */
 const STATIONS = [
   { pos: [2.4, 1.35, 6.2], look: [0.2, 1.0, 0], fov: 40 }, // hero
-  { pos: [0.4, 1.25, 2.6], look: [0, 0.85, -1.2], fov: 42 }, // work — desk
+  { pos: [0.4, 1.3, 2.9], look: [0, 1.05, -1.2], fov: 42 }, // work — desk
   { pos: [1.4, 1.7, 0.2], look: [-1.2, 1.4, -6.5], fov: 40 }, // capabilities — energy tree
-  { pos: [0, 1.5, -4.6], look: [0, 1.05, -11.5], fov: 40 }, // principles — plates
-  { pos: [1.2, 1.6, -11.8], look: [-2.0, 1.45, -16.5], fov: 40 }, // about — portrait
+  { pos: [0, 1.5, -3.8], look: [0, 1.05, -11.5], fov: 40 }, // principles — plates
+  { pos: [1.2, 1.6, -11.8], look: [-2.46, 1.98, -16.5], fov: 40 }, // about — portrait
   { pos: [2.4, 1.5, -14.8], look: [0.8, 1.2, -21.5], fov: 40 }, // contact — terminal
 ];
 const DESK_X = [-3.8, -1.9, 0, 1.9, 3.8]; // laptop centres on the desk (world x)
@@ -133,7 +133,11 @@ function ScrollSync() {
     const vw = window.innerWidth || 1440;
     S.vh = vh;
     S.vw = vw;
-    S.mobile = vw < 760;
+    // mobile framing = narrow OR portrait: a 768px-wide tablet in portrait
+    // (aspect 0.75) needs the centred, pulled-back mobile camera just as a
+    // phone does — the old width-only test (vw < 760) left 768 on the
+    // desktop tracking, so the presented laptop sat half off the left edge
+    S.mobile = vw < 760 || vw / vh < 0.9;
     const docH = document.documentElement.scrollHeight;
     if (docH !== S.docH) {
       S.docH = docH;
@@ -212,7 +216,9 @@ function ScrollSync() {
 /** Interpolates the camera along the spline. Must run after ScrollSync. */
 function CameraRig() {
   const camera = useThree((s) => s.camera);
+  const size = useThree((s) => s.size);
   const cur = useRef({ pos: new Vector3(2.4, 1.35, 6.2), look: new Vector3(0.2, 1.0, 0), fov: 40 });
+  const snapped = useRef(false);
   useFrame((_, dtRaw) => {
     const dt = Math.min(dtRaw, 1 / 20);
     S.smooth = damp(S.smooth, S.station, 2.6, dt);
@@ -259,28 +265,53 @@ function CameraRig() {
       // then fades with the station travel below — the desk must stay framed
       // for the whole work section, not just its first half
       const w = sstep(s, 0.55, 0.9) * (1 - sstep(S.workBeat, 4.7, 5.0));
-      // desktop: look ~1.1 world units left of the presented laptop so it
-      // lands in the right-hand shot window (3/4 view); mobile: centre it
+      // desktop: look ~1.25 world units RIGHT of the presented laptop so it
+      // lands in the LEFT-hand shot window with a margin (3/4 view, DOM card
+      // on the right, per the approved work still); at 1.1 the laptop's left
+      // edge sat exactly on the viewport edge. Mobile: centre it
       ax = (nx * 0.6 * (1 - mob) + nx * mob) * w;
-      lx = ((nx - 1.1) * (1 - mob) + nx * mob) * w;
+      lx = ((nx + 1.25) * (1 - mob) + nx * mob) * w;
     }
-    // mobile: pull the camera in and frame one laptop / one cluster at a time.
-    // The mob shrink applies to the station base only — never to the laptop
-    // tracking above, or the outer laptops drift off-screen on narrow phones.
+    // mobile: pull the camera BACK (not in) and frame one laptop / one
+    // cluster at a time. The old pull-in (0.28 toward the look point)
+    // shrank the visible width below the laptop/tree width, so the laptop
+    // sat half off the left edge and the tree was cut at both sides on
+    // phones/tablets. Pulling back 30% + the FOV boost below restores the
+    // margin. The mob shrink applies to the station base only — never to
+    // the laptop tracking above, or the outer laptops drift off-screen on
+    // narrow phones.
     const px = (a.pos[0] + (b.pos[0] - a.pos[0]) * e) * (1 - 0.35 * mob) + ax;
     const py = a.pos[1] + (b.pos[1] - a.pos[1]) * e;
-    const pz = a.pos[2] + (b.pos[2] - a.pos[2]) * e - (a.pos[2] - (a.look[2] + (b.look[2] - a.look[2]) * e)) * 0.28 * mob;
+    const pz = a.pos[2] + (b.pos[2] - a.pos[2]) * e + (a.pos[2] - (a.look[2] + (b.look[2] - a.look[2]) * e)) * 0.3 * mob;
     const tx = (a.look[0] + (b.look[0] - a.look[0]) * e) * (1 - 0.3 * mob) + lx;
     const ty = a.look[1] + (b.look[1] - a.look[1]) * e;
     const tz = a.look[2] + (b.look[2] - a.look[2]) * e;
     const c = cur.current;
+    const aspect = size.width / Math.max(1, size.height);
+    const fovBoost = aspect < 1.5 ? Math.min(1.35, 1.6 / aspect) : 1;
+    const fovTarget = (a.fov + (b.fov - a.fov) * e) * fovBoost;
+    // first frame: SNAP to the current station. The studio mounts lazily,
+    // possibly mid-scroll (user already at Work) — damping from the hero
+    // station would sweep the camera across the whole studio on mount.
+    if (!snapped.current) {
+      snapped.current = true;
+      c.pos.set(px, py, pz);
+      c.look.set(tx, ty, tz);
+      c.fov = fovTarget;
+    }
     c.pos.x = damp(c.pos.x, px, 7, dt);
     c.pos.y = damp(c.pos.y, py, 7, dt);
     c.pos.z = damp(c.pos.z, pz, 7, dt);
     c.look.x = damp(c.look.x, tx, 7, dt);
     c.look.y = damp(c.look.y, ty, 7, dt);
     c.look.z = damp(c.look.z, tz, 7, dt);
-    c.fov = damp(c.fov, a.fov + (b.fov - a.fov) * e, 5, dt);
+    // narrow screens (aspect < 1.5, desktop AND mobile): widen the vertical
+    // FOV so the horizontal frame stays wide enough for the subjects — at
+    // 1024 the work laptop's left edge sat exactly on the frame edge (26.7°
+    // off-axis vs a 27.1° half-angle) and was cut, and on phones/tablets
+    // the tree was cut at both sides. Mobile is included: the pull-back
+    // above alone does not restore enough width at aspect < 0.9.
+    c.fov = damp(c.fov, fovTarget, 5, dt);
     camera.position.copy(c.pos);
     camera.lookAt(c.look);
     if (Math.abs(camera.fov - c.fov) > 0.01) {
@@ -314,28 +345,31 @@ function Stage() {
   const poolTex = useMemo(() => radialGlowTexture(), []);
   return (
     <group>
-      <ambientLight intensity={0.28} color="#dfe6f2" />
-      <directionalLight position={[-4, 5, 6]} intensity={1.35} color="#fff2e0" />
-      <directionalLight position={[4, 3, -4]} intensity={1.9} color="#c4d4ff" />
-      <directionalLight position={[-3, 3, -5]} intensity={0.9} color="#b9cdff" />
-      <directionalLight position={[0, 6, 2]} intensity={0.55} color="#eef1f6" />
-      <spotLight position={[0, 7, -8]} angle={1.1} penumbra={1} intensity={60} distance={30} color="#8fa3c8" />
+      <ambientLight intensity={0.22} color="#dfe6f2" />
+      <directionalLight position={[-4, 5, 6]} intensity={1.0} color="#fff2e0" />
+      <directionalLight position={[4, 3, -4]} intensity={1.35} color="#c4d4ff" />
+      <directionalLight position={[-3, 3, -5]} intensity={0.65} color="#b9cdff" />
+      <directionalLight position={[0, 6, 2]} intensity={0.4} color="#eef1f6" />
+      <spotLight position={[0, 7, -8]} angle={1.1} penumbra={1} intensity={40} distance={30} color="#8fa3c8" />
       {/* floor: near-black satin, soft smeared reflections via env */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -8]}>
         <planeGeometry args={[70, 60]} />
-        <meshStandardMaterial color="#0A0C10" roughness={0.3} metalness={0.28} envMapIntensity={0.4} />
+        <meshStandardMaterial color="#0A0C10" roughness={0.6} metalness={0.12} envMapIntensity={0.22} />
       </mesh>
       {/* subtle studio grid, fades into the fog */}
-      <gridHelper args={[44, 88, '#1c2432', '#12161f']} position={[0, 0.002, -8]} material-transparent material-opacity={0.32} />
+      <gridHelper args={[44, 44, '#1c2432', '#12161f']} position={[0, 0.002, -8]} material-transparent material-opacity={0.14} />
       {/* back wall, far enough to melt into haze */}
       <mesh position={[0, 6, -27]}>
         <planeGeometry args={[70, 16]} />
         <meshStandardMaterial color="#0B0D12" roughness={0.95} metalness={0} />
       </mesh>
-      {/* the wall pool: the only background light, a soft halo for separation */}
-      <mesh position={[0, 3.2, -26.8]}>
+      {/* the wall pool: the only background light, a soft halo for separation.
+          It sits LOW (y=1.8, behind the subjects, not the text) and faint
+          (0.22): at y=3.2 it flooded the upper frame and washed out white
+          DOM text over it ("white-on-white", "harsh light on the buttons"). */}
+      <mesh position={[0, 1.8, -26.8]}>
         <planeGeometry args={[26, 12]} />
-        <meshBasicMaterial map={poolTex} color="#5d718f" transparent opacity={0.5} depthWrite={false} toneMapped={false} />
+        <meshBasicMaterial map={poolTex} color="#5d718f" transparent opacity={0.22} depthWrite={false} toneMapped={false} />
       </mesh>
     </group>
   );
@@ -377,8 +411,10 @@ function DeskGroup() {
     // work section — the Lens presentation happens at s≈1.93, past the old
     // s<1.7 gate, so the desk (and the Lens laptop) used to vanish mid-beat.
     // The desk hides once all laptops are presented (beat 5) and the camera
-    // travels to the tree.
-    g.visible = S.workBeat < 5.0;
+    // travels to the tree. The s>0.55 lower bound is the hero fix: without
+    // it the desk (and closed laptops) sit inside the hero camera's frustum
+    // and read as a black box floating above the floor.
+    g.visible = S.smooth > 0.55 && S.workBeat < 5.0;
     if (!g.visible) return;
     const beat = S.workBeat;
     const bi = Math.floor(beat);
@@ -386,7 +422,6 @@ function DeskGroup() {
       lastBeat.current = bi;
       if (bi >= 0 && bi <= 4) emitBeat('work', Math.min(4, bi));
     }
-    const mob = S.mobile;
     for (let i = 0; i < 5; i++) {
       const lap = laps[i];
       const a = anim.current[i];
@@ -405,8 +440,12 @@ function DeskGroup() {
       lap.spill.opacity = 0.03 + 0.08 * a.glow;
       const showInterior = a.open > 0.03;
       for (let k = 0; k < lap.interior.length; k++) lap.interior[k].visible = showInterior;
-      // mobile: only the active laptop and its neighbours exist in frame
-      lap.root.visible = !mob || Math.abs(i - beat + 0.5) < 1.4;
+      // every laptop stays on the desk; the presented one opens, the rest
+      // sit CLOSED (lid flat, interior hidden). A closed laptop is a thin
+      // flat slab — it reads as a tidy desk, not clutter — and it matters:
+      // the NEXT card's shot window shows its closed laptop instead of an
+      // empty black panel while its beat is still approaching.
+      lap.root.visible = true;
       // backlight legends breathe gently while open (throttled: ~6 Hz, not every frame)
       frameNo.current += 1;
       if (showInterior && frameNo.current % 10 === 0) {
@@ -420,14 +459,13 @@ function DeskGroup() {
 
   return (
     <group ref={group} position={[0, 0, -1.2]}>
-      {/* desk: satin graphite, edge bevel catches the rim light */}
+      {/* desk: satin graphite, edge bevel catches the rim light.
+          No pedestal/leg: a support column under the desk read as a black
+          box floating in the frame on pulled-back (mobile/tablet) cameras —
+          the desk is a floating studio platform, it needs no leg. */}
       <mesh position={[0, 0.73, 0]}>
         <boxGeometry args={[10.6, 0.1, 1.7]} />
         <meshStandardMaterial color="#23262d" roughness={0.38} metalness={0.6} envMapIntensity={0.5} />
-      </mesh>
-      <mesh position={[0, 0.36, 0]}>
-        <boxGeometry args={[0.5, 0.72, 1.4]} />
-        <meshStandardMaterial color="#1a1d22" roughness={0.45} metalness={0.5} />
       </mesh>
       {laps.map((lap, i) => (
         <primitive key={DOMAINS[i]} object={lap.root} />
@@ -617,13 +655,21 @@ function TreeGroup() {
     const g = group.current;
     if (!g) return;
     const s = S.smooth;
-    g.visible = s > 1.6 && s < 2.7;
+    // visible for the WHOLE Capabilities section (s 2.0–3.0), not just its
+    // top third: at 2.8 the tree vanished while the skill list was still on
+    // screen, leaving an empty black ENERGY_TREE window with nothing in it
+    g.visible = s > 1.55 && s < 2.95;
     if (!g.visible) {
       const qa0 = window.__STUDIO_QA__;
       if (qa0) qa0.treeVisible = 0;
       return;
     }
     const capP = clamp01(S.capP);
+    // exit shrink: as the camera leaves for Principles (s 2.8→2.95) the
+    // tree shrinks 30% so its filaments stop reaching across the Principles
+    // plates/header that are entering the frame — otherwise the hologram
+    // draws over the next section's content during the transition
+    g.scale.setScalar(1 - 0.3 * sstep(s, 2.8, 2.95));
     // energy flows along every strand (one scrolling texture offset, no allocation)
     flowTex.offset.x -= dt * 0.45;
     const mob = S.mobile;
@@ -698,7 +744,7 @@ function TreeGroup() {
   useEffect(() => () => hotStrand?.dispose(), [hotStrand]);
 
   return (
-    <group ref={group} position={[-1.2, 1.45, -6.5]} scale={0.95}>
+    <group ref={group} position={[-1.2, 1.3, -6.5]} scale={0.8}>
       {/* chest core: the one near-white point of light the whole tree grows from */}
       <mesh position={[0, 0, 0]}>
         <sphereGeometry args={[0.055, 20, 14]} />
@@ -740,12 +786,6 @@ function TreeGroup() {
           <spriteMaterial map={labels[sk.id]} transparent depthWrite={false} toneMapped={false} />
         </sprite>
       ))}
-      {/* faint pedestal disc: the robot's post for this section — graphite, not
-          bright titanium, so it reads as a shadow pool on the floor, not a blob */}
-      <mesh position={[0, -1.42, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <cylinderGeometry args={[0.55, 0.58, 0.05, 48]} />
-        <meshStandardMaterial color="#171c24" metalness={0.35} roughness={0.7} envMapIntensity={0.35} />
-      </mesh>
     </group>
   );
 }
@@ -770,7 +810,9 @@ function wrapText(g, text, x, y, maxW, lh, font) {
 }
 
 function plateTextures(p) {
-  const base = canvasTexture(512, 640, (g, w, h) => {
+  // canvas aspect 320x640 matches the 0.53x1.08 face plane (0.49:1) so the
+  // engraved text is not squeezed; fonts sized for the narrow plate.
+  const base = canvasTexture(320, 640, (g, w, h) => {
     const grd = g.createLinearGradient(0, 0, w, h);
     grd.addColorStop(0, '#a7adb6');
     grd.addColorStop(0.5, '#878d96');
@@ -779,29 +821,29 @@ function plateTextures(p) {
     g.fillRect(0, 0, w, h);
     g.strokeStyle = 'rgba(255,255,255,0.35)';
     g.lineWidth = 3;
-    g.strokeRect(14, 14, w - 28, h - 28);
+    g.strokeRect(10, 10, w - 20, h - 20);
     // engraved: dark cut + light lower edge
     g.textAlign = 'center';
     g.fillStyle = 'rgba(255,255,255,0.4)';
-    g.font = '800 150px system-ui, sans-serif';
-    g.fillText(p.number, w / 2, 218);
+    g.font = '800 100px system-ui, sans-serif';
+    g.fillText(p.number, w / 2, 150);
     g.fillStyle = '#26292e';
-    g.fillText(p.number, w / 2, 214);
-    wrapText(g, p.title, w / 2, 300, w - 90, 52, '700 44px system-ui, sans-serif');
+    g.fillText(p.number, w / 2, 146);
+    wrapText(g, p.title, w / 2, 210, w - 36, 36, '700 30px system-ui, sans-serif');
     g.fillStyle = '#3a3e44';
-    g.font = '400 27px system-ui, sans-serif';
-    wrapText(g, p.tagline, w / 2, 520, w - 90, 36, '400 27px system-ui, sans-serif');
+    g.font = '400 19px system-ui, sans-serif';
+    wrapText(g, p.tagline, w / 2, 470, w - 36, 26, '400 19px system-ui, sans-serif');
   });
-  const glow = canvasTexture(512, 640, (g, w, h) => {
+  const glow = canvasTexture(320, 640, (g, w, h) => {
     g.clearRect(0, 0, w, h);
     g.textAlign = 'center';
     g.fillStyle = '#CEFF00';
     g.shadowColor = '#CEFF00';
-    g.shadowBlur = 26;
-    g.font = '800 150px system-ui, sans-serif';
-    g.fillText(p.number, w / 2, 214);
-    g.shadowBlur = 16;
-    wrapText(g, p.title, w / 2, 300, w - 90, 52, '700 44px system-ui, sans-serif');
+    g.shadowBlur = 20;
+    g.font = '800 100px system-ui, sans-serif';
+    g.fillText(p.number, w / 2, 146);
+    g.shadowBlur = 12;
+    wrapText(g, p.title, w / 2, 210, w - 36, 36, '700 30px system-ui, sans-serif');
   });
   return { base, glow };
 }
@@ -813,8 +855,8 @@ function PlatesGroup() {
   const group = useRef(null);
   const principles = portfolioData.principles;
   const texs = useMemo(() => principles.map(plateTextures), [principles]);
-  const plateGeo = useMemo(() => new RoundedBoxGeometry(0.85, 1.15, 0.06, 4, 0.02), []);
-  const plinthGeo = useMemo(() => new RoundedBoxGeometry(0.95, 0.5, 0.34, 2, 0.02), []);
+  const plateGeo = useMemo(() => new RoundedBoxGeometry(0.6, 1.15, 0.06, 4, 0.02), []);
+  const plinthGeo = useMemo(() => new RoundedBoxGeometry(0.7, 0.5, 0.34, 2, 0.02), []);
   const titanium = useMemo(() => new MeshStandardMaterial({ color: new Color('#8C929B'), metalness: 0.72, roughness: 0.5, envMapIntensity: 0.8 }), []);
   const graphiteM = useMemo(() => new MeshStandardMaterial({ color: new Color('#30343B'), metalness: 0.6, roughness: 0.4, envMapIntensity: 0.6 }), []);
   const glowMats = useRef([]);
@@ -833,7 +875,7 @@ function PlatesGroup() {
     const g = group.current;
     if (!g) return;
     const s = S.smooth;
-    g.visible = s > 2.3 && s < 3.7;
+    g.visible = s > 2.5 && s < 3.8;
     if (!g.visible) return;
     const active = S.activePlate;
     if (active !== lastPlate.current) {
@@ -868,9 +910,9 @@ function PlatesGroup() {
       beam.visible = beamOn;
       tip.visible = beamOn;
       if (beamOn) {
-        const px = -2.1 + active * 1.05;
+        const px = -1.36 + active * 0.68;
         const trace = (within - 0.05) / 0.8; // 0→1 across the tracing beat
-        const cx = px - 0.39 + trace * 0.78; // sweep across the 0.78-wide face
+        const cx = px - 0.2 + trace * 0.4; // sweep across the 0.4-wide face
         _v1.set(cx - 0.175, 1.15, 0.05);
         _v2.set(cx + 0.175, 1.15, 0.05);
         _v3.copy(_v1).add(_v2).multiplyScalar(0.5);
@@ -887,18 +929,18 @@ function PlatesGroup() {
   });
 
   return (
-    <group ref={group} position={[0, 0, -11.5]}>
+    <group ref={group} position={[1.1, 0, -11.5]}>
       {principles.map((p, i) => (
-        <group key={p.number} position={[-2.1 + i * 1.05, 0, 0]}>
+        <group key={p.number} position={[-1.36 + i * 0.68, 0, 0]}>
           <mesh geometry={plinthGeo} material={graphiteM} position={[0, 0.25, 0]} />
           <group ref={(el) => { plateRefs.current[i] = el; }} position={[0, 1.075, 0]}>
             <mesh geometry={plateGeo} material={titanium} />
             <mesh position={[0, 0, 0.032]}>
-              <planeGeometry args={[0.78, 1.08]} />
+              <planeGeometry args={[0.53, 1.08]} />
               <meshBasicMaterial map={texs[i].base} toneMapped={false} />
             </mesh>
             <mesh position={[0, 0, 0.036]}>
-              <planeGeometry args={[0.78, 1.08]} />
+              <planeGeometry args={[0.53, 1.08]} />
               <meshBasicMaterial
                 map={texs[i].glow}
                 transparent
@@ -994,11 +1036,13 @@ function PortraitGroup() {
           <planeGeometry args={[1.44, 0.018]} />
           <meshBasicMaterial color="#CEFF00" toneMapped={false} />
         </mesh>
-        {/* engraved caption plate on two standoffs */}
-        <mesh material={graphiteM} position={[0, -1.16, 0.06]}>
+        {/* engraved caption plate on two standoffs — mounted proud of the
+            column (its front face reaches z=0.10 at plate height), so the
+            plate sits at z=0.16/0.18 and the column never occludes the text */}
+        <mesh material={graphiteM} position={[0, -1.16, 0.16]}>
           <boxGeometry args={[1.3, 0.24, 0.03]} />
         </mesh>
-        <mesh position={[0, -1.16, 0.08]}>
+        <mesh position={[0, -1.16, 0.18]}>
           <planeGeometry args={[1.26, 0.2]} />
           <meshBasicMaterial map={capTex} toneMapped={false} />
         </mesh>
@@ -1120,10 +1164,14 @@ function TerminalGroup() {
     const g = group.current;
     if (!g) return;
     g.visible = S.smooth > 4.3;
+    // bigger on narrow/portrait screens: the mobile camera pulls back and
+    // widens its FOV, which shrank the terminal to a small box in the
+    // middle of a mostly-empty window — at 0.95 it fills the window
+    g.scale.setScalar(S.mobile ? 0.95 : 0.6);
   });
 
   return (
-    <group ref={group} position={[0.8, 0, -21.5]}>
+    <group ref={group} position={[2.4, 0, -21.5]} scale={0.6}>
       {/* chamfered console with a titanium edge band */}
       <mesh position={[0, 0.425, 0]}>
         <boxGeometry args={[3.6, 0.85, 1.1]} />
@@ -1159,56 +1207,6 @@ function TerminalGroup() {
   );
 }
 
-/* ------------------------------------------------------------- sleep / wake */
-
-/** After 8 s without scroll or pointer input the loop drops to `demand` (GPU idles);
- *  any scroll / pointer wakes it. Hidden tabs suspend entirely. */
-function Sleeper() {
-  const setFrameloop = useThree((s) => s.setFrameloop);
-  const invalidate = useThree((s) => s.invalidate);
-  const lastActive = useRef(0);
-  const sleeping = useRef(false);
-  useEffect(() => {
-    lastActive.current = performance.now();
-    const poke = () => {
-      lastActive.current = performance.now();
-      if (sleeping.current) {
-        sleeping.current = false;
-        setFrameloop('always');
-      }
-      invalidate();
-    };
-    const onVis = () => {
-      if (document.hidden) setFrameloop('never');
-      else {
-        sleeping.current = false;
-        setFrameloop('always');
-        invalidate();
-      }
-    };
-    const id = window.setInterval(() => {
-      if (!sleeping.current && performance.now() - lastActive.current > 8000) {
-        sleeping.current = true;
-        setFrameloop('demand');
-      }
-    }, 1000);
-    window.addEventListener('scroll', poke, { passive: true });
-    window.addEventListener('pointermove', poke, { passive: true });
-    window.addEventListener('pointerdown', poke, { passive: true });
-    window.addEventListener('wheel', poke, { passive: true });
-    document.addEventListener('visibilitychange', onVis);
-    return () => {
-      window.clearInterval(id);
-      window.removeEventListener('scroll', poke);
-      window.removeEventListener('pointermove', poke);
-      window.removeEventListener('pointerdown', poke);
-      window.removeEventListener('wheel', poke);
-      document.removeEventListener('visibilitychange', onVis);
-    };
-  }, [setFrameloop, invalidate]);
-  return null;
-}
-
 /* PerfProbe — exposes the renderer's draw-call / triangle counts for QA
    (the §6 budget is ≤120 draw calls / ≤150k tris). Reads gl.info.render
    each frame and writes it into the QA object; no per-frame allocation. */
@@ -1219,12 +1217,81 @@ function PerfProbe() {
     if (qa) {
       qa.drawCalls = gl.info.render.calls;
       qa.triangles = gl.info.render.triangles;
+      // render counter: proves the demand loop actually stops when idle
+      // (each useFrame invocation is one WebGL render)
+      qa.renders = (qa.renders || 0) + 1;
     }
   });
   return null;
 }
 
 /* ------------------------------------------------------------------ export */
+
+/** Render-on-demand driver: the Canvas runs frameloop="demand", so WebGL
+ *  only renders when something actually moves. A rAF loop runs ONLY while
+ *  the camera is settling / the user is scrolling; it stops ~0.5s after
+ *  everything settles, so an idle page renders nothing (the old constant
+ *  60fps loop ran even when the robot was idle and nothing moved). A 400ms
+ *  heartbeat keeps the hologram's energy flow creeping while the tree is on
+ *  screen — one render per beat (~2.5fps) instead of a constant loop.
+ *  Scroll / wheel / resize wake the loop immediately. */
+function RenderDriver() {
+  const invalidate = useThree((s) => s.invalidate);
+  const st = useRef({ raf: 0, running: false, idleFrames: 0, lastBeat: -1, lastPlate: -1, lastInteract: 0 });
+  useEffect(() => {
+    const s = st.current;
+    const wake = () => {
+      s.lastInteract = performance.now();
+      if (s.running) return;
+      s.running = true;
+      s.idleFrames = 0;
+      const tick = () => {
+        if (!s.running) return;
+        const now = performance.now();
+        const camMoving = Math.abs(S.station - S.smooth) > 0.004;
+        const beatMoving = Math.abs(S.workBeat - s.lastBeat) > 0.0005;
+        const plateChanged = S.activePlate !== s.lastPlate;
+        const recentInteract = now - s.lastInteract < 600;
+        s.lastBeat = S.workBeat;
+        s.lastPlate = S.activePlate;
+        if (camMoving || beatMoving || plateChanged || recentInteract) {
+          s.idleFrames = 0;
+          invalidate();
+          s.raf = requestAnimationFrame(tick);
+        } else if (++s.idleFrames < 30) {
+          // settle out: a few more frames so the damping lands smoothly
+          invalidate();
+          s.raf = requestAnimationFrame(tick);
+        } else {
+          s.running = false;
+        }
+      };
+      s.raf = requestAnimationFrame(tick);
+    };
+    const onInteract = () => wake();
+    window.addEventListener('scroll', onInteract, { passive: true });
+    window.addEventListener('wheel', onInteract, { passive: true });
+    window.addEventListener('resize', onInteract);
+    document.addEventListener('visibilitychange', onInteract);
+    // heartbeat: while the hologram is on screen, one render per 400ms
+    // keeps its energy flow alive without a constant loop
+    const hb = window.setInterval(() => {
+      if (!s.running && S.smooth > 1.55 && S.smooth < 2.95 && !document.hidden) invalidate();
+    }, 400);
+    // first frame + settle the camera from its snapped start
+    wake();
+    return () => {
+      s.running = false;
+      cancelAnimationFrame(s.raf);
+      window.clearInterval(hb);
+      window.removeEventListener('scroll', onInteract);
+      window.removeEventListener('wheel', onInteract);
+      window.removeEventListener('resize', onInteract);
+      document.removeEventListener('visibilitychange', onInteract);
+    };
+  }, [invalidate]);
+  return null;
+}
 
 export default function StudioCanvas() {
   useEffect(() => {
@@ -1235,10 +1302,17 @@ export default function StudioCanvas() {
       delete window.__LAPTOP_QA__;
     };
   }, []);
+  // fade in on mount: the studio mounts lazily (possibly mid-scroll), so it
+  // must not pop into the frame — it dissolves in over ~0.9s instead
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setShown(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
   return (
-    <div aria-hidden="true" style={{ position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none' }}>
+    <div aria-hidden="true" style={{ position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none', opacity: shown ? 1 : 0, transition: 'opacity 900ms ease' }}>
       <Canvas
-        frameloop="always"
+        frameloop="demand"
         dpr={[1, 1.5]}
         gl={{ alpha: false, antialias: true, powerPreference: 'high-performance' }}
         camera={{ fov: 40, position: [2.4, 1.35, 6.2], near: 0.1, far: 60 }}
@@ -1249,10 +1323,10 @@ export default function StudioCanvas() {
         }}
         style={{ position: 'absolute', inset: 0 }}
       >
+        <RenderDriver />
         <StudioEnv />
         <ScrollSync />
         <CameraRig />
-        <Sleeper />
         <PerfProbe />
         <Stage />
         <Suspense fallback={null}>

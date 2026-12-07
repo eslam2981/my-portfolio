@@ -31,6 +31,9 @@ export default function Principles() {
 
   return (
     <section id="principles" data-robot-zone="principles" className="py-16 sm:py-28 relative border-t border-white/[0.08]" aria-label="Engineering Principles">
+      {/* robot's resting spot: between the DOM list (left) and the engraved
+          plates (right) — it presents the active plate from the middle. */}
+      <div data-robot-home aria-hidden="true" className="pointer-events-none fixed left-[30%] top-[48vh] hidden h-[300px] w-[190px] lg:block" />
       <div className="max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1536px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10">
         
         {/* Header */}
@@ -57,8 +60,24 @@ export default function Principles() {
           </div>
         </div>
 
-        {/* Accordion list */}
-        <div className="space-y-3.5 sm:space-y-4 text-left">
+        {/* Plates stage (the 3D engraved plates live behind this window) + list.
+            Camera framing puts the plates right, the list left — the robot
+            presents from between them. On mobile the window sits above the list. */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start text-left">
+          <div
+            className="order-first lg:order-last lg:col-span-8 relative h-[320px] sm:h-[380px] lg:h-[560px] rounded-3xl border border-white/10 overflow-hidden select-none"
+            aria-hidden="true"
+          >
+            <div className="pointer-events-none absolute left-4 top-3.5 font-mono-code text-[10px] sm:text-[11px] uppercase tracking-widest text-[#8E96A7]">
+              engraved_plates <span className="text-[#CEFF00]">/</span> 5 pillars
+            </div>
+            <div className="pointer-events-none absolute right-4 bottom-3 font-mono-code text-[10px] text-[#8E96A7]">
+              one plate engraves per scroll beat
+            </div>
+          </div>
+
+          {/* Accordion list */}
+          <div className="order-last lg:order-first lg:col-span-4 space-y-3.5 sm:space-y-4 text-left">
           {portfolioData.principles.map((p, idx) => {
             const isExpanded = expandedIndex === idx;
 
@@ -120,6 +139,7 @@ export default function Principles() {
               </TiltCard>
             );
           })}
+          </div>
         </div>
 
       </div>

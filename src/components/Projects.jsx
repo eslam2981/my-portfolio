@@ -28,7 +28,12 @@ export default function Projects() {
 
   return (
     <section id="work" data-robot-zone="work" className="py-16 sm:py-28 relative border-t border-white/[0.08]" aria-label="Selected Projects">
-      
+      {/* robot's resting spot in Work: beside the presented laptop (camera
+          framing puts the laptop left, the card right — the robot presents
+          from the middle-right). Fixed so it stays on screen while the
+          section scrolls; the brain only reads it while Work is the zone. */}
+      <div data-robot-home aria-hidden="true" className="pointer-events-none fixed right-[24%] top-[40vh] hidden h-[300px] w-[190px] lg:block" />
+
       <div className="max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1536px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10">
         
         {/* Section Header */}
@@ -61,7 +66,7 @@ export default function Projects() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             
             {/* Project info */}
-            <div className="lg:col-span-6 flex flex-col gap-4 sm:gap-5">
+            <div className="lg:col-span-6 lg:order-2 flex flex-col gap-4 sm:gap-5">
               
               <div className="flex flex-wrap items-center gap-2">
                 <span className="px-2.5 py-1 rounded bg-[#CEFF00]/10 border border-[#CEFF00]/30 text-[#CEFF00] font-mono-code text-[10px] sm:text-[11px] font-bold uppercase whitespace-nowrap">
@@ -153,7 +158,7 @@ export default function Projects() {
             </div>
 
             {/* Live simulator */}
-            <div className="lg:col-span-6 w-full min-w-0 space-y-4">
+            <div className="lg:col-span-6 lg:order-1 w-full min-w-0 space-y-4">
               <ProjectShot src={spheraShot} alt="Sphera Social feed screenshot" href="https://sphera-social-amber.vercel.app" domain="sphera-social-amber.vercel.app" />
               <SpheraSimulator />
             </div>
@@ -165,7 +170,7 @@ export default function Projects() {
         {/* Project 02: FreshCart */}
         <div className="reveal work-card mb-14 sm:mb-20 rounded-3xl bg-[#10131A] border border-white/10 p-3.5 sm:p-8 lg:p-10 shadow-2xl relative overflow-hidden text-left">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            <div className="lg:col-span-6 flex flex-col gap-4 sm:gap-5">
+            <div className="lg:col-span-6 lg:order-2 flex flex-col gap-4 sm:gap-5">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="px-2.5 py-1 rounded bg-[#CEFF00]/10 border border-[#CEFF00]/30 text-[#CEFF00] font-mono-code text-[10px] sm:text-[11px] font-bold uppercase whitespace-nowrap">Project 02 // Next.js E-Commerce</span>
                 <span className="px-2.5 py-1 rounded bg-green-500/10 border border-green-500/30 text-green-400 font-mono-code text-[10px] sm:text-[11px] flex items-center gap-1.5 shrink-0 whitespace-nowrap">
@@ -205,7 +210,7 @@ export default function Projects() {
                 </div>
               </div>
             </div>
-            <div className="lg:col-span-6 w-full min-w-0">
+            <div className="lg:col-span-6 lg:order-1 w-full min-w-0">
               <ProjectShot src={freshCartShot} alt="FreshCart storefront screenshot" href="https://fresh-cart-zone.vercel.app" domain="fresh-cart-zone.vercel.app" />
             </div>
           </div>

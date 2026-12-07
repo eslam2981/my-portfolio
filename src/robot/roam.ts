@@ -315,7 +315,10 @@ export class RoamBrain {
   }
   private clampPx(x: number, y: number) {
     const s = this.env.size();
-    const mx = s * 0.34, mt = s * 0.55, mb = s * 0.55;
+    // head + hover-ring clearance: the robot's head sits ~0.6·size above its
+    // centre, so a 0.55 margin let the head clip the viewport top on visits
+    // to targets near the top edge (and the base clip the bottom edge)
+    const mx = s * 0.34, mt = s * 0.65, mb = s * 0.65;
     // peek mode (phone, no home slot): may rest half outside the right edge
     const mr = this.peekHome && this.state !== 'visit' ? -s * 0.02 : mx;
     return { x: clamp(x, mx, this.W - mr), y: clamp(y, mt, this.H - mb) };
@@ -414,11 +417,14 @@ export class RoamBrain {
     const atHome = Math.hypot(this.pos.x - home.x, this.pos.y - home.y) < s * 0.4;
     if (this.zoneName === 'hero' && this.time - this.lastCodeT > 28 && this.time > 12 && Math.random() < 0.3) return this.startCode();
     const choice = pick<'visit' | 'move' | 'zigzag' | 'home' | 'stay'>([
-      // phones: slot → short visit down to the text → straight back up into the slot
-      ['visit', tg.length ? 0.48 : 0],
+      // hero = free play (visits often, it animates the words); story
+      // sections = the robot is a presenter at its post — it visits a text
+      // target only occasionally, so its body is not constantly covering
+      // the dense cards it is presenting
+      ['visit', tg.length ? (this.zoneName === 'hero' ? 0.48 : 0.18) : 0],
       ['move', this.o.lite ? 0 : 0.2],
       ['zigzag', this.o.lite ? 0.08 : 0.1],
-      ['home', atHome ? 0 : this.o.lite ? (this.visitsSinceHome >= 1 ? 0.95 : 0.3) : this.visitsSinceHome >= 2 ? 0.6 : 0.16],
+      ['home', atHome ? 0 : this.o.lite ? (this.visitsSinceHome >= 1 ? 0.95 : 0.3) : this.visitsSinceHome >= 2 ? 0.6 : this.zoneName === 'hero' ? 0.16 : 0.3],
       ['stay', this.o.lite ? 0.14 : 0.1],
     ]);
     if (choice === 'visit') {
@@ -512,10 +518,12 @@ export class RoamBrain {
         return this.clampPx(r.left + s * 0.15, r.bottom + s * 0.36);
       case 'pulse':
       case 'push':
-        return this.clampPx(v.side > 0 ? r.right + s * 0.42 : r.left - s * 0.42, cy + s * 0.12);
+        return this.clampPx(v.side > 0 ? r.right + s * 0.5 : r.left - s * 0.5, cy + s * 0.12);
       default:
         // eye (≈0.37·size above the body centre) level with the text it scans
-        return this.clampPx(v.side > 0 ? r.right + s * 0.46 : r.left - s * 0.46, cy + s * 0.34);
+        // — the robot stands BESIDE the text (half a body clear of its edge),
+        // never on top of it
+        return this.clampPx(v.side > 0 ? r.right + s * 0.52 : r.left - s * 0.52, cy + s * 0.34);
     }
   }
   private actDuration(v: Visit, r: DOMRect) {

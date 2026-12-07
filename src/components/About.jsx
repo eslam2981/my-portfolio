@@ -13,6 +13,9 @@ export default function About() {
 
   return (
     <section id="about" data-robot-zone="about" className="py-16 sm:py-28 relative border-t border-white/[0.08]" aria-label="About and Background">
+      {/* robot's resting spot: right of the portrait display, where the camera
+          leaves space — it presents the portrait from its right edge. */}
+      <div data-robot-home aria-hidden="true" className="pointer-events-none fixed right-[4%] top-[42vh] hidden h-[300px] w-[190px] lg:block" />
       <div className="max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1536px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10">
         
         {/* Header */}
@@ -87,25 +90,29 @@ export default function About() {
             <div ref={frameRef} data-robot-target className={`frame3d relative rounded-3xl border border-white/10 p-2.5 shadow-[0_40px_80px_-30px_rgba(0,0,0,0.8),0_0_0_1px_rgba(206,255,0,0.04)]${studio ? ' bg-transparent' : ' bg-[#10131A]'}`}>
               <div className={`relative aspect-[4/5] rounded-2xl overflow-hidden ring-1 ring-[#CEFF00]/20${studio ? ' bg-transparent' : ' bg-[#0A0C10]'}`}>
                 <div className="frame3d-img absolute inset-0">
+                {!studio && (
                 <img
                   src={portfolioData.developer.photo ?? portrait}
                   alt="Eslam Gamil Ebrahim"
                   width="960"
                   height="1200"
-                  className={`w-full h-full object-cover object-top [filter:saturate(0.95)_brightness(0.97)]${studio ? ' opacity-0' : ''}`}
+                  className="w-full h-full object-cover object-top [filter:saturate(0.95)_brightness(0.97)]"
                   loading="lazy"
                 />
+                )}
                 </div>
                 <div className="frame3d-sheen absolute inset-0 pointer-events-none" aria-hidden="true" />
                 {/* sinks the bright sky into the page without touching his face */}
                 <div className="absolute inset-0 pointer-events-none shadow-[inset_0_0_70px_rgba(10,12,16,0.55)]" aria-hidden="true" />
                 <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0A0C10]/85 to-transparent pointer-events-none" aria-hidden="true" />
-                <span className="absolute left-3 bottom-3 font-mono-code text-[10px] text-[#9BA3B4]">Alexandria, EG</span>
+                {!studio && <span className="absolute left-3 bottom-3 font-mono-code text-[10px] text-[#9BA3B4]">Alexandria, EG</span>}
               </div>
+              {!studio && (
               <div className="flex items-center justify-between gap-2 px-1.5 pt-2.5 pb-1">
                 <span className="font-mono-code text-[10px] uppercase tracking-widest text-[#CEFF00] truncate">Eslam Gamil Ebrahim</span>
                 <span className="font-mono-code text-[10px] text-[#8E96A7] shrink-0">Frontend Engineer</span>
               </div>
+              )}
             </div>
           </div>
 

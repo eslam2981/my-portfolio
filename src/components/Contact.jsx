@@ -4,9 +4,11 @@ import { Copy, Check, Send, ArrowUpRight, X, Loader2, AlertCircle } from 'lucide
 import { GithubIcon, LinkedinIcon } from './Icons';
 import { portfolioData } from '../data/portfolioData';
 import RobotHome from '../robot/RobotHome';
+import { useStudioActive } from '../showcase/shared';
 
 export default function Contact() {
   const { contact, status } = portfolioData.developer;
+  const studio = useStudioActive();
 
   const [copied, setCopied] = useState(false);
   const [isToastClosing, setIsToastClosing] = useState(false);
@@ -138,10 +140,17 @@ export default function Contact() {
           </div>
         </div>
 
+        {/* robot's resting spot at Contact: centre, between the form (left)
+            and the terminal (right) — it points at the form. Fixed so it
+            stays on screen while the section scrolls. */}
+        <div data-robot-home aria-hidden="true" className="pointer-events-none fixed left-[52%] top-[50vh] hidden h-[300px] w-[190px] lg:block" />
+
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 text-left items-start">
           
-          {/* Contact info */}
-          <div className="lg:col-span-5 space-y-6">
+          {/* Contact info — flat mode only; in studio mode the terminal window
+              takes this column and the info moves to a compact strip below */}
+          {!studio && (
+          <div className="lg:col-span-5 lg:order-2 space-y-6">
             <div className="rounded-3xl bg-[#10131A] border border-white/10 p-3.5 sm:p-8 space-y-5 sm:space-y-6 shadow-xl">
               <div>
                 <span className="font-mono-code text-xs text-[#CEFF00] uppercase tracking-wider block mb-2">
@@ -245,9 +254,23 @@ export default function Contact() {
             {/* desktop: the robot's resting spot at Contact, beside the form it points at */}
             <RobotHome className="hidden lg:block h-[260px]" />
           </div>
+          )}
+          {/* mobile: 300px — the terminal console is short, so a 420px window
+              left a big empty black panel above it; 300px hugs the console
+              (the mobile terminal scale is 0.95, ~160px tall + base) */}
+          {studio && (
+          <div className="lg:col-span-5 lg:order-2 relative h-[300px] lg:h-[560px] rounded-3xl border border-white/10 overflow-hidden select-none" aria-hidden="true">
+            <div className="pointer-events-none absolute left-4 top-3.5 font-mono-code text-[10px] sm:text-[11px] uppercase tracking-widest text-[#8E96A7]">
+              terminal <span className="text-[#CEFF00]">/</span> mirrors the form
+            </div>
+            <div className="pointer-events-none absolute right-4 bottom-3 font-mono-code text-[10px] text-[#8E96A7]">
+              the robot sends your message from here
+            </div>
+          </div>
+          )}
 
           {/* Contact form */}
-          <div className="lg:col-span-7 rounded-3xl bg-[#10131A] border border-white/10 p-3.5 sm:p-8 shadow-xl">
+          <div className="lg:col-span-7 lg:order-1 rounded-3xl bg-[#10131A] border border-white/10 p-3.5 sm:p-8 shadow-xl">
             <div className="mb-6 pb-4 border-b border-white/[0.08]">
               <h3 className="font-display-title text-lg sm:text-xl font-bold text-white mb-1">
                 Compose a Message
@@ -441,6 +464,42 @@ export default function Contact() {
           {/* phones / tablets: the robot rests under the form and points up at it */}
           <RobotHome className="h-44 lg:hidden" />
         </div>
+
+        {/* studio mode: the direct-channel info as a compact strip below the
+            form + terminal — same content, same links, just re-laid out so the
+            terminal has its own window (per the approved contact still) */}
+        {studio && (
+        <div className="mt-8 sm:mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-left">
+          <div className="p-4 rounded-2xl bg-[#10131A] border border-white/10">
+            <span className="text-[11px] font-mono-code text-[#8E96A7] uppercase tracking-wider block mb-2">Primary Email</span>
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono-code text-xs text-white truncate">{contact.email}</span>
+              <button type="button" onClick={handleCopyEmail} className="p-2 rounded-lg bg-[#0A0C10] border border-white/10 text-[#CEFF00] hover:bg-[#CEFF00] hover:text-[#0A0C10] transition-all flex items-center gap-1.5 text-xs font-mono-code shrink-0 cursor-pointer" aria-label="Copy email address to clipboard">
+                {copied ? <><Check className="w-3.5 h-3.5 text-green-400" /><span className="text-green-400 font-bold">Copied!</span></> : <><Copy className="w-3.5 h-3.5" /><span>Copy</span></>}
+              </button>
+            </div>
+          </div>
+          <div className="p-4 rounded-2xl bg-[#10131A] border border-white/10">
+            <span className="text-[11px] font-mono-code text-[#8E96A7] uppercase tracking-wider block mb-2">Location &amp; Phone</span>
+            <p className="font-mono-code text-xs text-white">Alexandria, Egypt</p>
+            <a href="tel:+201211735629" className="font-mono-code text-xs text-[#CEFF00] hover:underline">{contact.phone}</a>
+          </div>
+          <a href={contact.github} target="_blank" rel="noreferrer" className="p-4 rounded-2xl bg-[#10131A] border border-white/10 hover:border-[#CEFF00] transition-colors flex items-center justify-between gap-2">
+            <span className="flex items-center gap-2 min-w-0">
+              <GithubIcon className="w-4 h-4 text-[#CEFF00] shrink-0" />
+              <span className="text-xs font-mono-code text-white truncate">GitHub (@eslam2981)</span>
+            </span>
+            <ArrowUpRight className="w-4 h-4 text-[#8E96A7] shrink-0" />
+          </a>
+          <a href={contact.linkedin} target="_blank" rel="noreferrer" className="p-4 rounded-2xl bg-[#10131A] border border-white/10 hover:border-[#CEFF00] transition-colors flex items-center justify-between gap-2">
+            <span className="flex items-center gap-2 min-w-0">
+              <LinkedinIcon className="w-4 h-4 text-blue-400 shrink-0" />
+              <span className="text-xs font-mono-code text-white truncate">LinkedIn (@eslam-gamil)</span>
+            </span>
+            <ArrowUpRight className="w-4 h-4 text-[#8E96A7] shrink-0" />
+          </a>
+        </div>
+        )}
 
       </div>
 

@@ -20,11 +20,11 @@ export default function CompactProjectCard({
     <div className="reveal work-card rounded-3xl bg-[#10131A] border border-white/10 p-3.5 sm:p-8 shadow-xl hover:border-white/20 transition-all">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
         {image && (
-          <div className="lg:col-span-6 order-first lg:order-last">
+          <div className="lg:col-span-6 order-first lg:order-first">
             <ProjectShot src={image} alt={`${title} screenshot`} href={demoUrl} domain={demoDomain} />
           </div>
         )}
-        <div className="lg:col-span-6 space-y-4">
+        <div className="lg:col-span-6 lg:order-last space-y-4">
         <div className="flex flex-wrap items-center gap-2">
           <span className="px-2.5 py-1 rounded bg-[#CEFF00]/10 border border-[#CEFF00]/30 text-[#CEFF00] font-mono-code text-[10px] sm:text-[11px] font-bold whitespace-nowrap">
             <span className="sm:hidden">{badgeShort}</span>
