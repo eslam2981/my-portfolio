@@ -5,7 +5,7 @@ import ProjectShot from '../ProjectShot';
 /** Project 03 showcase card */
 export default function LensStudioCard({ onOpenCaseStudy, image }) {
   return (
-    <div className="reveal mb-12 rounded-3xl bg-[#10131A] border border-white/10 p-3.5 sm:p-8 flex flex-col xl:flex-row xl:items-center justify-between gap-6 text-left shadow-xl hover:border-white/20 transition-all">
+    <div className="reveal work-card mb-12 rounded-3xl bg-[#10131A] border border-white/10 p-3.5 sm:p-8 flex flex-col xl:flex-row xl:items-center justify-between gap-6 text-left shadow-xl hover:border-white/20 transition-all">
       <div className="space-y-3 max-w-2xl min-w-0">
         <div className="flex flex-wrap items-center gap-2">
           <span className="px-2.5 py-1 rounded bg-white/5 border border-white/10 text-[#CEFF00] font-mono-code text-[10px] sm:text-[11px] font-bold whitespace-nowrap">
@@ -18,7 +18,7 @@ export default function LensStudioCard({ onOpenCaseStudy, image }) {
           </span>
         </div>
 
-        <h3 className="font-display-title text-xl sm:text-2xl font-bold text-white">
+        <h3 data-robot-target className="font-display-title text-xl sm:text-2xl font-bold text-white">
           Lens Studio
         </h3>
 

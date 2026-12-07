@@ -1,9 +1,25 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { onBeat } from '../showcase/studioBus';
 import { Target, ShieldAlert, Eye, CodeSquare, Flame, ChevronRight } from 'lucide-react';
 import { portfolioData } from '../data/portfolioData';
+import { useTilt } from '../showcase/useTilt';
+
+function TiltCard({ className, onClick, children }) {
+  const ref = useTilt(3);
+  return (
+    <div ref={ref} className={`tilt-card ${className}`} onClick={onClick}>
+      {children}
+    </div>
+  );
+}
 
 export default function Principles() {
   const [expandedIndex, setExpandedIndex] = useState(0);
+
+  // the studio canvas engraves one plate per scroll beat; the accordion follows it
+  useEffect(() => onBeat((section, index) => {
+    if (section === 'principles') setExpandedIndex(index);
+  }), []);
 
   const icons = [
     <Target className="w-5 h-5 text-[#CEFF00]" />,
@@ -14,7 +30,7 @@ export default function Principles() {
   ];
 
   return (
-    <section id="principles" className="py-16 sm:py-28 relative bg-[#0A0C10] border-t border-white/[0.08]" aria-label="Engineering Principles">
+    <section id="principles" data-robot-zone="principles" className="py-16 sm:py-28 relative border-t border-white/[0.08]" aria-label="Engineering Principles">
       <div className="max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1536px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10">
         
         {/* Header */}
@@ -25,7 +41,7 @@ export default function Principles() {
               <span className="text-[#8E96A7]">—</span>
               <span className="text-[#9BA3B4]">Guiding Development Philosophy</span>
             </div>
-            <h2 className="font-display-title text-2xl xs:text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight mb-3">
+            <h2 data-robot-target className="font-display-title text-2xl xs:text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight mb-3">
               Standards that shape my code.
             </h2>
             <p className="text-xs sm:text-sm md:text-base text-[#9BA3B4] font-normal leading-relaxed">
@@ -47,7 +63,7 @@ export default function Principles() {
             const isExpanded = expandedIndex === idx;
 
             return (
-              <div
+              <TiltCard
                 key={p.number}
                 className={`p-3.5 sm:p-8 rounded-2xl border transition-all duration-300 cursor-pointer ${
                   isExpanded
@@ -101,7 +117,7 @@ export default function Principles() {
                     </div>
                   </div>
                 </div>
-              </div>
+              </TiltCard>
             );
           })}
         </div>

@@ -1,12 +1,18 @@
 import { Award, CheckCircle, GraduationCap, Code2, Trophy } from 'lucide-react';
 import { portfolioData } from '../data/portfolioData';
+import { useTilt } from '../showcase/useTilt';
+import { useStudioActive } from '../showcase/shared';
 import portrait from '../assets/eslam-portrait.jpg?format=webp&w=800&quality=82';
 
 export default function About() {
   const { education, achievements } = portfolioData.developer;
+  const frameRef = useTilt(6);
+  // in studio mode the 3D museum portrait shows through this frame: the DOM
+  // photo stays in the DOM (SEO/alt) but is hidden, exactly like ProjectShot
+  const studio = useStudioActive();
 
   return (
-    <section id="about" className="py-16 sm:py-28 relative bg-[#0A0C10] border-t border-white/[0.08]" aria-label="About and Background">
+    <section id="about" data-robot-zone="about" className="py-16 sm:py-28 relative border-t border-white/[0.08]" aria-label="About and Background">
       <div className="max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1536px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10">
         
         {/* Header */}
@@ -78,16 +84,19 @@ export default function About() {
 
           {/* Portrait: starts on the same line as the bio */}
           <div className="lg:col-span-5 reveal">
-            <div className="relative rounded-3xl border border-white/10 bg-[#10131A] p-2.5">
-              <div className="relative aspect-[4/5] rounded-2xl overflow-hidden bg-[#0A0C10] ring-1 ring-[#CEFF00]/20">
+            <div ref={frameRef} data-robot-target className={`frame3d relative rounded-3xl border border-white/10 p-2.5 shadow-[0_40px_80px_-30px_rgba(0,0,0,0.8),0_0_0_1px_rgba(206,255,0,0.04)]${studio ? ' bg-transparent' : ' bg-[#10131A]'}`}>
+              <div className={`relative aspect-[4/5] rounded-2xl overflow-hidden ring-1 ring-[#CEFF00]/20${studio ? ' bg-transparent' : ' bg-[#0A0C10]'}`}>
+                <div className="frame3d-img absolute inset-0">
                 <img
                   src={portfolioData.developer.photo ?? portrait}
                   alt="Eslam Gamil Ebrahim"
                   width="960"
                   height="1200"
-                  className="w-full h-full object-cover object-top [filter:saturate(0.95)_brightness(0.97)]"
+                  className={`w-full h-full object-cover object-top [filter:saturate(0.95)_brightness(0.97)]${studio ? ' opacity-0' : ''}`}
                   loading="lazy"
                 />
+                </div>
+                <div className="frame3d-sheen absolute inset-0 pointer-events-none" aria-hidden="true" />
                 {/* sinks the bright sky into the page without touching his face */}
                 <div className="absolute inset-0 pointer-events-none shadow-[inset_0_0_70px_rgba(10,12,16,0.55)]" aria-hidden="true" />
                 <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0A0C10]/85 to-transparent pointer-events-none" aria-hidden="true" />

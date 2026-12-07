@@ -27,7 +27,7 @@ export default function Projects() {
   const lensStudioProject = byId("lens-studio");
 
   return (
-    <section id="work" className="py-16 sm:py-28 relative bg-[#0A0C10] border-t border-white/[0.08]" aria-label="Selected Projects">
+    <section id="work" data-robot-zone="work" className="py-16 sm:py-28 relative border-t border-white/[0.08]" aria-label="Selected Projects">
       
       <div className="max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1536px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10">
         
@@ -56,7 +56,7 @@ export default function Projects() {
         </div>
 
         {/* Project 02: Sphera Social */}
-        <div className="reveal mb-14 sm:mb-20 rounded-3xl bg-[#10131A] border border-white/10 p-3.5 sm:p-8 lg:p-10 shadow-2xl relative overflow-hidden text-left">
+        <div className="reveal work-card mb-14 sm:mb-20 rounded-3xl bg-[#10131A] border border-white/10 p-3.5 sm:p-8 lg:p-10 shadow-2xl relative overflow-hidden text-left">
           
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             
@@ -78,7 +78,7 @@ export default function Projects() {
               </div>
 
               <div className="flex items-center gap-3">
-                <h3 className="font-display-title text-xl xs:text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
+                <h3 data-robot-target className="font-display-title text-xl xs:text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
                   Sphera Social
                 </h3>
               </div>
@@ -163,7 +163,7 @@ export default function Projects() {
         </div>
 
         {/* Project 02: FreshCart */}
-        <div className="reveal mb-14 sm:mb-20 rounded-3xl bg-[#10131A] border border-white/10 p-3.5 sm:p-8 lg:p-10 shadow-2xl relative overflow-hidden text-left">
+        <div className="reveal work-card mb-14 sm:mb-20 rounded-3xl bg-[#10131A] border border-white/10 p-3.5 sm:p-8 lg:p-10 shadow-2xl relative overflow-hidden text-left">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             <div className="lg:col-span-6 flex flex-col gap-4 sm:gap-5">
               <div className="flex flex-wrap items-center gap-2">
@@ -173,7 +173,7 @@ export default function Projects() {
                   Live on Vercel
                 </span>
               </div>
-              <h3 className="font-display-title text-xl xs:text-2xl sm:text-4xl font-extrabold text-white tracking-tight">FreshCart</h3>
+              <h3 data-robot-target className="font-display-title text-xl xs:text-2xl sm:text-4xl font-extrabold text-white tracking-tight">FreshCart</h3>
               <p className="text-xs sm:text-base text-[#9BA3B4] leading-relaxed">{freshCartProject.description}</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono-code text-[#9BA3B4]">
                 {freshCartProject.highlights.map(h => (
@@ -218,7 +218,7 @@ export default function Projects() {
           <BabyZoneChecklist image={babyZoneShot} />
 
           {/* Project details */}
-          <div className="lg:col-span-6 rounded-3xl bg-[#10131A] border border-white/10 p-3.5 sm:p-8 flex flex-col justify-between shadow-xl">
+          <div className="lg:col-span-6 work-card rounded-3xl bg-[#10131A] border border-white/10 p-3.5 sm:p-8 flex flex-col justify-between shadow-xl">
             <div className="space-y-4">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="px-2.5 py-1 rounded bg-[#CEFF00]/10 border border-[#CEFF00]/30 text-[#CEFF00] font-mono-code text-[10px] sm:text-[11px] font-bold whitespace-nowrap">
@@ -231,7 +231,7 @@ export default function Projects() {
                 </span>
               </div>
 
-              <h3 className="font-display-title text-xl sm:text-3xl font-extrabold text-white">
+              <h3 data-robot-target className="font-display-title text-xl sm:text-3xl font-extrabold text-white">
                 Baby Zone Store
               </h3>
 

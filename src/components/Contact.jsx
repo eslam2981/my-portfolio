@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import PaperPlane, { announceMessageSent } from '../showcase/PaperPlane';
 import { Copy, Check, Send, ArrowUpRight, X, Loader2, AlertCircle } from 'lucide-react';
 import { GithubIcon, LinkedinIcon } from './Icons';
 import { portfolioData } from '../data/portfolioData';
@@ -98,17 +99,22 @@ export default function Contact() {
       const ok = res.ok && String(data.success) !== 'false';
       if (!ok) throw new Error(data.message || 'Request failed');
 
+      // the robot folds the sent message into a paper plane (3D, skipped for reduced motion)
+      announceMessageSent({ name: formData.name, message: formData.message, el: document.getElementById('contact-message') });
+      // the studio terminal mirrors the real sent state
+      window.dispatchEvent(new CustomEvent('studio:message-sent'));
       setFormData({ name: '', email: '', subject: '', message: '' });
       setErrors({});
       setSendState('idle');
       setSubmitted(true);
     } catch {
       setSendState('error');
+      window.dispatchEvent(new CustomEvent('studio:message-error'));
     }
   };
 
   return (
-    <section id="contact" data-robot-zone="contact" className="py-16 sm:py-28 relative bg-[#0A0C10] border-t border-white/[0.08]" aria-label="Contact and Inquiries">
+    <section id="contact" data-robot-zone="contact" className="py-16 sm:py-28 relative border-t border-white/[0.08]" aria-label="Contact and Inquiries">
       <div className="max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1536px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10">
         
         {/* Header */}
@@ -458,6 +464,7 @@ export default function Contact() {
           </div>
         </div>
       )}
+      <PaperPlane />
     </section>
   );
 }
