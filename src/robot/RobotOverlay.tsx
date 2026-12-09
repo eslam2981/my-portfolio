@@ -342,7 +342,7 @@ export default function RobotOverlay(props: RobotOverlayProps) {
   useEffect(() => setCan3D(canRender3D()), []);
   const lite = props.lite ?? (typeof window !== 'undefined' && (matchMedia('(pointer: coarse)').matches || window.innerWidth < 760));
   // phones: ~65% of the desktop size
-  const size = props.size ?? Math.round(Math.min(380, Math.max(220, vp.h * 0.36)) * (lite ? 0.52 : 1)); // phones: the robot (≈1.35×size tall incl. antennas + emitter) fills a ~224px home slot
+  const size = props.size ?? Math.round(Math.min(460, Math.max(300, vp.h * 0.48)) * (lite ? 0.58 : 1)); // phones: the robot (≈1.35×size tall incl. antennas + emitter) fills a ~320px home slot
   // phones: home = bottom-right corner of the hero (clear of the headline at rest)
   const home = props.home ?? { x: lite ? 0.8 : 0.78, y: lite ? 0.8 : 0.52 };
 
