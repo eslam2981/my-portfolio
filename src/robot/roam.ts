@@ -90,17 +90,25 @@ export interface LaptopState {
   lid: number;
   glow: number;
   typing: number;
+  /** total keystrokes fired so far (the overlay hands each one to the laptop: caret + key dip) */
+  keys: number;
+  /** side of the most recent keystroke */
+  keySide: 'L' | 'R';
 }
 
-/** coding pose (see stepLaptop): robot body yaw while typing (neg = turns toward the viewer's left / the page) */
-const CODE_FACE = -1.12;
-/** laptop lid turned this much (rad) from facing the robot squarely toward the camera, so its screen reads from the side */
-const CODE_CHEAT = 0.85;
+/** coding pose (see stepLaptop): robot body yaw while typing (neg = turns toward the viewer's left / the page).
+    -0.62 (was -1.12): more front-on so BOTH arms stay visible over the keyboard instead of the far
+    arm hiding behind the torso — the lid cheat below still turns the screen toward the camera. */
+const CODE_FACE = -0.62;
+/** laptop lid turned this much (rad) from facing the robot squarely toward the camera, so its screen reads from the side.
+    1.4 (was 0.85): the robot now types more front-on (CODE_FACE -0.62, both arms visible), so the
+    lid needs a bigger turn to keep the screen facing the camera — 0.9 left it edge-on and invisible. */
+const CODE_CHEAT = 1.4;
 const CODE_DIST = 0.2; // front edge of the laptop: model units in front of the body axis
 const CODE_DROP = 0.27; // laptop height below the body origin (model units)
 const CODE_PITCH = 0.12; // deck tipped toward the robot
 const CODE_LOOK_Y = 1.7; // head look target below the head (× size)
-const CODE_SIDE = 0.1; // lateral nudge (model units)
+const CODE_SIDE = 0.05; // lateral nudge (model units)
 const CODE_HEAD_DOWN = 16; // extra head pitch (deg) while typing
 
 export interface RoamOptions {
@@ -149,6 +157,13 @@ interface Flight {
   flip: Flip;
   flipDir: number;
   onDone?: () => void;
+  /** anticipation wind-up before big visible moves (seconds left / total) */
+  antT: number;
+  antDur: number;
+  /** unit travel direction + distance (for the wind-up) */
+  dx: number;
+  dy: number;
+  dist: number;
 }
 
 interface Zone {
@@ -220,8 +235,8 @@ export class RoamBrain {
   private partOff = { x: 0, y: 0, vx: 0, vy: 0 };
   private tug = { x: 0, y: 0 };
   /* laptop / coding behaviour */
-  private code: { phase: string; t: number; tapL: number; tapR: number; poseL: boolean; poseR: boolean } | null = null;
-  private lap = { visible: false, x: 0, y: 0, z: 0.38, yaw: 0, pitch: 0.55, roll: 0, lid: 0, glow: 0, typing: 0, attached: false, k: 0, free: false };
+  private code: { phase: string; t: number; tapL: number; tapR: number; poseL: boolean; poseR: boolean; tapT: number; strikeT: number; lastSide: 'L' | 'R' } | null = null;
+  private lap = { visible: false, x: 0, y: 0, z: 0.38, yaw: 0, pitch: 0.55, roll: 0, lid: 0, glow: 0, typing: 0, attached: false, k: 0, free: false, sx: 0, sy: 0 };
   private lapSO = new SO2(2.3, 0.72, 0);
   private lastCodeT = -30;
   private lastShowcaseT = 0;
@@ -232,6 +247,9 @@ export class RoamBrain {
   private lastVisitEl: HTMLElement | null = null;
   private enterPointT = -1;
   private drive: RobotDrive = {};
+  /** smoothed emitter thrust / trail: they spool up and down instead of snapping between states */
+  private thrustSm = 0.45;
+  private trailSm = 0;
   private lastGesture = '';
   private wv = { a: null as unknown as Vector3, b: null as unknown as Vector3 };
   private startedAt = 0;
@@ -371,13 +389,25 @@ export class RoamBrain {
     const nx = -(y1 - y0) / Math.max(1, d), ny = (x1 - x0) / Math.max(1, d);
     const cx = mx + nx * d * arc, cy = my + ny * d * arc - Math.min(d * 0.25, s * 0.6);
     const flip = opts.flip ?? (d > s * 1.4 && Math.random() < 0.55 ? pick<Flip>([['front', 1], ['back', 1], ['barrel', 1.3], ['spin', 0.8]]) : 'none');
-    this.flight = { x0, y0, x1, y1, cx, cy, t: 0, T, flip, flipDir: x1 > x0 ? 1 : -1, onDone: opts.onDone };
+    // anticipation: before a big visible move the robot shifts its weight back for
+    // a beat (a wind-up), so departures read as physical instead of linear starts
+    const big = d > s * 0.9 && this.state !== 'enter' && this.state !== 'code';
+    const antDur = big ? 0.22 : 0;
+    this.flight = { x0, y0, x1, y1, cx, cy, t: 0, T, flip, flipDir: x1 > x0 ? 1 : -1, onDone: opts.onDone, antT: antDur, antDur, dx: (x1 - x0) / Math.max(1, d), dy: (y1 - y0) / Math.max(1, d), dist: d };
     this.state = this.state === 'enter' || this.state === 'code' ? this.state : 'fly';
     if (this.ctl) this.ctl.autoOn = false;
     this.pos.set(2.4, 0.6, -0.3);
   }
   private stepFlight(dt: number) {
     const f = this.flight!;
+    if (f.antT > 0) {
+      // wind-up: pull back opposite the travel direction, easing out and back
+      f.antT -= dt;
+      const a = clamp(1 - f.antT / Math.max(0.01, f.antDur), 0, 1);
+      const back = Math.sin(a * Math.PI) * 0.045 * f.dist;
+      this.drive.thrust = 0.35; // emitter idles down during the wind-up
+      return { x: f.x0 - f.dx * back, y: f.y0 - f.dy * back + back * 0.25 };
+    }
     f.t += dt;
     const u = clamp(f.t / f.T, 0, 1);
     const e = ease(u);
@@ -766,7 +796,7 @@ export class RoamBrain {
     if (!rotate) {
       this.state = 'held';
       this.ctl?.surprise(1);
-      this.pos.set(5.5, 0.55, 0.2); // pointer smoothing: critically-ish damped follow, no snapping
+      this.pos.set(4.2, 0.65, 0.2); // pointer smoothing: weightier follow — a heavier mass lags the hand slightly
     }
     if (this.ctl) this.ctl.autoOn = false;
   }
@@ -1024,7 +1054,7 @@ export class RoamBrain {
   /* ------------------------------------------------------------------ coding on a laptop */
   private lookAt: { x: number; y: number } | null = null;
   private codeYaw = 0;
-  private lapOut: LaptopState = { visible: false, x: 0, y: 0, z: 0.38, yaw: 0, pitch: 0.55, roll: 0, lid: 0, glow: 0, typing: 0 };
+  private lapOut: LaptopState = { visible: false, x: 0, y: 0, z: 0.38, yaw: 0, pitch: 0.55, roll: 0, lid: 0, glow: 0, typing: 0, keys: 0, keySide: 'L' };
   private edgePoint() {
     const s = this.env.size();
     const home = this.fracToPx(this.homes.get(this.zoneName) ?? this.defaultHome());
@@ -1034,7 +1064,7 @@ export class RoamBrain {
     if (this.code || this.o.reducedMotion) return;
     this.abortVisit();
     this.lastCodeT = this.time;
-    this.code = { phase: 'toEdge', t: 0, tapL: 0, tapR: 0.07, poseL: false, poseR: false };
+    this.code = { phase: 'toEdge', t: 0, tapL: 0, tapR: 0.07, poseL: false, poseR: false, tapT: 0.3, strikeT: 0, lastSide: 'R' };
     this.state = 'code';
     if (this.ctl) {
       this.ctl.autoOn = false;
@@ -1056,13 +1086,17 @@ export class RoamBrain {
       this.lap.free = false;
       this.lap.x = this.W + s * 0.62;
       this.lap.y = e.y + s * 0.2;
+      this.lap.sx = this.lap.x; // glide-in start (off-screen right)
+      this.lap.sy = this.lap.y;
       this.lap.lid = 0;
       this.lap.glow = 0;
       this.lap.k = 0;
       this.lapSO.snap(this.lap.x, this.lap.y);
     } else if (ph === 'carry') {
       const home = this.fracToPx(this.homes.get(this.zoneName) ?? this.defaultHome());
-      this.spot = this.pxToFrac(home.x, home.y);
+      // coding spot: home, nudged right + down so the laptop clears the headline's right
+      // end (the headline runs wide on desktop) instead of covering "interfaces / engineering"
+      this.spot = this.pxToFrac(home.x + s * 0.16, home.y + s * 0.05);
       this.fly(home.x, home.y, { T: 1.5, arc: -0.12, flip: 'none', onDone: () => this.codePhase('open') });
     } else if (ph === 'nod') this.ctl?.play('nod');
     else if (ph === 'toEdge2') {
@@ -1081,12 +1115,20 @@ export class RoamBrain {
     if (c.phase === 'reach') {
       const e = this.edgePoint();
       x = e.x;
-      // body dips under the load right after it takes the laptop
-      y = e.y + s * 0.055 * Math.sin(Math.PI * smooth(0.42, 1, u));
-      if (!this.lap.attached && u > 0.42) {
-        this.lap.attached = true;
-        this.lapSO.set(2.0, 0.7, 0);
+      // the laptop glides in from the right edge toward the robot's hand on one
+      // ease-in-out — it arrives with ~zero velocity instead of springing at the robot
+      if (!this.lap.attached) {
+        const g = ease(clamp(u / 0.55, 0, 1));
+        this.lap.x = lerp(this.lap.sx, e.x + s * 0.55, g);
+        this.lap.y = lerp(this.lap.sy, e.y + s * 0.2, g);
+        this.lapSO.snap(this.lap.x, this.lap.y);
+        if (u >= 0.55) {
+          this.lap.attached = true;
+          this.lapSO.set(2.0, 0.7, 0);
+        }
       }
+      // body dips under the load right after it takes the laptop
+      y = e.y + s * 0.055 * Math.sin(Math.PI * smooth(0.55, 1, u));
     }
     const next: Record<string, string> = { reach: 'carry', open: 'type', type: 'think', think: 'type2', type2: 'nod', nod: 'close', close: 'toEdge2' };
     if (u >= 1 && next[c.phase]) this.codePhase(next[c.phase]);
@@ -1094,7 +1136,7 @@ export class RoamBrain {
       this.endCode(false);
       const home = this.fracToPx(this.homes.get(this.zoneName) ?? this.defaultHome());
       this.spot = this.pxToFrac(home.x, home.y);
-      this.fly(home.x, home.y, { T: 1.2, flip: Math.random() < 0.5 ? 'barrel' : 'none', onDone: () => this.scheduleBeat(0.8) });
+      this.fly(home.x, home.y, { T: 1.2, flip: 'none', onDone: () => this.scheduleBeat(0.8) });
     } else if (c.phase !== 'reach') {
       const p = this.fracToPx(this.spot);
       x = c.phase === 'push' ? this.edgePoint().x : p.x;
@@ -1112,7 +1154,7 @@ export class RoamBrain {
       // let go physically: it keeps its momentum and glides out through the right edge (no vanishing)
       this.lap.attached = false;
       this.lap.free = true;
-      this.lapFree.vx = Math.max(this.lapSO.vx, thrown ? 500 : 900);
+      this.lapFree.vx = clamp(this.lapSO.vx, 0, thrown ? 500 : 450); // velocity-matched: no instant fling
       this.lapFree.vy = this.lapSO.vy;
     }
     if (this.state === 'code') this.state = 'idle';
@@ -1166,8 +1208,8 @@ export class RoamBrain {
       L.x += F.vx * dt;
       L.y += F.vy * dt;
       this.lapSO.snap(L.x, L.y);
-      L.lid = damp(L.lid, 0, 4, dt);
-      L.glow = damp(L.glow, 0, 5, dt);
+      L.lid = damp(L.lid, 0, 2.2, dt); // gentle close on the way out, not a snap shut
+      L.glow = damp(L.glow, 0, 3, dt);
       if (L.x > this.W + s * 0.9) L.visible = false;
     }
     if (ph === 'open') {
@@ -1202,9 +1244,9 @@ export class RoamBrain {
     const d = this.drive;
     const carrying = L.attached && (ph === 'reach' || ph === 'carry' || ph === 'toEdge2' || ph === 'push' || ph === 'held' || ph === 'close' || ph === 'open');
     if (ph === 'reach' && !L.attached) {
-      // reach off-screen for it
+      // reach toward the laptop as it glides in (not off-screen into the void)
       const wgt = smooth(0, 0.3, c.t / 1.25);
-      d.ikR = { to: this.env.toWorld(this.W + s * 0.4, this.pos.y + s * 0.2, this.pv3(0), 0.1), w: wgt, mode: 'aim' };
+      d.ikR = { to: this.env.toWorld(L.x - s * 0.12, L.y + s * 0.05, this.pv3(0), 0.1), w: wgt, mode: 'aim' };
       d.handR = 'open';
     } else if (ph === 'push') {
       const wgt = 1 - smooth(0.4, 1, c.t / 0.8);
@@ -1213,7 +1255,7 @@ export class RoamBrain {
       if (L.attached && c.t > 0.25) {
         L.attached = false;
         L.free = true;
-        this.lapFree.vx = 1500;
+        this.lapFree.vx = clamp(this.lapSO.vx, 0, 400); // velocity-matched release: the free branch then accelerates it out smoothly
         this.lapFree.vy = 0;
       }
     } else if (carrying && typeK < 0.5) {
@@ -1224,25 +1266,41 @@ export class RoamBrain {
       d.handL = 'claw';
       d.handR = 'claw';
     } else if (typeK >= 0.5 || ph === 'type' || ph === 'type2' || ph === 'think' || ph === 'nod') {
-      // typing: alternating finger taps + small wrist motion; "think" = finger to the chin
-      c.tapL -= dt;
-      c.tapR -= dt;
-      if (c.tapL <= 0) {
-        c.poseL = !c.poseL;
-        c.tapL = 0.09 + Math.random() * 0.13;
-      }
-      if (c.tapR <= 0) {
-        c.poseR = !c.poseR;
-        c.tapR = 0.08 + Math.random() * 0.14;
+      // typing: BOTH hands palm-down on the home row, alternating keystrokes L/R/L/R in a
+      // human rhythm (~5–8 keys/s, occasional double on one hand). Each strike dips the
+      // striking finger AND its keycap together and advances the caret one character, so the
+      // code on screen appears exactly as typed. Wrists stay put — only fingers move.
+      const typingNow = (ph === 'type' || ph === 'type2') && L.typing > 0.5;
+      if (typingNow) {
+        c.tapT -= dt;
+        c.strikeT -= dt;
+        if (c.strikeT <= 0) { c.poseL = false; c.poseR = false; }
+        if (c.tapT <= 0) {
+          // alternate hands (80%), sometimes two in a row on the same hand (20%)
+          const side: 'L' | 'R' = Math.random() < 0.8 ? (c.lastSide === 'L' ? 'R' : 'L') : c.lastSide;
+          c.lastSide = side;
+          if (side === 'L') c.poseL = true; else c.poseR = true;
+          c.strikeT = 0.09; // the striking finger stays down briefly
+          c.tapT = 0.09 + Math.random() * 0.09;
+          out.keys += 1;
+          out.keySide = side;
+        }
+      } else {
+        c.poseL = false;
+        c.poseR = false;
       }
       const tw = smooth(0.5, 1, typeK);
+      // palm-down: roll each forearm ~80° about its own axis so the palm faces the keyboard,
+      // not the camera (bind pose has the palms facing inward — GLB inspection: fingers -Y,
+      // palm +X left / -X right; a ∓90° roll about the forearm axis brings the palm down)
+      const twist = 1.4 * tw;
       // laptop turned around (|yaw| > 90°): its local left key half is on the robot's other side
       const kL = lp('key', 'R', this.time * 1.3, this.pv3(0));
       if (kL) {
-        if (c.poseL && L.typing > 0.5) kL.y -= 0.012 * (s / 300);
-        d.ikL = { to: kL, w: tw, mode: 'reach' };
+        if (c.poseL && L.typing > 0.5) kL.y -= 0.003 * (s / 300);
+        d.ikL = { to: kL, w: tw, mode: 'reach', twist: -twist };
       }
-      d.handL = L.typing > 0.5 ? (c.poseL ? 'tap' : 'relax') : 'relax';
+      d.handL = L.typing > 0.5 ? (c.poseL ? 'typePress' : 'type') : 'type';
       if (ph === 'think') {
         const k = 0.85 * Math.min(smooth(0, 0.3, c.t / 1.6), 1 - smooth(0.8, 1, c.t / 1.6));
         // the near hand (robot's own left = rig R when it faces the viewer's left) comes up to the chin, in front of the turned head
@@ -1255,10 +1313,10 @@ export class RoamBrain {
       } else {
         const kR = lp('key', 'L', this.time * 1.1 + 2, this.pv3(1));
         if (kR) {
-          if (c.poseR && L.typing > 0.5) kR.y -= 0.012 * (s / 300);
-          d.ikR = { to: kR, w: tw, mode: 'reach' };
+          if (c.poseR && L.typing > 0.5) kR.y -= 0.003 * (s / 300);
+          d.ikR = { to: kR, w: tw, mode: 'reach', twist };
         }
-        d.handR = L.typing > 0.5 ? (c.poseR ? 'tap' : 'relax') : 'relax';
+        d.handR = L.typing > 0.5 ? (c.poseR ? 'typePress' : 'type') : 'type';
         this.lookAt = { x: this.pos.x + (T.lookX ?? 0) * s, y: this.pos.y - s * 0.37 + (T.lookY ?? CODE_LOOK_Y) * s }; // head tilts down at the screen in front of it (body already faces it)
         d.headPitch = CODE_HEAD_DOWN * smooth(0.3, 1, typeK);
       }
@@ -1292,11 +1350,13 @@ export class RoamBrain {
     const inHero = !!zoneOk && (zoneOk.el === null || zoneOk.el === firstZone || zoneOk.name === 'hero');
     this.zone = zoneOk ?? this.zone;
     if (this.state === 'boot') {
-      // start at home in the first zone (the controller plays the boot intro)
+      // fast first entrance (fix 8): drop in from just above home on the body spring
+      // (SO2 f=2.2, z=0.62 — settles in ~0.5 s with a small overshoot, no pop) while the
+      // controller's boot intro plays on top once it lands
       this.zone = z;
       this.zoneName = z?.name ?? 'hero';
       const p = this.fracToPx(this.homes.get(this.zoneName) ?? this.defaultHome());
-      this.pos.snap(p.x, p.y);
+      this.pos.snap(p.x, p.y - s * 0.55);
       this.spot = this.pxToFrac(p.x, p.y); // rest where it booted (home slot on phones)
       this.visible = true;
       this.state = 'idle';
@@ -1314,14 +1374,15 @@ export class RoamBrain {
       if (!wanted) {
         // nothing to live in (e.g. Selected Work): after the hero the scroll exit already took it away; from other zones it flies off
         if (leaving === 'hero' || !this.visible) this.visible = false;
-        else this.fly(W + s, -s * 0.8, { T: 1.1, flip: 'barrel', onDone: () => (this.visible = false) });
+        else this.fly(W + s, -s * 0.8, { T: 1.1, flip: 'none', onDone: () => (this.visible = false) });
       } else if (wanted === 'hero' || inHero) {
-        // back in the hero (scrolling up): the scrubbed scroll exit brings it back in, reversibly
+        // back in the hero (scrolling up): ease back into the home slot on one
+        // smooth ease-in-out flight — no snap, no spring swoop
         this.visible = true;
         this.flight = null;
-        this.state = 'idle';
         this.spot = { ...(this.homes.get(wanted) ?? this.defaultHome()) };
-        this.scheduleBeat(1.2);
+        const home = this.fracToPx(this.spot);
+        this.fly(home.x, home.y, { T: 1.15, flip: 'none', onDone: () => this.scheduleBeat(1.2) });
       } else {
         // entering another zone (contact): spiral in from the top-right, land near the form, point at it
         this.visible = true;
@@ -1342,7 +1403,7 @@ export class RoamBrain {
         this.fly(land.x, land.y, {
           T: 1.6,
           arc: 0.45,
-          flip: reduce ? 'none' : 'front',
+          flip: 'none', // calm professional entrance: no showy flip on arrival
           onDone: () => {
             this.state = 'idle';
             ctl?.burst(1);
@@ -1425,11 +1486,15 @@ export class RoamBrain {
       tx = p.x;
       ty = p.y;
     } else if (this.visible) {
-      // resting spot follows the page (zone-anchored), drifting softly so it never looks parked
+      // resting spot follows the page (zone-anchored), drifting softly so it never looks parked.
+      // the drift is deliberately irregular — slow breathing amplitude + incommensurate
+      // wander terms — so the hover never reads as a perfect sine loop
       const p = this.fracToPx(this.spot);
       const dr = s * 0.06;
-      tx = p.x + Math.sin(this.time * 0.53) * dr + Math.sin(this.time * 1.31 + 1) * dr * 0.4;
-      ty = p.y + Math.sin(this.time * 0.71 + 2) * dr * 0.7;
+      const br = 0.72 + 0.28 * Math.sin(this.time * 0.13 + 1.7); // slow breathing
+      const wob = Math.sin(this.time * 0.31 + 0.6) * 0.5 + Math.sin(this.time * 0.083 + 2.2) * 0.5; // slow wander
+      tx = p.x + (Math.sin(this.time * 0.53) * dr + Math.sin(this.time * 1.31 + 1) * dr * 0.4) * br + wob * dr * 0.35;
+      ty = p.y + Math.sin(this.time * 0.71 + 2) * dr * 0.7 * br + Math.sin(this.time * 0.17 + 0.9) * dr * 0.25;
       if (roam && this.zoneName && this.time >= this.nextBeat && !(ctl?.busy && /boost_flip|orbit_spin|power_up|scan_sweep|dash|intro_boot/.test(ctl.gesture))) this.beat();
     }
 
@@ -1549,6 +1614,13 @@ export class RoamBrain {
     // ground pool: a soft light on the "floor" under the robot (drops off as it flies high)
     if (this.drive.ground === undefined) this.drive.ground = this.state === 'idle' || this.state === 'visit' ? 1 : 0.5;
     if (this.drive.thrust === undefined) this.drive.thrust = 0.45 + 0.35 * clamp(Math.hypot(this.pos.vx, this.pos.vy) / 900, 0, 1);
+    // spool the emitter + trail up/down (rate ~5/s) instead of stepping them between states
+    this.thrustSm = damp(this.thrustSm, this.drive.thrust, 5, dt);
+    this.drive.thrust = this.thrustSm;
+    if (this.drive.trail !== undefined) {
+      this.trailSm = damp(this.trailSm, this.drive.trail, 6, dt);
+      this.drive.trail = this.trailSm;
+    }
 
     this.stepLaptop(dt);
     // autonomy: a showcase move at least every ~13 s, coding at home now and then (no clicks needed)

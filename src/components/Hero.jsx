@@ -30,6 +30,9 @@ export default function Hero() {
       {/* Ambient glow */}
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-[#CEFF00]/[0.035] blur-[140px] pointer-events-none rounded-full" aria-hidden="true" />
 
+      {/* Studio floor: one continuous surface under the whole hero (behind the content) */}
+      <HeroFloor />
+
       <div className="max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1536px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 w-full relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-8 xl:gap-12 items-center">
           
@@ -51,7 +54,6 @@ export default function Hero() {
             {/* Phones: reserved resting slot for the robot, above the headline */}
             <div className="relative md:hidden -my-2 h-80">
               <RobotHome className="absolute inset-0" />
-              <HeroFloor />
             </div>
 
             {/* Headline */}
@@ -156,7 +158,6 @@ export default function Hero() {
           <div className="hidden md:flex lg:col-span-5 w-full max-w-full items-center justify-center">
             <div className="relative w-full max-w-[540px] h-[300px] lg:h-[620px]">
               <RobotHome className="absolute inset-0" />
-              <HeroFloor />
             </div>
           </div>
 
