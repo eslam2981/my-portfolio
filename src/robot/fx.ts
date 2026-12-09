@@ -1,8 +1,8 @@
 /**
  * Soft, volumetric-looking effects for the robot (no hard polygon edges, no flat cards, no banding):
  *  - ScanBeam   : feathered light cone with a moving scan plane + drifting dust, aimed at a world point
- *  - ShockRing  : gaussian ring decal with noise break-up, seen as a tilted ellipse
- *  - HoverFx    : emitter thrust column + projected light pool + holographic ring + falling motes
+ *  - ShockRing  : a real 3D torus ring (lit tube, expands + rises + fades)
+ *  - HoverFx    : emitter thrust column + living light pool + contact shadow + falling motes
  * Everything is additive, depthWrite off, dithered, and fades on silhouettes (view-angle falloff).
  */
 /** particle budget multiplier (the mobile light mode sets 0.5) */
@@ -14,14 +14,18 @@ import {
   AdditiveBlending,
   BufferAttribute,
   BufferGeometry,
+  CanvasTexture,
   Color,
   ConeGeometry,
   DoubleSide,
   Group,
   Mesh,
+  MeshBasicMaterial,
+  MeshStandardMaterial,
   PlaneGeometry,
   Points,
   ShaderMaterial,
+  TorusGeometry,
   Vector3,
   type Object3D,
 } from 'three';
@@ -147,41 +151,31 @@ export class ScanBeam {
   }
 }
 
-/* ---------------------------------------------------------------- soft ring decal (shock / pool) */
+/* ---------------------------------------------------------------- click ring: a real 3D torus (shock / pool) */
 const ringVert = /* glsl */ `varying vec2 vUv; void main(){ vUv = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`;
-const shockFrag = /* glsl */ `
-uniform vec3 uColor; uniform float uOpacity; uniform float uR; uniform float uW; uniform float uTime;
-varying vec2 vUv;
-${NOISE}
-void main(){
-  float d = length(vUv);
-  float ang = atan(vUv.y, vUv.x);
-  float n = fbm(vec3(cos(ang) * 2.0, sin(ang) * 2.0, uTime * 1.5));
-  float w = uW * (0.7 + 0.6 * n);
-  float x = (d - uR) / w;
-  float ring = exp(-x * x);
-  float inner = exp(-pow(d / max(0.001, uR), 2.0) * 2.0) * 0.18 * (1.0 - uR);
-  float a = uOpacity * (ring * (0.55 + 0.45 * n) + inner) * (1.0 - smoothstep(0.9, 1.0, d));
-  gl_FragColor = vec4(uColor * a + dither(), a);
-}`;
 export class ShockRing {
   readonly mesh: Mesh;
   t = -1;
   size = 1;
-  private mat: ShaderMaterial;
+  private mat: MeshStandardMaterial;
+  private y0 = 0;
   constructor(color: Color) {
-    this.mat = new ShaderMaterial({
-      uniforms: { uColor: { value: color.clone().multiplyScalar(1.4) }, uOpacity: { value: 0 }, uR: { value: 0.2 }, uW: { value: 0.05 }, uTime: { value: 0 } },
-      vertexShader: ringVert,
-      fragmentShader: shockFrag,
+    // true 3D ring: a torus tube with real thickness, lit by the studio lights —
+    // the tube's top catches light, its sides shade, and it foreshortens as it
+    // expands, so it reads as a solid object in space, not a drawn ellipse
+    const geo = new TorusGeometry(1, 0.05, 24, 96);
+    this.mat = new MeshStandardMaterial({
+      color: color.clone().multiplyScalar(0.85),
+      emissive: color.clone(),
+      emissiveIntensity: 0.9,
+      metalness: 0.15,
+      roughness: 0.35,
       transparent: true,
+      opacity: 0,
       depthWrite: false,
-      blending: AdditiveBlending,
-      side: DoubleSide,
-      toneMapped: false,
     });
-    this.mesh = new Mesh(new PlaneGeometry(2, 2), this.mat);
-    this.mesh.rotation.x = -Math.PI / 2 + 0.42; // read as an ellipse from eye level
+    this.mesh = new Mesh(geo, this.mat);
+    this.mesh.rotation.x = -Math.PI / 2; // flat shockwave ring, expanding horizontally
     this.mesh.visible = false;
     this.mesh.renderOrder = 8;
     this.mesh.raycast = () => {};
@@ -189,9 +183,11 @@ export class ShockRing {
   fire(size: number) {
     this.t = 0;
     this.size = size;
+    this.y0 = this.mesh.position.y;
     this.mesh.visible = true;
   }
   update(dt: number, time: number) {
+    void time;
     if (this.t < 0) return;
     this.t += dt;
     const u = this.t / 0.9;
@@ -200,12 +196,12 @@ export class ShockRing {
       this.mesh.visible = false;
       return;
     }
-    const e = 1 - Math.pow(1 - u, 3);
-    this.mesh.scale.setScalar(this.size * 1.25);
-    this.mat.uniforms.uR.value = 0.12 + 0.8 * e;
-    this.mat.uniforms.uW.value = 0.03 + 0.09 * e;
-    this.mat.uniforms.uOpacity.value = 1.3 * (1 - u) * (1 - u) * smoothstep01(u / 0.06);
-    this.mat.uniforms.uTime.value = time;
+    const e = 1 - Math.pow(1 - u, 3); // easeOutCubic: fast launch, gentle settle
+    this.mesh.scale.setScalar(this.size * (0.15 + 1.1 * e));
+    this.mat.opacity = 1.15 * (1 - u) * (1 - u) * smoothstep01(u / 0.06);
+    this.mat.emissiveIntensity = 0.9 + 0.9 * (1 - u);
+    // rises gently as it expands — a volume travelling outward, not a decal
+    this.mesh.position.y = this.y0 + 0.14 * this.size * e;
   }
   dispose() {
     this.mesh.geometry.dispose();
@@ -219,19 +215,30 @@ const smoothstep01 = (x: number) => {
 
 /* ---------------------------------------------------------------- hover emitter */
 const poolFrag = /* glsl */ `
-uniform vec3 uColor; uniform float uOpacity; uniform float uTime; uniform float uPulse;
+uniform vec3 uColor; uniform float uOpacity; uniform float uTime; uniform float uPulse; uniform float uHeight;
 varying vec2 vUv;
 ${NOISE}
 void main(){
   float d = length(vUv);
   float ang = atan(vUv.y, vUv.x);
-  float pool = exp(-d * d * 7.0) * 0.55;                                    // soft projected light
-  float ringR = 0.58 + 0.02 * sin(uTime * 2.2);
+  // breathing: the pool swells and dims with the hover — never a frozen blob
+  float breathe = 1.0 + 0.10 * sin(uTime * 1.4) + 0.05 * sin(uTime * 2.7 + 1.3);
+  // higher hover = wider, softer, dimmer pool; lower hover = tighter, brighter
+  float spread = 7.0 - 3.5 * uHeight;
+  float pool = exp(-d * d * spread) * 0.5;
+  float ringR = 0.58 + 0.04 * sin(uTime * 1.1);
   float ring = exp(-pow((d - ringR) / 0.022, 2.0)) * 0.7;                   // thin holographic ring
   float ticks = smoothstep(0.55, 1.0, sin(ang * 36.0 + uTime * 0.8)) * exp(-pow((d - 0.7) / 0.018, 2.0)) * 0.55;
   float arcs = smoothstep(0.2, 0.9, sin(ang * 3.0 - uTime * 1.3)) * exp(-pow((d - 0.82) / 0.012, 2.0)) * 0.6;
+  // faint ripples travelling outward across the pool
+  float rip = 0.0;
+  for (int k = 0; k < 2; k++) {
+    float ph = fract(uTime * 0.22 + float(k) * 0.5);
+    rip += exp(-pow((d - ph * 0.85) / 0.03, 2.0)) * (1.0 - ph) * 0.30;
+  }
   float n = 0.75 + 0.25 * fbm(vec3(vUv * 3.0, uTime * 0.6));
-  float a = uOpacity * n * (pool * (1.0 + uPulse) + ring + ticks + arcs) * (1.0 - smoothstep(0.85, 1.0, d));
+  float heightFade = 1.0 - 0.40 * uHeight;
+  float a = uOpacity * n * (pool * breathe * (1.0 + uPulse) + ring + ticks + arcs + rip) * (1.0 - smoothstep(0.85, 1.0, d)) * heightFade;
   gl_FragColor = vec4(uColor * a + dither(), a);
 }`;
 const thrustVert = /* glsl */ `
@@ -265,14 +272,18 @@ void main(){
 export class HoverFx {
   readonly group = new Group();
   readonly pool: Mesh;
+  /** soft contact shadow on the floor under the robot (dark, not a glow) */
+  readonly shadow: Mesh;
   private poolMat: ShaderMaterial;
+  private shadowMat: MeshBasicMaterial;
+  private shadowTex: CanvasTexture;
   private thrust: Mesh;
   private thrustMat: ShaderMaterial;
   private motes: Points;
   private moteMat: ShaderMaterial;
   constructor(color: Color) {
     this.poolMat = new ShaderMaterial({
-      uniforms: { uColor: { value: color.clone() }, uOpacity: { value: 1 }, uTime: { value: 0 }, uPulse: { value: 0 } },
+      uniforms: { uColor: { value: color.clone() }, uOpacity: { value: 1 }, uTime: { value: 0 }, uPulse: { value: 0 }, uHeight: { value: 0 } },
       vertexShader: ringVert,
       fragmentShader: poolFrag,
       transparent: true,
@@ -285,6 +296,23 @@ export class HoverFx {
     this.pool.rotation.x = -Math.PI / 2 + 0.36;
     this.pool.renderOrder = 7;
     this.pool.raycast = () => {};
+    // contact shadow: a soft dark ellipse, same tilt as the pool so they align.
+    // higher hover = larger + softer + fainter; lower hover = tighter + darker.
+    const sc = document.createElement('canvas');
+    sc.width = sc.height = 256;
+    const sg = sc.getContext('2d')!;
+    const grad = sg.createRadialGradient(128, 128, 0, 128, 128, 128);
+    grad.addColorStop(0, 'rgba(0,0,0,0.85)');
+    grad.addColorStop(0.55, 'rgba(0,0,0,0.35)');
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    sg.fillStyle = grad;
+    sg.fillRect(0, 0, 256, 256);
+    this.shadowTex = new CanvasTexture(sc);
+    this.shadowMat = new MeshBasicMaterial({ map: this.shadowTex, transparent: true, depthWrite: false, opacity: 0 });
+    this.shadow = new Mesh(new PlaneGeometry(2, 2), this.shadowMat);
+    this.shadow.rotation.x = -Math.PI / 2 + 0.36;
+    this.shadow.renderOrder = 6; // under the additive pool
+    this.shadow.raycast = () => {};
     const cg = new ConeGeometry(1, 1, 48, 16, true);
     cg.translate(0, -0.5, 0); // apex at y = 0, widening down to y = -1
     this.thrustMat = new ShaderMaterial({
@@ -338,23 +366,36 @@ export class HoverFx {
     this.moteMat.uniforms.uOpacity.value = boot * (0.5 + 0.5 * power);
     this.moteMat.uniforms.uSize.value = 14 * pxScale;
     this.pool.position.set(emitter.x, groundY, emitter.z);
-    const s = 0.32 * poolScale * (1 + 0.6 * (1 - ground));
+    // hover height drives the whole floor system: higher hover = wider + dimmer pool,
+    // larger + fainter shadow; lower hover = tighter + brighter pool, smaller + darker shadow
+    const hn = Math.min(1, Math.max(0, h / (1.8 * poolScale)));
+    const s = 0.32 * poolScale * (1 + 0.6 * (1 - ground)) * (1 + 0.45 * hn);
     this.pool.scale.setScalar(s);
     this.poolMat.uniforms.uTime.value = time;
-    this.poolMat.uniforms.uOpacity.value = boot * ground * 1.1;
+    this.poolMat.uniforms.uOpacity.value = boot * ground * 0.95 * (1 - 0.35 * hn);
     this.poolMat.uniforms.uPulse.value = pulse;
+    this.poolMat.uniforms.uHeight.value = hn;
+    // contact shadow tracks the robot's sway (same x/z as the pool) and its height.
+    // it is deliberately wider than the pool's bright core, so its dark rim reads
+    // around the glow instead of hiding underneath it
+    this.shadow.position.set(emitter.x, groundY + 0.002, emitter.z);
+    this.shadow.scale.setScalar(0.42 * poolScale * (1 + 0.7 * hn));
+    this.shadowMat.opacity = boot * ground * 0.55 * (1 - 0.55 * hn);
   }
   attach(parent: Object3D) {
-    parent.add(this.group, this.pool);
+    parent.add(this.group, this.pool, this.shadow);
   }
   set visible(v: boolean) {
     this.group.visible = v;
     this.pool.visible = v;
+    this.shadow.visible = v;
   }
   dispose() {
-    for (const m of [this.pool, this.thrust]) m.geometry.dispose();
+    for (const m of [this.pool, this.thrust, this.shadow]) m.geometry.dispose();
     this.motes.geometry.dispose();
     this.poolMat.dispose();
+    this.shadowMat.dispose();
+    this.shadowTex.dispose();
     this.thrustMat.dispose();
     this.moteMat.dispose();
   }

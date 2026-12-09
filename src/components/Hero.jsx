@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUpRight, CheckCircle2, Clock, Globe, Download } from 'l
 import { portfolioData } from '../data/portfolioData';
 import RobotTalk from './RobotTalk';
 import RobotHome from '../robot/RobotHome';
+import HeroFloor from './HeroFloor';
 
 const cairoFmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit' });
 
@@ -29,6 +30,9 @@ export default function Hero() {
       {/* Ambient glow */}
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-[#CEFF00]/[0.035] blur-[140px] pointer-events-none rounded-full" aria-hidden="true" />
 
+      {/* Studio floor: one continuous surface under the whole hero (behind the content) */}
+      <HeroFloor />
+
       <div className="max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1536px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 w-full relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-8 xl:gap-12 items-center">
           
@@ -48,7 +52,9 @@ export default function Hero() {
             </div>
 
             {/* Phones: reserved resting slot for the robot, above the headline */}
-            <RobotHome className="h-56 md:hidden -my-2" />
+            <div className="relative md:hidden -my-2 h-80">
+              <RobotHome className="absolute inset-0" />
+            </div>
 
             {/* Headline */}
             <h1 className="font-display-title text-[22px] min-[360px]:text-[26px] sm:text-5xl lg:text-5xl xl:text-6xl font-extrabold tracking-tight text-white leading-[1.2] sm:leading-[1.12] max-w-2xl xl:max-w-3xl break-words">
@@ -150,7 +156,9 @@ export default function Hero() {
 
           {/* Desktop: the robot's resting slot (the 3D overlay itself is mounted once for the whole page) */}
           <div className="hidden md:flex lg:col-span-5 w-full max-w-full items-center justify-center">
-            <RobotHome className="w-full max-w-[420px] h-[300px] lg:h-[460px]" />
+            <div className="relative w-full max-w-[540px] h-[300px] lg:h-[620px]">
+              <RobotHome className="absolute inset-0" />
+            </div>
           </div>
 
         </div>
