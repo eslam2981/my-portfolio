@@ -17,7 +17,9 @@ export type HandPose =
   | 'count3'
   | 'claw'
   | 'tap'
-  | 'pinch';
+  | 'pinch'
+  | 'type'
+  | 'typePress';
 
 /** [index1, index2, middle1, middle2, ring1, ring2, thumbSwing, thumbBend, spread] in degrees */
 const POSES: Record<HandPose, number[]> = {
@@ -33,6 +35,10 @@ const POSES: Record<HandPose, number[]> = {
   claw: [42, 58, 46, 60, 50, 62, 18, 34, 6],
   tap: [10, 24, 72, 90, 80, 92, 26, 44, 0],
   pinch: [38, 48, 78, 92, 82, 96, 30, 40, 0],
+  // typing on the home row: all fingers gently arched over the keys, thumb tucked;
+  // typePress strikes with the index (straighter) while middle/ring stay arched
+  type: [36, 52, 40, 58, 44, 62, 18, 32, 4],
+  typePress: [10, 22, 58, 78, 62, 82, 22, 38, 2],
 };
 
 const D2R = Math.PI / 180;

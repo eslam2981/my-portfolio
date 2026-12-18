@@ -93,8 +93,8 @@ export interface RobotDrive {
   handL?: HandPose;
   handR?: HandPose;
   /** Arm IK targets (finger tips), weight 0..1. 'aim' = straight pointing arm. */
-  ikL?: { to: Vector3; w: number; mode?: 'reach' | 'aim' } | null;
-  ikR?: { to: Vector3; w: number; mode?: 'reach' | 'aim' } | null;
+  ikL?: { to: Vector3; w: number; mode?: 'reach' | 'aim'; twist?: number } | null;
+  ikR?: { to: Vector3; w: number; mode?: 'reach' | 'aim'; twist?: number } | null;
   /** Volumetric scan beam from the eye to a world point. */
   scan?: { to: Vector3; opacity: number; sweep: number; radius: number } | null;
   /** Hover emitter: thrust 0..1, ground pool visibility 0..1, world y of the "ground", pool pulse. */
@@ -829,7 +829,7 @@ export class RobotController {
       const armNode = side === 'L' ? this.armL : this.armR;
       if (w > 0.002 && armNode?.parent) {
         const local = armNode.parent.worldToLocal(this.vTmp.copy(tgtW));
-        ik.solve(local, w, req?.mode ?? 'reach');
+        ik.solve(local, w, req?.mode ?? 'reach', req?.twist ?? 0);
         ik.straightenWrist(w * 0.75);
       }
     };
@@ -1053,8 +1053,21 @@ export class RobotController {
       }
     const ws = Math.max(1e-6, this.root.getWorldScale(this.v2).x);
     this.worldScale = ws;
-    const visible = this.root.visible && (this.root.parent?.visible ?? true);
+    // fix 9: the FX live in the scene, so their visibility must follow the robot's OWN
+    // visibility — walk the whole ancestor chain. The mover (root → pivot → mover) is what
+    // the overlay hides when the robot leaves a zone; the old check only looked at the
+    // pivot, so the pool / thrust / shadow kept glowing at the last spot while the robot
+    // was gone — a detached energy blob floating over other sections.
+    let anc: Object3D | null = this.root;
+    let visible = true;
+    while (anc) {
+      if (!anc.visible) { visible = false; break; }
+      anc = anc.parent;
+    }
     for (const r of this.shockRings) r.update(dt, this.time);
+    // a shock ring fired just before the robot hides must not freeze mid-flight either
+    if (!visible) for (const r of this.shockRings) r.mesh.visible = false;
+    else for (const r of this.shockRings) if (r.t >= 0) r.mesh.visible = true;
 
     // ---- volumetric scan beam
     if (this.scanBeam) {
@@ -1149,6 +1162,7 @@ export class RobotController {
     if (this.hoverFx) {
       this.hoverFx.group.removeFromParent();
       this.hoverFx.pool.removeFromParent();
+      this.hoverFx.shadow.removeFromParent();
       this.hoverFx.dispose();
     }
   }

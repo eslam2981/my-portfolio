@@ -51,6 +51,8 @@ export interface RobotOverlayProps {
   apiRef?: MutableRefObject<RobotOverlayApi | null>;
   /** Force the light mode (tap-to-move, no bloom, lower DPR). Default: auto on touch / small screens. */
   lite?: boolean;
+  /** Fired once the live 3D robot is on screen — or once the static fallback is mounted on weak devices. */
+  onReady?: () => void;
 }
 
 export interface RobotOverlayApi {
@@ -257,6 +259,10 @@ function OverlayRobot(p: InnerProps) {
 
   useEffect(() => {
     if (p.apiRef) p.apiRef.current = { brain, controller, box: () => brain.robotBox };
+    // QA hook (only with ?robot-debug=1): scripted control for screenshots / frame sequences
+    if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('robot-debug')) {
+      (window as unknown as { __robot: unknown }).__robot = { brain, controller, box: () => brain.robotBox };
+    }
     p.onReady();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [brain, controller]);
@@ -274,6 +280,7 @@ function OverlayRobot(p: InnerProps) {
   }, [anchorNodes]);
   const eul = useMemo(() => new Euler(0, 0, 0, 'YXZ'), []);
   const sleeping = useRef(false);
+  const lastKeys = useRef(0); // keystrokes already handed to the laptop (caret + key dip)
   useFrame((_, dt) => {
     const { w, h } = vpRef.current;
     const cam = camera as PerspectiveCamera;
@@ -294,11 +301,23 @@ function OverlayRobot(p: InnerProps) {
     if (laptop.group.visible) {
       laptop.group.position.set((L.x - w / 2) * k, -(L.y - h / 2) * k, L.z * s);
       laptop.group.rotation.copy(eul.set(L.pitch, L.yaw, L.roll, 'YXZ'));
-      laptop.group.scale.setScalar(s * 1.4); // a 14" laptop in the robot's proportions
-      laptop.lightScale = s * 1.4;
+      // typing zoom: the laptop leans in ~25% while the robot types, so the real code on its
+      // screen is genuinely readable instead of a distant blur (hands follow via keyPoints)
+      laptop.group.scale.setScalar(s * 1.4 * (1 + 0.25 * L.typing));
+      laptop.lightScale = s * 1.4 * (1 + 0.25 * L.typing);
       laptop.setLid(L.lid);
       laptop.setGlow(L.glow);
       laptop.update(dt, L.typing);
+      // keystroke sync: each tap the brain fires advances the caret by one real character
+      // and dips the keycap under the striking finger — code appears exactly as typed
+      if (L.keys !== lastKeys.current) {
+        const n = L.keys - lastKeys.current;
+        lastKeys.current = L.keys;
+        if (n > 0) {
+          laptop.typeChars(n);
+          laptop.press(L.keySide ?? 'L');
+        }
+      }
       laptop.group.updateMatrixWorld(true);
     }
     controller.update(dt, { pointer: out.pointer, scrollProgress: out.scrollProgress, drive: out.drive });
@@ -342,7 +361,7 @@ export default function RobotOverlay(props: RobotOverlayProps) {
   useEffect(() => setCan3D(canRender3D()), []);
   const lite = props.lite ?? (typeof window !== 'undefined' && (matchMedia('(pointer: coarse)').matches || window.innerWidth < 760));
   // phones: ~65% of the desktop size
-  const size = props.size ?? Math.round(Math.min(380, Math.max(220, vp.h * 0.36)) * (lite ? 0.52 : 1)); // phones: the robot (≈1.35×size tall incl. antennas + emitter) fills a ~224px home slot
+  const size = props.size ?? Math.round(Math.min(460, Math.max(300, vp.h * 0.48)) * (lite ? 0.58 : 1)); // phones: the robot (≈1.35×size tall incl. antennas + emitter) fills a ~320px home slot
   // phones: home = bottom-right corner of the hero (clear of the headline at rest)
   const home = props.home ?? { x: lite ? 0.8 : 0.78, y: lite ? 0.8 : 0.52 };
 
@@ -365,7 +384,7 @@ export default function RobotOverlay(props: RobotOverlayProps) {
   if (!can3D || reduced) {
     // static fallback (weak devices, data saver, prefers-reduced-motion): the still image sits in the hero's
     // visible home slot and scrolls with the page (never floats over other sections)
-    return <StaticRobot src={props.fallbackUrl ?? '/images/eslam-robot-fallback.png'} />;
+    return <StaticRobotReady src={props.fallbackUrl ?? '/images/eslam-robot-fallback.png'} onReady={props.onReady} />;
   }
   return (
     <div style={style} aria-hidden data-robot-overlay>
@@ -400,7 +419,7 @@ export default function RobotOverlay(props: RobotOverlayProps) {
             apiRef={props.apiRef}
             onSleep={setSleep}
             wakeRef={wakeRef}
-            onReady={() => setReady(true)}
+            onReady={() => { setReady(true); props.onReady?.(); }}
             lite={lite}
           />
         </Suspense>
@@ -428,4 +447,10 @@ function StaticRobot({ src }: { src: string }) {
     <img src={src} alt="" draggable={false} style={{ display: 'block', width: '100%', height: '100%', objectFit: 'contain', pointerEvents: 'none' }} />,
     slot,
   );
+}
+
+/** Static fallback that also reports "live" — on weak devices it IS the final visual. */
+function StaticRobotReady({ src, onReady }: { src: string; onReady?: () => void }) {
+  useEffect(() => { onReady?.(); }, [onReady]);
+  return <StaticRobot src={src} />;
 }

@@ -34,12 +34,91 @@ export class Laptop {
   private ctx: CanvasRenderingContext2D;
   private screenMat: MeshPhysicalMaterial;
   private glowMat: MeshBasicMaterial;
-  private lines: { indent: number; toks: { w: number; c: string }[] }[] = [];
+  // Real, correct TypeScript — a small Hero component. The screen renders
+  // these actual lines as text (tokenised below), never coloured bars.
+  private static readonly CODE_SRC = [
+    "import { useState } from 'react';",
+    '',
+    'type HeroProps = {',
+    '  title: string;',
+    '  onExplore: () => void;',
+    '};',
+    '',
+    'export default function Hero({',
+    '  title,',
+    '  onExplore,',
+    '}: HeroProps) {',
+    "  const [open, setOpen] = useState(false);",
+    '',
+    '  return (',
+    '    <section className="hero">',
+    '      <h1>{title}</h1>',
+    '      <button onClick={() => setOpen(true)}>',
+    '        Explore live projects',
+    '      </button>',
+    "      {open && <p>Welcome in.</p>}",
+    '    </section>',
+    '  );',
+    '}',
+  ];
+  private static readonly C = {
+    plain: '#d7dbe2',
+    kw: '#8aa8e8', // keywords — muted blue
+    str: '#a3c9a8', // strings — muted green
+    comp: '#7fc4d8', // components / hooks — muted cyan
+    num: '#d19a66', // numbers — muted amber
+    punct: '#6e7681',
+    comment: '#5c6672',
+    tag: '#8fb8d8', // JSX tags — muted steel blue
+  };
+  private static readonly KEYWORDS = new Set([
+    'import', 'from', 'export', 'default', 'function', 'return', 'const', 'let', 'var',
+    'if', 'else', 'for', 'while', 'new', 'typeof', 'true', 'false', 'null', 'type',
+  ]);
+  /** tiny tokenizer: strings, numbers, keywords, JSX tags, components, punctuation */
+  private static tokenize(line: string): { t: string; c: string }[] {
+    const C = Laptop.C;
+    const out: { t: string; c: string }[] = [];
+    const re = /('[^'\n]*'|"[^"\n]*"|`[^`\n]*`|\/\/.*$|\b\d+(?:\.\d+)?\b|[A-Za-z_$][\w$]*|\s+|.)/g;
+    let m: RegExpExecArray | null;
+    let prev = '';
+    while ((m = re.exec(line)) !== null) {
+      const t = m[0];
+      let c = C.plain;
+      if (/^['"`]/.test(t)) c = C.str;
+      else if (/^\d/.test(t)) c = C.num;
+      else if (/^\/\//.test(t)) c = C.comment;
+      else if (/^[A-Za-z_$]/.test(t)) {
+        if (Laptop.KEYWORDS.has(t)) c = C.kw;
+        else if (prev === '<' || prev === '</') c = C.tag;
+        else if (/^[A-Z]/.test(t) || t.startsWith('use')) c = C.comp;
+        else c = C.plain;
+      } else if (/^\s+$/.test(t)) c = C.plain;
+      else c = C.punct;
+      out.push({ t, c });
+      if (t.trim()) prev = t;
+    }
+    return out;
+  }
+  private lines: { toks: { t: string; c: string }[]; len: number }[] = [];
   private scroll = 0;
   private texT = 0;
   private caret = 0;
   private lidA = 0;
   private glow = 0;
+  /** the line being typed right now + how many of its characters are already on screen */
+  private typeLine = 0;
+  private typeChar = 0;
+  /** keycap instancing (for real key travel) + the grid geometry */
+  private caps: InstancedMesh | null = null;
+  private keyX0 = 0;
+  private keyZ0 = 0;
+  private keyPitch = 0;
+  /** last key target per hand, laptop-local (so press() can dip that exact keycap) */
+  private lastKeyL = new Vector3();
+  private lastKeyR = new Vector3();
+  /** keycaps currently pressed down: {instance index, restore time} */
+  private pressed: { idx: number; until: number }[] = [];
   private mats: { dispose: () => void }[] = [];
   private geos: { dispose: () => void }[] = [];
   private kL = new Vector3();
@@ -61,9 +140,10 @@ export class Laptop {
     this.glowMat = new MeshBasicMaterial({ color: new Color(accent).multiplyScalar(0.0), toneMapped: false });
     const bezel = new MeshPhysicalMaterial({ color: new Color('#0b0d10'), metalness: 0, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.05 });
     // screen: emissive code + glass clearcoat (real env reflection on top)
+    // 1024×640 with a 28px font: the code is genuinely readable in a close-up, not a blur of dashes
     const cv = document.createElement('canvas');
-    cv.width = 512;
-    cv.height = 320;
+    cv.width = 1024;
+    cv.height = 640;
     this.ctx = cv.getContext('2d')!;
     this.screenTex = new CanvasTexture(cv);
     this.screenTex.colorSpace = SRGBColorSpace;
@@ -99,6 +179,9 @@ export class Laptop {
     const pitch = kw + 0.0045;
     const x0 = -wellW / 2 + 0.006 + pitch / 2;
     const z0 = wellZ - wellD / 2 + 0.006 + pitch / 2;
+    this.keyX0 = x0;
+    this.keyZ0 = z0;
+    this.keyPitch = pitch;
     for (let r = 0; r < rows; r++)
       for (let c = 0; c < cols; c++) {
         m4.makeTranslation(x0 + c * pitch + (r % 2) * 0.004, T + 0.0022, z0 + r * pitch);
@@ -114,6 +197,7 @@ export class Laptop {
     m4.makeScale(4 * pitch / kw - 0.15, 1, 1).setPosition(x0 + 5.5 * pitch, T + 0.0022, zb);
     caps.setMatrixAt(n++, m4);
     caps.count = n;
+    this.caps = caps;
     this.group.add(caps);
     this.geos.push(capGeo);
     this.tris += ((capGeo.index ? capGeo.index.count : capGeo.attributes.position.count) / 3) * n;
@@ -145,66 +229,119 @@ export class Laptop {
   }
 
   private makeCode() {
-    // restrained on-brand palette: lime keywords, soft white/greys, one muted cool accent
-    const pal = ['#CEFF00', '#e6e8ec', '#a9afb9', '#6f7682', '#8a9bb8', '#c9ccd2'];
-    let indent = 0;
-    for (let i = 0; i < 64; i++) {
-      if (i % 9 === 0) indent = 0;
-      const toks: { w: number; c: string }[] = [];
-      const k = 1 + Math.floor(Math.random() * 4);
-      for (let j = 0; j < k; j++) toks.push({ w: 12 + Math.random() * 70, c: j === 0 && Math.random() < 0.4 ? pal[0] : pal[1 + Math.floor(Math.random() * 5)] });
-      this.lines.push({ indent, toks });
-      if (Math.random() < 0.3) indent = Math.min(3, indent + 1);
-      else if (Math.random() < 0.25) indent = Math.max(0, indent - 1);
-    }
+    // the real snippet, repeated so the scroll loops over genuine code
+    for (let r = 0; r < 3; r++)
+      for (const src of Laptop.CODE_SRC) this.lines.push({ toks: Laptop.tokenize(src), len: src.length });
   }
   private draw() {
     const g = this.ctx;
-    g.fillStyle = '#07090b';
-    g.fillRect(0, 0, 512, 320);
-    // title bar + tabs
+    const W = 1024, H = 640;
+    g.fillStyle = '#0a0d10';
+    g.fillRect(0, 0, W, H);
+    // ---- title bar: traffic dots + a real tab with the filename
     g.fillStyle = '#0d1014';
-    g.fillRect(0, 0, 512, 22);
-    g.fillStyle = '#1a1f26';
-    g.fillRect(8, 6, 70, 12);
-    g.fillStyle = 'rgba(206,255,0,.7)';
-    g.fillRect(8, 18, 70, 2);
-    g.fillStyle = '#12161b';
-    g.fillRect(84, 6, 56, 12);
-    const lh = 13;
+    g.fillRect(0, 0, W, 40);
+    const dots = ['#ff5f57', '#febc2e', '#28c840'];
+    dots.forEach((c, i) => {
+      g.fillStyle = c;
+      g.beginPath();
+      g.arc(24 + i * 24, 20, 7, 0, Math.PI * 2);
+      g.fill();
+    });
+    g.fillStyle = '#161b21';
+    g.beginPath();
+    g.roundRect(102, 8, 150, 26, 6);
+    g.fill();
+    g.fillStyle = '#8aa8e8';
+    g.fillRect(102, 32, 150, 3);
+    g.fillStyle = '#d7dbe2';
+    g.font = '15px ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace';
+    g.textBaseline = 'middle';
+    g.fillText('Hero.tsx', 118, 22);
+    g.fillStyle = '#4a5260';
+    g.fillText('RobotStage.tsx', 268, 22);
+    // ---- code: real text, 28px — legible in a close-up. The line being typed shows its
+    // typed prefix in full colour and the rest dimmed (being rewritten); the caret sits
+    // right after the last typed character and moves one step per keystroke.
+    const lh = 36;
+    const top = 48, bottom = H - 30;
     const first = Math.floor(this.scroll);
     const off = (this.scroll - first) * lh;
+    const activeLine = this.typeLine % this.lines.length;
     g.save();
     g.beginPath();
-    g.rect(0, 24, 512, 296);
+    g.rect(0, top, W, bottom - top);
     g.clip();
-    for (let i = 0; i < 24; i++) {
-      const L = this.lines[(first + i) % this.lines.length];
-      const y = 30 + i * lh - off;
-      g.fillStyle = '#2a3039';
-      g.fillRect(10, y + 3, 10, 5); // line number
-      let x = 34 + L.indent * 18;
-      for (const t of L.toks) {
-        g.fillStyle = t.c;
-        g.globalAlpha = 0.85;
-        g.fillRect(x, y + 2, t.w, 6);
-        x += t.w + 7;
+    g.font = '28px ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace';
+    for (let i = 0; i < 16; i++) {
+      const li = (first + i) % this.lines.length;
+      const L = this.lines[li];
+      const y = top + 10 + i * lh - off;
+      const isActive = li === activeLine;
+      if (isActive) {
+        g.fillStyle = 'rgba(255,255,255,0.045)';
+        g.fillRect(0, y - 8, W, lh);
       }
-      g.globalAlpha = 1;
-      if (i === 14) {
-        // active line + blinking caret
-        g.fillStyle = 'rgba(206,255,0,.06)';
-        g.fillRect(28, y - 1, 484, lh);
+      g.fillStyle = '#4a5260';
+      g.font = '15px ui-monospace, Menlo, Consolas, monospace';
+      g.textAlign = 'right';
+      g.fillText(String(li + 1), 46, y + 10);
+      g.textAlign = 'left';
+      g.font = '28px ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace';
+      let x = 62;
+      if (isActive) {
+        let drawn = 0;
+        let endX = x;
+        for (const t of L.toks) {
+          const typed = Math.max(0, Math.min(t.t.length, this.typeChar - drawn));
+          const rest = t.t.slice(typed);
+          if (typed > 0) {
+            g.fillStyle = t.c;
+            g.fillText(t.t.slice(0, typed), x, y + 10);
+            x += g.measureText(t.t.slice(0, typed)).width;
+          }
+          endX = x;
+          if (rest) {
+            g.save();
+            g.globalAlpha = 0.28;
+            g.fillStyle = t.c;
+            g.fillText(rest, x, y + 10);
+            g.restore();
+            x += g.measureText(rest).width;
+          }
+          drawn += t.t.length;
+        }
         if (this.caret % 1 < 0.55) {
+          // blinking caret right after the last typed character
           g.fillStyle = '#CEFF00';
-          g.fillRect(x, y, 2, 10);
+          g.fillRect(endX + 2, y - 2, 4, 26);
+        }
+      } else {
+        for (const t of L.toks) {
+          g.fillStyle = t.c;
+          g.fillText(t.t, x, y + 10);
+          x += g.measureText(t.t).width;
         }
       }
     }
     g.restore();
-    // minimap
-    g.fillStyle = 'rgba(255,255,255,.04)';
-    g.fillRect(470, 26, 36, 290);
+    // ---- scrollbar thumb (scroll position)
+    const span = bottom - top;
+    const thumbH = Math.max(36, (span / this.lines.length) * span * 0.4);
+    const thumbY = top + ((this.scroll % this.lines.length) / this.lines.length) * (span - thumbH);
+    g.fillStyle = 'rgba(255,255,255,0.14)';
+    g.beginPath();
+    g.roundRect(W - 12, thumbY, 6, thumbH, 3);
+    g.fill();
+    // ---- status bar
+    g.fillStyle = '#0d1014';
+    g.fillRect(0, H - 30, W, 30);
+    g.fillStyle = '#6e7681';
+    g.font = '13px ui-monospace, Menlo, Consolas, monospace';
+    g.fillText('main*    TypeScript    UTF-8', 14, H - 15);
+    g.textAlign = 'right';
+    g.fillText(`Ln ${activeLine + 1}, Col ${this.typeChar + 1}`, W - 14, H - 15);
+    g.textAlign = 'left';
     this.screenTex.needsUpdate = true;
   }
 
@@ -219,22 +356,71 @@ export class Laptop {
     this.screenMat.emissiveIntensity = 1.15 * g;
     this.glowMat.color.set('#CEFF00').multiplyScalar(0.22 * g);
   }
-  /** typing 0..1 scrolls the code + moves the caret */
+  /** typing 0..1 drives the code glow; the caret itself advances only via typeChars() (one char per real keystroke) */
   update(dt: number, typing: number) {
     this.caret += dt;
     this.light.intensity = 0.7 * this.glow * this.lightScale * this.lightScale * (0.92 + 0.08 * Math.sin(this.caret * 7.3));
-    this.scroll += dt * typing * 0.9;
     this.texT += dt;
+    // the view follows the line being typed (smooth, not a jump)
+    const target = Math.max(0, this.typeLine - 7);
+    this.scroll += (target - this.scroll) * (1 - Math.exp(-4 * dt));
+    // restore keycaps whose press has ended
+    if (this.pressed.length) {
+      const now = this.caret;
+      this.pressed = this.pressed.filter((p) => {
+        if (now >= p.until) { this.setCapY(p.idx, 0); return false; }
+        return true;
+      });
+    }
     if (this.glow > 0.01 && this.lidA > 0.2 && this.texT > 1 / 15) {
       this.texT = 0;
       this.draw();
     }
   }
+  /** advance the caret by n real keystrokes (called by the overlay, one per brain tap) */
+  typeChars(n: number) {
+    for (let i = 0; i < n; i++) {
+      const line = this.lines[this.typeLine % this.lines.length];
+      if (this.typeChar >= line.len) {
+        this.typeLine++;
+        this.typeChar = 0;
+        if (this.typeLine >= this.lines.length) {
+          this.typeLine = 0;
+          this.scroll = 0; // clean restart, no rewind animation
+        }
+      } else {
+        this.typeChar++;
+      }
+    }
+  }
+  /** dip the keycap under the striking finger — real key travel: finger + key go down together */
+  press(side: 'L' | 'R') {
+    if (!this.caps) return;
+    const last = side === 'L' ? this.lastKeyL : this.lastKeyR;
+    const row = Math.max(0, Math.min(3, Math.round((last.z - this.keyZ0) / this.keyPitch)));
+    const col = Math.max(0, Math.min(11, Math.round((last.x - this.keyX0) / this.keyPitch)));
+    const idx = row * 12 + col;
+    this.setCapY(idx, -0.0025);
+    this.pressed.push({ idx, until: this.caret + 0.09 });
+  }
+  private setCapY(idx: number, dy: number) {
+    if (!this.caps || idx < 0 || idx >= 48) return;
+    const row = Math.floor(idx / 12), col = idx % 12;
+    const m = new Matrix4();
+    m.makeTranslation(this.keyX0 + col * this.keyPitch + (row % 2) * 0.004, LAPTOP.T + 0.0022 + dy, this.keyZ0 + row * this.keyPitch);
+    this.caps.setMatrixAt(idx, m);
+    this.caps.instanceMatrix.needsUpdate = true;
+  }
   /** world-space key points for the two hands (on the keyboard, left / right half) */
   keyPoints(side: 'L' | 'R', phase: number, out: Vector3) {
     const { W, D, T } = LAPTOP;
     const sx = side === 'L' ? -1 : 1;
-    out.set(sx * W * (0.17 + 0.05 * Math.sin(phase * 1.7)), T + 0.009, -D * 0.12 + 0.03 * Math.sin(phase * 2.3)); // fingertip just on the keycaps
+    // fingertips rest ON the keycap tops (cap top = T + 0.0042); wrists stay put — only a
+    // small wander so the hands read as working the home row, not drifting around it
+    const lx = sx * W * (0.17 + 0.02 * Math.sin(phase * 1.7));
+    const lz = -D * 0.12 + 0.015 * Math.sin(phase * 2.3);
+    out.set(lx, T + 0.0045, lz);
+    (side === 'L' ? this.lastKeyL : this.lastKeyR).set(lx, T + 0.0045, lz);
     return this.group.localToWorld(out);
   }
   /** world-space grip points on the left / right edge (carrying) */
