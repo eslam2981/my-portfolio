@@ -29,6 +29,11 @@
     <meta name="twitter:description" content="Thoughtful interfaces. Precise engineering. Digital experiences that stand apart." />
     <meta name="twitter:image" content="https://eslam-gamil-portfolio.vercel.app/og.jpg" />
 
+    <!-- Robot first paint: preload the dark entrance poster and the 3D model so the
+         real robot renders immediately instead of waiting on discovery. -->
+    <link rel="preload" as="image" href="/images/eslam-robot-fallback.svg" fetchpriority="high" />
+    <link rel="preload" as="fetch" href="/models/eslam-robot.glb" crossorigin fetchpriority="high" />
+
     <!-- Preconnect Google Fonts for Typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

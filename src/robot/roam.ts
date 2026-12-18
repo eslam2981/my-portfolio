@@ -1109,7 +1109,7 @@ export class RoamBrain {
     c.t += dt;
     const s = this.env.size();
     let x = this.pos.x, y = this.pos.y;
-    const D: Record<string, number> = { reach: 1.25, open: 1.1, type: 3.0, think: 1.6, type2: 2.2, nod: 1.1, close: 0.9, push: 0.8, held: 1e9 };
+    const D: Record<string, number> = { reach: 1.25, open: 1.1, type: 3.0, think: 1.6, type2: 2.2, nod: 1.1, close: 0.9, push: 1.5, held: 1e9 };
     const T = D[c.phase] ?? 1;
     const u = clamp(c.t / T, 0, 1);
     if (c.phase === 'reach') {
@@ -1137,10 +1137,18 @@ export class RoamBrain {
       const home = this.fracToPx(this.homes.get(this.zoneName) ?? this.defaultHome());
       this.spot = this.pxToFrac(home.x, home.y);
       this.fly(home.x, home.y, { T: 1.2, flip: 'none', onDone: () => this.scheduleBeat(0.8) });
+    } else if (c.phase === 'push') {
+      // The body itself pushes: it travels right with the laptop, half out of the
+      // frame, so the hand never has to let go before the laptop is off-screen.
+      // A short wind-up dip first (weight into the push), then one ease-in-out.
+      const e = this.edgePoint();
+      const g = ease(clamp((u - 0.08) / 0.92, 0, 1));
+      x = lerp(e.x, this.W + s * 0.34, g);
+      y = e.y + s * 0.03 * Math.sin(Math.PI * clamp(u / 0.25, 0, 1)) - s * 0.02 * g;
     } else if (c.phase !== 'reach') {
       const p = this.fracToPx(this.spot);
-      x = c.phase === 'push' ? this.edgePoint().x : p.x;
-      y = c.phase === 'push' ? this.edgePoint().y : p.y + Math.sin(this.time * 0.8) * s * 0.012;
+      x = p.x;
+      y = p.y + Math.sin(this.time * 0.8) * s * 0.012;
     }
     return { x, y };
   }
@@ -1249,13 +1257,23 @@ export class RoamBrain {
       d.ikR = { to: this.env.toWorld(L.x - s * 0.12, L.y + s * 0.05, this.pv3(0), 0.1), w: wgt, mode: 'aim' };
       d.handR = 'open';
     } else if (ph === 'push') {
-      const wgt = 1 - smooth(0.4, 1, c.t / 0.8);
-      d.ikR = { to: this.env.toWorld(this.W + s * 0.5, this.pos.y + s * 0.25, this.pv3(0), 0.1), w: wgt, mode: 'aim' };
-      d.handR = 'open';
-      if (L.attached && c.t > 0.25) {
+      // Glued contact: the right hand stays ON the laptop's screen-left edge for
+      // the whole push — its IK target is the laptop's actual grip point every
+      // frame, and the laptop stays attached to the body, so hand and laptop
+      // move as one with no gap and no free-floating glide. Release only once
+      // the laptop is fully past the right edge.
+      // same grip the right hand already holds from carry (yaw π: local L edge
+      // is screen-right) — no hand-off, no jump, contact never breaks
+      const gPush = lp('grip', 'L', 0, this.pv3(0));
+      if (gPush) d.ikR = { to: gPush, w: 1, mode: 'reach' };
+      d.handR = 'claw';
+      const gLeft = lp('grip', 'R', 0, this.pv3(1));
+      if (gLeft) d.ikL = { to: gLeft, w: 1 - smooth(0, 0.35, c.t / 1.5), mode: 'reach' };
+      d.handL = 'claw';
+      if (L.attached && L.x > this.W + s * 0.3) {
         L.attached = false;
         L.free = true;
-        this.lapFree.vx = clamp(this.lapSO.vx, 0, 400); // velocity-matched release: the free branch then accelerates it out smoothly
+        this.lapFree.vx = clamp(this.lapSO.vx, 0, 400);
         this.lapFree.vy = 0;
       }
     } else if (carrying && typeK < 0.5) {
