@@ -129,6 +129,40 @@
   }
 }
 
+/* Robot entrance: the dark poster drops in and lights up from the first paint,
+   then hovers until the live 3D robot crossfades over it. */
+@keyframes robotEntrance {
+  0% {
+    opacity: 0;
+    transform: translateY(-52px) scale(0.94);
+    filter: brightness(0.45) drop-shadow(0 0 0 rgba(206, 255, 0, 0));
+  }
+  55% {
+    opacity: 1;
+    filter: brightness(1.18) drop-shadow(0 18px 42px rgba(206, 255, 0, 0.22));
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: brightness(1) drop-shadow(0 14px 34px rgba(206, 255, 0, 0.12));
+  }
+}
+
+@keyframes robotHover {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @keyframes robotEntrance {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes robotHover {
+    from, to { transform: none; }
+  }
+}
+
 @keyframes pulseGlow {
   0%, 100% {
     box-shadow: 0 0 15px rgba(206, 255, 0, 0.2);

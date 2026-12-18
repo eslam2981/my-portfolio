@@ -1,7 +1,10 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 
-const Overlay = lazy(() => import('../robot/RobotOverlay'));
+// Start fetching the 3D chunk the moment this module evaluates — in parallel with the
+// hero's first paint, not after it — so the real robot is ready as early as possible.
+const overlayPromise = import('../robot/RobotOverlay');
+const Overlay = lazy(() => overlayPromise);
 
 /**
  * One transparent full-viewport canvas for the whole page. The robot lives in the zones marked with
@@ -9,27 +12,20 @@ const Overlay = lazy(() => import('../robot/RobotOverlay'));
  * zone (Selected Work …), rests in the visible [data-robot-home] slot of its zone and visits the
  * [data-robot-target] text on its own.
  *
- * FAST FIRST ENTRANCE (fix 8): the 3D chunk (~300 KB gzip) is a lazy import, but it is requested
- * right after the first paint — never gated on requestIdleCallback (which could wait 2.5 s). Until
- * the live robot is ready, the static fallback image (48 KB) sits in the hero's home slot, so the
- * hero is never empty; it crossfades out (400 ms) as the 3D canvas fades in (500 ms) and the robot
- * drops into its slot on its body spring (~0.5 s settle, see roam.ts boot). The chunk loads in
- * parallel and never blocks the text content's first paint (async import, separate file). Light mode
+ * FAST FIRST ENTRANCE: the 3D chunk import starts at module evaluation and the GLB is
+ * preloaded from index.html, so the real robot renders as early as the network allows.
+ * From the very first paint the hero slot is never empty and never shows a mismatched
+ * poster: a dark render of the same robot (20 KB, preloaded) plays the entrance —
+ * drops in, lights up, hovers — and crossfades out (400 ms) as the live 3D robot
+ * fades in (500 ms) and drops into its slot on its body spring. Light mode
  * on phones and the static fallback (weak devices / reduced motion) are decided inside the package —
  * there the fallback image IS the final visual, so the placeholder simply hands over to it.
  */
-const FALLBACK_URL = '/images/eslam-robot-fallback.webp';
+const FALLBACK_URL = '/images/eslam-robot-fallback.svg';
 
 export default function RobotStage() {
-  const [ready, setReady] = useState(false); // mount the overlay → starts the chunk load
   const [live, setLive] = useState(false); // live 3D robot (or static fallback) is on screen
   const [phGone, setPhGone] = useState(false); // placeholder fully faded out
-
-  // eager: mount right after the first paint — never wait for idle
-  useEffect(() => {
-    const raf = requestAnimationFrame(() => setReady(true));
-    return () => cancelAnimationFrame(raf);
-  }, []);
 
   // crossfade the placeholder out once the live robot (or fallback) is on screen
   useEffect(() => {
@@ -41,7 +37,7 @@ export default function RobotStage() {
   return (
     <>
       {!phGone && <RobotPlaceholder src={FALLBACK_URL} fading={live} />}
-      {ready && createPortal(
+      {createPortal(
         <Suspense fallback={null}>
           {/* zIndex 45: above the header/navbar (z-40) so the robot covers it when it
               rises onto it, below the mobile menu / modals / intro (z-50). The canvas
@@ -72,7 +68,7 @@ function RobotPlaceholder({ src, fading }) {
   }, []);
   if (!slot) return null;
   return createPortal(
-    <img src={src} alt="" draggable={false} style={{ display: 'block', width: '100%', height: '100%', objectFit: 'contain', pointerEvents: 'none', opacity: fading ? 0 : 1, transition: 'opacity 400ms ease' }} />,
+    <img src={src} alt="" draggable={false} fetchPriority="high" style={{ display: 'block', width: '76%', height: '76%', margin: '12% auto 0', objectFit: 'contain', pointerEvents: 'none', opacity: fading ? 0 : 1, transition: 'opacity 400ms ease', animation: 'robotEntrance 900ms cubic-bezier(0.16, 1, 0.3, 1) both, robotHover 3.2s ease-in-out 900ms infinite', willChange: 'transform, opacity, filter' }} />,
     slot,
   );
 }
