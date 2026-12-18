@@ -835,6 +835,7 @@ export class RobotController {
     };
     arm(this.ikL, d.ikL, 'L');
     arm(this.ikR, d.ikR, 'R');
+    this.resolveArmCollisions();
     const [cl, cr] = this.clipHands(g, t);
     const held = this.heldK > 0.5;
     this.handL?.setPose(d.handL ?? (held ? 'spread' : cl));
@@ -868,6 +869,77 @@ export class RobotController {
     this.handL?.update(dt, Math.min(aL, 60), this.time);
     this.handR?.update(dt, Math.min(aR, 60), this.time);
   }
+
+  /**
+   * Self-collision guard: hands/arms may touch the head or torso surface but
+   * never pass through them. The head and torso are approximated as ellipsoids
+   * (in BodyPivot space, inflated by roughly a limb radius); if an elbow,
+   * wrist or fingertip ends up inside one after the clip + IK pose, the whole
+   * arm is rotated about the shoulder just enough to rest on the surface.
+   * This runs every frame, so clip gestures, IK reaches, typing and the
+   * laptop push all get the same surface-contact behaviour.
+   */
+  private resolveArmCollisions() {
+    const parent = this.armL?.parent ?? this.armR?.parent;
+    if (!parent || !this.head) return;
+    const volumes = [
+      // head sphere (centre follows the animated HeadPivot)
+      { c: this.head.position.clone().add(new Vector3(0, 0.02, 0)), r: new Vector3(0.38, 0.4, 0.38) },
+      // torso egg
+      { c: new Vector3(0, -0.2, 0), r: new Vector3(0.44, 0.54, 0.38) },
+    ];
+    const sides: [Object3D | null, Object3D | null, string][] = [
+      [this.armL, this.foreL, 'L'],
+      [this.armR, this.foreR, 'R'],
+    ];
+    for (const [armNode, foreNode, side] of sides) {
+      if (!armNode || !foreNode) continue;
+      const handNode = this.root.getObjectByName('Hand' + side);
+      const tipNode = this.root.getObjectByName('Index2' + side);
+      for (let iter = 0; iter < 6; iter++) {
+        this.root.updateMatrixWorld(true);
+        const toLocal = (o: Object3D) => parent.worldToLocal(o.getWorldPosition(new Vector3()));
+        const shoulder = armNode.position.clone();
+        const elbow = toLocal(foreNode);
+        const pts: Vector3[] = [shoulder.clone().lerp(elbow, 0.55), elbow];
+        if (handNode) {
+          const wrist = toLocal(handNode);
+          pts.push(elbow.clone().lerp(wrist, 0.55), wrist);
+        }
+        if (tipNode) {
+          const tip = toLocal(tipNode);
+          pts.push(tip);
+          // fingertip extends past the last joint — guard that point too
+          const baseNode = this.root.getObjectByName('Index1' + side);
+          if (baseNode) pts.push(tip.clone().add(tip.clone().sub(toLocal(baseNode)).multiplyScalar(0.7)));
+        }
+        let corrected = false;
+        for (const pt of pts) {
+          for (const vol of volumes) {
+            const rel = pt.clone().sub(vol.c);
+            const q = new Vector3(rel.x / vol.r.x, rel.y / vol.r.y, rel.z / vol.r.z);
+            const d = q.length();
+            if (d >= 1.02 || d < 1e-6) continue;
+            // outward ellipsoid normal at the point
+            const n = new Vector3(rel.x / (vol.r.x * vol.r.x), rel.y / (vol.r.y * vol.r.y), rel.z / (vol.r.z * vol.r.z)).normalize();
+            const lever = pt.clone().sub(shoulder);
+            const leverLen = Math.max(0.12, lever.length());
+            const axis = lever.clone().cross(n);
+            if (axis.lengthSq() < 1e-8) continue;
+            axis.normalize();
+            // rotate about the shoulder until the point rests on the surface
+            const depth = (1.02 - d) * Math.min(vol.r.x, vol.r.y, vol.r.z);
+            const angle = Math.min(0.35, depth / leverLen);
+            armNode.quaternion.premultiply(new Quaternion().setFromAxisAngle(axis, angle));
+            corrected = true;
+          }
+        }
+        if (!corrected) break;
+      }
+    }
+    this.root.updateMatrixWorld(true);
+  }
+
   private pA = new Vector3();
   private pB = new Vector3();
   private pC = new Vector3();
@@ -1056,7 +1128,7 @@ export class RobotController {
     // fix 9: the FX live in the scene, so their visibility must follow the robot's OWN
     // visibility — walk the whole ancestor chain. The mover (root → pivot → mover) is what
     // the overlay hides when the robot leaves a zone; the old check only looked at the
-    // pivot, so the pool / thrust / shadow kept glowing at the last spot while the robot
+    // pivot, so the thrust / shadow kept showing at the last spot while the robot
     // was gone — a detached energy blob floating over other sections.
     let anc: Object3D | null = this.root;
     let visible = true;
@@ -1091,7 +1163,7 @@ export class RobotController {
       this.scanBeam.update(this.time, visible ? k : 0, from, to, radius, sweep, ws * 4);
     }
 
-    // ---- hover emitter: thrust column + projected light pool + motes
+    // ---- hover emitter: thrust column + contact shadow + motes
     if (this.hoverFx) {
       const em = new Vector3();
       (this.emitter ?? this.rig)?.getWorldPosition(em);
@@ -1161,7 +1233,6 @@ export class RobotController {
     }
     if (this.hoverFx) {
       this.hoverFx.group.removeFromParent();
-      this.hoverFx.pool.removeFromParent();
       this.hoverFx.shadow.removeFromParent();
       this.hoverFx.dispose();
     }
