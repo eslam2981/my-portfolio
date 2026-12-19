@@ -12,7 +12,7 @@ export default function ProjectShot({ src, alt, href, domain, className = '', ra
         <span className="w-2 h-2 rounded-full bg-[#FF5F57]/70" />
         <span className="w-2 h-2 rounded-full bg-[#FEBC2E]/70" />
         <span className="w-2 h-2 rounded-full bg-[#28C840]/70" />
-        <span className="ml-2 font-mono-code text-[10px] text-[#8E96A7] truncate">{domain}</span>
+        <span dir="ltr" className="ms-2 font-mono-code text-[10px] text-[#8E96A7] truncate">{domain}</span>
       </div>
       <div className={`overflow-hidden ${ratio}`}>
         <img

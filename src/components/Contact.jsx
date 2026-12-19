@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
 import { Copy, Check, Send, ArrowUpRight, X, Loader2, AlertCircle } from 'lucide-react';
 import { GithubIcon, LinkedinIcon } from './Icons';
-import { portfolioData } from '../data/portfolioData';
+import { useLanguage } from '../i18n/useLanguage';
 import RobotHome from '../robot/RobotHome';
 
 export default function Contact() {
+  const { t, data: portfolioData } = useLanguage();
   const { contact, status } = portfolioData.developer;
 
   const [copied, setCopied] = useState(false);
@@ -45,14 +46,14 @@ export default function Contact() {
 
   const validate = () => {
     const errs = {};
-    if (!formData.name.trim()) errs.name = 'Please provide your name or organization.';
+    if (!formData.name.trim()) errs.name = 'nameError';
     if (!formData.email.trim()) {
-      errs.email = 'Email address is required.';
+      errs.email = 'emailRequired';
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      errs.email = 'Please provide a valid email address.';
+      errs.email = 'emailInvalid';
     }
     if (!formData.message.trim() || formData.message.length < 10) {
-      errs.message = 'Please provide a message of at least 10 characters.';
+      errs.message = 'messageError';
     }
     setErrors(errs);
     return Object.keys(errs).length === 0;
@@ -108,22 +109,22 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" data-robot-zone="contact" className="py-16 sm:py-28 relative bg-[#0A0C10] border-t border-white/[0.08]" aria-label="Contact and Inquiries">
+    <section id="contact" data-robot-zone="contact" className="py-16 sm:py-28 relative bg-[#0A0C10] border-t border-white/[0.08]" aria-label={t('contactAria')}>
       <div className="max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1536px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10">
         
         {/* Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-12 sm:mb-16 gap-4 sm:gap-6 text-left">
+        <div className="reveal flex flex-col lg:flex-row lg:items-end justify-between mb-12 sm:mb-16 gap-4 sm:gap-6 text-start">
           <div className="max-w-2xl xl:max-w-3xl">
             <div className="flex flex-wrap items-center gap-2 font-mono-code text-[11px] sm:text-xs text-[#CEFF00] mb-2 uppercase tracking-widest">
-              <span>05 // Contact</span>
+              <span>{t('contactKicker')}</span>
               <span className="text-[#8E96A7]">—</span>
-              <span className="text-[#9BA3B4]">Inquiries & Opportunities</span>
+              <span className="text-[#9BA3B4]">{t('contactSub')}</span>
             </div>
             <h2 className="font-display-title text-2xl xs:text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight mb-3">
-              <span data-robot-target data-robot-effect="underline">Let's build something exceptional.</span>
+              <span data-robot-target data-robot-effect="underline">{t('contactTitle')}</span>
             </h2>
             <p className="text-xs sm:text-sm md:text-base text-[#9BA3B4] font-normal leading-relaxed">
-              Available for full-time frontend engineering roles, freelance opportunities, and impactful collaborations.
+              {t('contactIntro')}
             </p>
           </div>
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#161A23] border border-white/10 text-xs font-mono-code text-[#10B981] lg:self-end shrink-0">
@@ -132,31 +133,31 @@ export default function Contact() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 text-left items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 text-start items-start">
           
           {/* Contact info */}
-          <div className="lg:col-span-5 space-y-6">
+          <div className="reveal lg:col-span-5 space-y-6">
             <div className="rounded-3xl bg-[#10131A] border border-white/10 p-3.5 sm:p-8 space-y-5 sm:space-y-6 shadow-xl">
               <div>
                 <span className="font-mono-code text-xs text-[#CEFF00] uppercase tracking-wider block mb-2">
-                  Direct Channel
+                  {t('directChannel')}
                 </span>
                 <h3 className="font-display-title text-lg sm:text-2xl font-bold text-white mb-2">
-                  Have an open role or project?
+                  {t('openRole')}
                 </h3>
                 <p className="text-xs sm:text-sm text-[#9BA3B4] leading-relaxed">
-                  I am actively evaluating frontend engineering opportunities, creative developer engagements, and technical collaborations.
+                  {t('evaluating')}
                 </p>
               </div>
 
               {/* Email card */}
               <div className="p-3.5 sm:p-4 rounded-2xl bg-[#0A0C10] border border-white/10 space-y-3">
                 <span className="text-[11px] font-mono-code text-[#8E96A7] uppercase tracking-wider block">
-                  Primary Email Address:
+                  {t('primaryEmail')}
                 </span>
                 
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 p-2 rounded-xl bg-[#161A23] border border-white/[0.08]">
-                  <span className="font-mono-code text-xs sm:text-sm text-white break-all sm:truncate font-medium py-1 px-1">
+                  <span dir="ltr" className="font-mono-code text-xs sm:text-sm text-white break-all sm:truncate font-medium py-1 px-1 text-start">
                     {contact.email}
                   </span>
                   
@@ -164,17 +165,17 @@ export default function Contact() {
                     type="button"
                     onClick={handleCopyEmail}
                     className="p-2 rounded-lg bg-[#0A0C10] border border-white/10 text-[#CEFF00] hover:bg-[#CEFF00] hover:text-[#0A0C10] transition-all flex items-center justify-center gap-1.5 text-xs font-mono-code shrink-0 cursor-pointer"
-                    aria-label="Copy email address to clipboard"
+                    aria-label={t('copyEmail')}
                   >
                     {copied ? (
                       <>
                         <Check className="w-3.5 h-3.5 text-green-400" />
-                        <span className="text-green-400 font-bold">Copied!</span>
+                        <span className="text-green-400 font-bold">{t('copied')}</span>
                       </>
                     ) : (
                       <>
                         <Copy className="w-3.5 h-3.5" />
-                        <span>Copy</span>
+                        <span>{t('copy')}</span>
                       </>
                     )}
                   </button>
@@ -182,12 +183,12 @@ export default function Contact() {
 
                 <div className="flex flex-col gap-1.5 pt-1 text-[11px] font-mono-code text-[#9BA3B4]">
                   <div className="flex items-center gap-2">
-                    <span className="text-[#8E96A7]">Location:</span>
-                    <span className="text-white">Alexandria, Egypt</span>
+                    <span className="text-[#8E96A7]">{t('location')}</span>
+                    <span className="text-white">{contact.location}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-[#8E96A7]">Phone:</span>
-                    <a href="tel:+201211735629" className="text-[#CEFF00] hover:underline">
+                    <span className="text-[#8E96A7]">{t('phone')}</span>
+                    <a href="tel:+201211735629" dir="ltr" className="text-[#CEFF00] hover:underline">
                       {contact.phone}
                     </a>
                   </div>
@@ -195,14 +196,14 @@ export default function Contact() {
 
                 <div className="flex items-start gap-2 text-[11px] font-mono-code text-[#10B981]">
                   <Check className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-                  <span className="break-all">{contact.email}</span>
+                  <span dir="ltr" className="break-all text-start">{contact.email}</span>
                 </div>
               </div>
 
               {/* Social profiles */}
               <div className="space-y-3 pt-2 border-t border-white/[0.08]">
                 <span className="text-[11px] font-mono-code text-[#8E96A7] uppercase tracking-wider block">
-                  Professional Profiles:
+                  {t('profiles')}
                 </span>
                 
                 <div className="flex flex-col gap-2">
@@ -216,7 +217,7 @@ export default function Contact() {
                       <GithubIcon className="w-4 h-4 text-[#CEFF00] shrink-0" />
                       <span className="truncate text-[11px] sm:text-xs">GitHub (@eslam2981)</span>
                     </span>
-                    <ArrowUpRight className="w-4 h-4 text-[#8E96A7] shrink-0" />
+                    <ArrowUpRight className="w-4 h-4 text-[#8E96A7] shrink-0 rtl:-scale-x-100" />
                   </a>
 
                   <a
@@ -229,7 +230,7 @@ export default function Contact() {
                       <LinkedinIcon className="w-4 h-4 text-blue-400 shrink-0" />
                       <span className="truncate text-[11px] sm:text-xs">LinkedIn (@eslam-gamil)</span>
                     </span>
-                    <ArrowUpRight className="w-4 h-4 text-[#8E96A7] shrink-0" />
+                    <ArrowUpRight className="w-4 h-4 text-[#8E96A7] shrink-0 rtl:-scale-x-100" />
                   </a>
                 </div>
               </div>
@@ -241,13 +242,13 @@ export default function Contact() {
           </div>
 
           {/* Contact form */}
-          <div className="lg:col-span-7 rounded-3xl bg-[#10131A] border border-white/10 p-3.5 sm:p-8 shadow-xl">
+          <div className="reveal lg:col-span-7 rounded-3xl bg-[#10131A] border border-white/10 p-3.5 sm:p-8 shadow-xl">
             <div className="mb-6 pb-4 border-b border-white/[0.08]">
               <h3 className="font-display-title text-lg sm:text-xl font-bold text-white mb-1">
-                Compose a Message
+                {t('compose')}
               </h3>
               <p className="text-xs text-[#9BA3B4] font-mono-code">
-                Messages are delivered straight to my inbox, no email app needed.
+                {t('composeSub')}
               </p>
             </div>
 
@@ -268,7 +269,7 @@ export default function Contact() {
                 {/* Name */}
                 <div>
                   <label htmlFor="contact-name" className="block text-xs font-mono-code text-[#F3F5F9] mb-1.5">
-                    Your Name / Organization <span className="text-[#CEFF00]">*</span>
+                    {t('yourName')} <span className="text-[#CEFF00]">*</span>
                   </label>
                   <input
                     type="text"
@@ -280,14 +281,14 @@ export default function Contact() {
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     aria-invalid={!!errors.name}
                     aria-describedby={errors.name ? 'name-error' : undefined}
-                    placeholder="e.g. Sarah Jenkins (Tech Lead)"
+                    placeholder={t('namePlaceholder')}
                     className={`w-full px-4 py-2.5 rounded-xl bg-[#0A0C10] border text-xs sm:text-sm text-white placeholder-[#8E96A7] focus:outline-none focus:border-[#CEFF00] transition-colors ${
                       errors.name ? 'border-red-500/80' : 'border-white/10'
                     }`}
                   />
                   {errors.name && (
                     <span id="name-error" className="text-[11px] font-mono-code text-red-400 mt-1 block">
-                      {errors.name}
+                      {t(errors.name)}
                     </span>
                   )}
                 </div>
@@ -295,10 +296,11 @@ export default function Contact() {
                 {/* Email */}
                 <div>
                   <label htmlFor="contact-email" className="block text-xs font-mono-code text-[#F3F5F9] mb-1.5">
-                    Your Email Address <span className="text-[#CEFF00]">*</span>
+                    {t('yourEmail')} <span className="text-[#CEFF00]">*</span>
                   </label>
                   <input
                     type="email"
+                    dir="ltr"
                     id="contact-email"
                     data-robot-target
                     data-robot-effect="highlight"
@@ -314,7 +316,7 @@ export default function Contact() {
                   />
                   {errors.email && (
                     <span id="email-error" className="text-[11px] font-mono-code text-red-400 mt-1 block">
-                      {errors.email}
+                      {t(errors.email)}
                     </span>
                   )}
                 </div>
@@ -323,7 +325,7 @@ export default function Contact() {
               {/* Subject */}
               <div>
                 <label htmlFor="contact-subject" className="block text-xs font-mono-code text-[#F3F5F9] mb-1.5">
-                  Subject / Topic
+                  {t('subject')}
                 </label>
                 <input
                   type="text"
@@ -331,7 +333,7 @@ export default function Contact() {
                   name="subject"
                   value={formData.subject}
                   onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                  placeholder="e.g. Frontend Engineer Role / Collaboration"
+                  placeholder={t('subjectPlaceholder')}
                   className="w-full px-4 py-2.5 rounded-xl bg-[#0A0C10] border border-white/10 text-xs sm:text-sm text-white placeholder-[#8E96A7] focus:outline-none focus:border-[#CEFF00] transition-colors"
                 />
               </div>
@@ -340,10 +342,10 @@ export default function Contact() {
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <label htmlFor="contact-message" className="text-xs font-mono-code text-[#F3F5F9]">
-                    Message Details <span className="text-[#CEFF00]">*</span>
+                    {t('messageDetails')} <span className="text-[#CEFF00]">*</span>
                   </label>
                   <span className="text-[10px] font-mono-code text-[#8E96A7]">
-                    {formData.message.length} chars
+                    {formData.message.length} {t('chars')}
                   </span>
                 </div>
                 <textarea
@@ -356,14 +358,14 @@ export default function Contact() {
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                   aria-invalid={!!errors.message}
                   aria-describedby={errors.message ? 'message-error' : undefined}
-                  placeholder="Share details regarding the role, requirements, or project scope..."
+                  placeholder={t('messagePlaceholder')}
                   className={`w-full px-4 py-2.5 rounded-xl bg-[#0A0C10] border text-xs sm:text-sm text-white placeholder-[#8E96A7] focus:outline-none focus:border-[#CEFF00] transition-colors resize-y ${
                     errors.message ? 'border-red-500/80' : 'border-white/10'
                   }`}
                 />
                 {errors.message && (
                   <span id="message-error" className="text-[11px] font-mono-code text-red-400 mt-1 block">
-                    {errors.message}
+                    {t(errors.message)}
                   </span>
                 )}
               </div>
@@ -380,13 +382,13 @@ export default function Contact() {
                   {sendState === 'sending' ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
                   ) : (
-                    <Send className="w-4 h-4" />
+                    <Send className="w-4 h-4 rtl:-scale-x-100" />
                   )}
-                  <span>{sendState === 'sending' ? 'Sending…' : 'Send Message'}</span>
+                  <span>{sendState === 'sending' ? t('sending') : t('sendMessage')}</span>
                 </button>
 
                 <span className="text-[11px] font-mono-code text-[#8E96A7]">
-                  Direct delivery to: {contact.email}
+                  {t('directDelivery')} <span dir="ltr">{contact.email}</span>
                 </span>
               </div>
 
@@ -395,11 +397,11 @@ export default function Contact() {
                 <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-xs font-mono-code text-red-300 flex items-start gap-3" role="alert">
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                   <p className="leading-relaxed">
-                    The message couldn&apos;t be sent right now.{' '}
+                    {t('sendError')}{' '}
                     <a href={buildMailto()} className="underline text-white hover:text-[#CEFF00]">
-                      Open it in your email app instead
+                      {t('emailApp')}
                     </a>{' '}
-                    or email {contact.email} directly.
+                    {t('orEmail', { email: contact.email })}
                   </p>
                 </div>
               )}
@@ -414,13 +416,13 @@ export default function Contact() {
                   <div className="pt-2">
                     <div className="p-3.5 rounded-xl bg-green-500/10 border border-green-500/30 text-xs font-mono-code text-green-300 flex items-start justify-between gap-3" role="status" aria-live="polite">
                       <p className="leading-relaxed">
-                        ✓ Message sent! Thanks for reaching out. I&apos;ll get back to you soon.
+                        {t('sentThanks')}
                       </p>
                       <button
                         type="button"
                         onClick={() => setSubmitted(false)}
                         className="p-1 rounded-md text-green-300 hover:text-white hover:bg-green-500/20 transition-colors shrink-0 cursor-pointer"
-                        aria-label="Dismiss confirmation"
+                        aria-label={t('dismiss')}
                       >
                         <X className="w-3.5 h-3.5" />
                       </button>
@@ -443,7 +445,7 @@ export default function Contact() {
         <div
           role="status"
           aria-live="polite"
-          className={`fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-3 rounded-2xl bg-[#161A23] border border-[#CEFF00]/40 shadow-[0_10px_35px_rgba(0,0,0,0.6),0_0_20px_rgba(206,255,0,0.2)] transition-all duration-200 ${
+          className={`fixed bottom-6 end-6 z-50 flex items-center gap-3 px-4 py-3 rounded-2xl bg-[#161A23] border border-[#CEFF00]/40 shadow-[0_10px_35px_rgba(0,0,0,0.6),0_0_20px_rgba(206,255,0,0.2)] transition-all duration-200 ${
             isToastClosing
               ? 'opacity-0 translate-y-4 scale-95 ease-in pointer-events-none'
               : 'opacity-100 translate-y-0 scale-100 ease-out animate-scale-in'
@@ -453,8 +455,8 @@ export default function Contact() {
             <Check className="w-4 h-4" />
           </div>
           <div>
-            <span className="text-xs font-mono-code font-bold text-white block">Email Copied to Clipboard</span>
-            <span className="text-[11px] font-mono-code text-[#9BA3B4] block">{contact.email}</span>
+            <span className="text-xs font-mono-code font-bold text-white block">{t('emailCopied')}</span>
+            <span dir="ltr" className="text-[11px] font-mono-code text-[#9BA3B4] block text-start">{contact.email}</span>
           </div>
         </div>
       )}

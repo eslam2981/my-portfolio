@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Target, ShieldAlert, Eye, CodeSquare, Flame, ChevronRight } from 'lucide-react';
-import { portfolioData } from '../data/portfolioData';
+import { useLanguage } from '../i18n/useLanguage';
 
 export default function Principles() {
+  const { t, data: portfolioData } = useLanguage();
   const [expandedIndex, setExpandedIndex] = useState(0);
 
   const icons = [
@@ -14,42 +15,42 @@ export default function Principles() {
   ];
 
   return (
-    <section id="principles" className="py-16 sm:py-28 relative bg-[#0A0C10] border-t border-white/[0.08]" aria-label="Engineering Principles">
+    <section id="principles" className="py-16 sm:py-28 relative bg-[#0A0C10] border-t border-white/[0.08]" aria-label={t('prinAria')}>
       <div className="max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1536px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10">
         
         {/* Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-12 sm:mb-16 gap-4 sm:gap-6 text-left">
+        <div className="reveal flex flex-col lg:flex-row lg:items-end justify-between mb-12 sm:mb-16 gap-4 sm:gap-6 text-start">
           <div className="max-w-2xl xl:max-w-3xl">
             <div className="flex flex-wrap items-center gap-2 font-mono-code text-[11px] sm:text-xs text-[#CEFF00] mb-2 uppercase tracking-widest">
-              <span>03 // Engineering Principles</span>
+              <span>{t('prinKicker')}</span>
               <span className="text-[#8E96A7]">—</span>
-              <span className="text-[#9BA3B4]">Guiding Development Philosophy</span>
+              <span className="text-[#9BA3B4]">{t('prinSub')}</span>
             </div>
             <h2 className="font-display-title text-2xl xs:text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight mb-3">
-              Standards that shape my code.
+              {t('prinTitle')}
             </h2>
             <p className="text-xs sm:text-sm md:text-base text-[#9BA3B4] font-normal leading-relaxed">
-              These are the foundational commitments I strive to honor across every component, state architecture, and interaction I build.
+              {t('prinIntro')}
             </p>
           </div>
 
           <div className="flex items-center gap-2 lg:self-end shrink-0">
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#161A23] border border-white/10 text-xs font-mono-code text-[#10B981]">
               <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse"></span>
-              <span>5 Core Pillars</span>
+              <span>{t('fivePillars')}</span>
             </div>
           </div>
         </div>
 
         {/* Accordion list */}
-        <div className="space-y-3.5 sm:space-y-4 text-left">
+        <div className="space-y-3.5 sm:space-y-4 text-start">
           {portfolioData.principles.map((p, idx) => {
             const isExpanded = expandedIndex === idx;
 
             return (
               <div
                 key={p.number}
-                className={`p-3.5 sm:p-8 rounded-2xl border transition-all duration-300 cursor-pointer ${
+                className={`reveal p-3.5 sm:p-8 rounded-2xl border cursor-pointer ${
                   isExpanded
                     ? 'bg-[#121620] border-[#CEFF00]/40 shadow-[0_0_30px_rgba(206,255,0,0.08)]'
                     : 'bg-[#10131A] border-white/10 hover:border-white/20'
@@ -82,7 +83,7 @@ export default function Principles() {
                   </div>
 
                   <div className="p-2 rounded-lg bg-[#0A0C10] border border-white/10 text-[#9BA3B4] shrink-0 mt-1">
-                    <ChevronRight className={`w-4 h-4 transition-transform duration-300 ${isExpanded ? 'rotate-90 text-[#CEFF00]' : ''}`} />
+                    <ChevronRight className={`w-4 h-4 transition-transform duration-300 rtl:-scale-x-100 ${isExpanded ? 'rotate-90 rtl:-rotate-90 text-[#CEFF00]' : ''}`} />
                   </div>
 
                 </div>
@@ -94,7 +95,7 @@ export default function Principles() {
                   aria-hidden={!isExpanded}
                 >
                   <div className="accordion-inner">
-                    <div className="mt-6 pt-6 border-t border-white/[0.08] sm:pl-14 text-sm text-[#9BA3B4] leading-relaxed">
+                    <div className="mt-6 pt-6 border-t border-white/[0.08] sm:ps-14 text-sm text-[#9BA3B4] leading-relaxed">
                       <p className="max-w-3xl xl:max-w-4xl">
                         {p.description}
                       </p>

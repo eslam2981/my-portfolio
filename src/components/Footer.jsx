@@ -1,7 +1,8 @@
 import { ArrowUp, Sparkles } from 'lucide-react';
-import { portfolioData } from '../data/portfolioData';
+import { useLanguage } from '../i18n/useLanguage';
 
 export default function Footer({ onReplayIntro }) {
+  const { t, data: portfolioData } = useLanguage();
   const currentYear = new Date().getFullYear();
 
   const scrollToTop = () => {
@@ -9,10 +10,10 @@ export default function Footer({ onReplayIntro }) {
   };
 
   return (
-    <footer className="bg-[#07080B] border-t border-white/10 pt-16 pb-12 text-left" role="contentinfo">
+    <footer className="bg-[#07080B] border-t border-white/10 pt-16 pb-12 text-start" role="contentinfo">
       <div className="max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1536px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10">
         
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-white/[0.08] items-start">
+        <div className="reveal grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-white/[0.08] items-start">
           
           {/* Brand */}
           <div className="md:col-span-5 space-y-4">
@@ -25,41 +26,41 @@ export default function Footer({ onReplayIntro }) {
                   {portfolioData.developer.name}
                 </span>
                 <span className="font-mono-code text-xs text-[#9BA3B4]">
-                  Frontend Developer & Creative Technologist
+                  {t('footerRole')}
                 </span>
               </div>
             </div>
 
             <p className="text-xs text-[#8E96A7] max-w-sm font-mono-code leading-relaxed">
-              Crafting responsive, accessible web interfaces backed by modern component architecture and Route Academy diploma standards.
+              {t('footerText')}
             </p>
           </div>
 
           {/* Quick links */}
           <div className="md:col-span-4 space-y-3">
             <span className="font-mono-code text-xs uppercase tracking-wider text-[#CEFF00] block mb-2">
-              Navigation
+              {t('navigation')}
             </span>
             <div className="grid grid-cols-2 gap-2 text-xs font-mono-code">
-              <a href="#work" className="text-[#9BA3B4] hover:text-white transition-colors">01 // Work</a>
-              <a href="#capabilities" className="text-[#9BA3B4] hover:text-white transition-colors">02 // Capabilities</a>
-              <a href="#principles" className="text-[#9BA3B4] hover:text-white transition-colors">03 // Principles</a>
-              <a href="#about" className="text-[#9BA3B4] hover:text-white transition-colors">04 // About</a>
-              <a href="#contact" className="text-[#9BA3B4] hover:text-white transition-colors">05 // Contact</a>
-              <a href="#hero" className="text-[#9BA3B4] hover:text-white transition-colors">Top // Top of Page</a>
+              <a href="#work" className="text-[#9BA3B4] hover:text-white transition-colors">{`01 // ${t('work')}`}</a>
+              <a href="#capabilities" className="text-[#9BA3B4] hover:text-white transition-colors">{`02 // ${t('capabilities')}`}</a>
+              <a href="#principles" className="text-[#9BA3B4] hover:text-white transition-colors">{`03 // ${t('principles')}`}</a>
+              <a href="#about" className="text-[#9BA3B4] hover:text-white transition-colors">{`04 // ${t('about')}`}</a>
+              <a href="#contact" className="text-[#9BA3B4] hover:text-white transition-colors">{`05 // ${t('contact')}`}</a>
+              <a href="#hero" className="text-[#9BA3B4] hover:text-white transition-colors">{t('topPage')}</a>
             </div>
           </div>
 
           {/* Location info */}
-          <div className="md:col-span-3 space-y-3 text-left md:text-right">
+          <div className="md:col-span-3 space-y-3 text-start md:text-end">
             <span className="font-mono-code text-xs uppercase tracking-wider text-[#CEFF00] block mb-2">
-              Base Coordinates
+              {t('baseCoordinates')}
             </span>
             <p className="text-xs font-mono-code text-[#9BA3B4]">
-              Alexandria, Egypt • UTC+2 (EET)
+              {t('baseLocation')}
             </p>
             <p className="text-xs font-mono-code text-[#8E96A7]">
-              Open for Remote & Local Opportunities
+              {t('openRemote')}
             </p>
 
             <div className="flex items-center justify-start md:justify-end gap-2 mt-2">
@@ -68,10 +69,10 @@ export default function Footer({ onReplayIntro }) {
                   type="button"
                   onClick={onReplayIntro}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#161A23] border border-white/10 text-xs font-mono-code text-[#9BA3B4] hover:border-[#CEFF00] hover:text-[#CEFF00] transition-colors"
-                  aria-label="Replay intro"
+                  aria-label={t('replayIntro')}
                 >
                   <Sparkles className="w-3.5 h-3.5 text-[#CEFF00]" />
-                  <span>Replay Intro</span>
+                  <span>{t('replayIntroShort')}</span>
                 </button>
               )}
 
@@ -79,9 +80,9 @@ export default function Footer({ onReplayIntro }) {
                 type="button"
                 onClick={scrollToTop}
                 className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#161A23] border border-white/10 text-xs font-mono-code text-white hover:border-[#CEFF00] hover:text-[#CEFF00] transition-colors"
-                aria-label="Back to top"
+                aria-label={t('backTop')}
               >
-                <span>Back to Top</span>
+                <span>{t('backTop')}</span>
                 <ArrowUp className="w-3.5 h-3.5" />
               </button>
             </div>
@@ -92,11 +93,11 @@ export default function Footer({ onReplayIntro }) {
         {/* Bottom bar */}
         <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs font-mono-code text-[#8E96A7]">
           <div>
-            © {currentYear} {portfolioData.developer.name}. All rights reserved.
+            © {currentYear} {portfolioData.developer.name}. {t('rights')}
           </div>
 
           <div className="flex items-center gap-2">
-            <span>Built with React 19, Three.js & Tailwind CSS</span>
+            <span>{t('builtWith')}</span>
           </div>
         </div>
 

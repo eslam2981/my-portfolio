@@ -2,13 +2,23 @@
 <html lang="en" class="scroll-smooth dark">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      // Apply the shared (/ar) or saved language before first paint (no direction flash).
+      try {
+        if (/^\/ar(\/|$)/.test(location.pathname) ||
+            (!/^\/en(\/|$)/.test(location.pathname) && localStorage.getItem('portfolio-language') === 'ar')) {
+          document.documentElement.lang = 'ar';
+          document.documentElement.dir = 'rtl';
+        }
+      } catch (e) { /* storage unavailable: English default */ }
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/favicon.svg" />
     <meta name="theme-color" content="#0A0C10" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     
-    <title>Eslam Gamil — Frontend Developer & Creative Technologist</title>
-    <meta name="description" content="Portfolio of Eslam Gamil, Frontend Developer specializing in React, TypeScript, and Tailwind CSS. Crafting thoughtful interfaces and robust digital experiences." />
+    <title>Eslam Gamil — Frontend Developer</title>
+    <meta name="description" content="Portfolio of Eslam Gamil, Frontend Developer specializing in React, TypeScript, and Tailwind CSS. Five live projects, with the code on GitHub." />
     <meta name="author" content="Eslam Gamil" />
     <meta name="keywords" content="Eslam Gamil, Frontend Developer, Creative Developer, React, TypeScript, Tailwind CSS, Web Development, UI/UX" />
     
@@ -19,25 +29,25 @@
     <meta property="og:site_name" content="Eslam Gamil" />
     <meta property="og:url" content="https://eslam-gamil-portfolio.vercel.app/" />
     <meta property="og:title" content="Eslam Gamil — Frontend Developer" />
-    <meta property="og:description" content="Thoughtful interfaces. Precise engineering. Digital experiences that stand apart." />
+    <meta property="og:description" content="Interfaces built with care. Code that stays clean." />
     <meta property="og:image" content="https://eslam-gamil-portfolio.vercel.app/og.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Eslam Gamil — Thoughtful interfaces. Precise engineering." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Eslam Gamil — Frontend Developer" />
-    <meta name="twitter:description" content="Thoughtful interfaces. Precise engineering. Digital experiences that stand apart." />
+    <meta name="twitter:description" content="Interfaces built with care. Code that stays clean." />
     <meta name="twitter:image" content="https://eslam-gamil-portfolio.vercel.app/og.jpg" />
 
     <!-- Robot first paint: preload the dark entrance poster and the 3D model so the
          real robot renders immediately instead of waiting on discovery. -->
     <link rel="preload" as="image" href="/images/eslam-robot-fallback.svg" fetchpriority="high" />
-    <link rel="preload" as="fetch" href="/models/eslam-robot.glb" crossorigin fetchpriority="high" />
+    <link rel="preload" as="fetch" href="/models/eslam-robot.glb.b64" crossorigin fetchpriority="high" />
 
     <!-- Preconnect Google Fonts for Typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   </head>
   <body class="bg-[#0A0C10] text-[#F3F5F9] font-sans antialiased selection:bg-[#CEFF00] selection:text-[#0A0C10] overflow-x-hidden min-h-screen">
     <div id="root"></div>

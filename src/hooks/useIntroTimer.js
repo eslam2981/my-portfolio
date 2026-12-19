@@ -1,6 +1,11 @@
 import { useState, useEffect, useCallback } from 'react';
 
-/** Controls intro countdown and exit animation */
+/**
+ * Controls the intro countdown and exit animation.
+ * Deliberately brief: ~420 ms of progress, then a 350 ms exit slide
+ * (content is reachable as soon as the exit starts; fully gone by
+ * ~0.8 s). Skip/Escape finish immediately.
+ */
 export function useIntroTimer(isOpen, onComplete) {
   const [progress, setProgress] = useState(0);
   const [isExiting, setIsExiting] = useState(false);
@@ -14,7 +19,7 @@ export function useIntroTimer(isOpen, onComplete) {
       setIsExiting(false);
       setProgress(0);
       setStepIndex(0);
-    }, 450);
+    }, 350);
   }, [isExiting, onComplete]);
 
   // Progress counter (0 to 100)
@@ -25,15 +30,15 @@ export function useIntroTimer(isOpen, onComplete) {
       setProgress((prev) => {
         if (prev >= 100) {
           clearInterval(interval);
-          setTimeout(handleFinish, 180);
+          setTimeout(handleFinish, 60);
           return 100;
         }
-        const next = prev + 4;
+        const next = prev + 5;
         if (next >= 33 && next < 66) setStepIndex(1);
         else if (next >= 66) setStepIndex(2);
         return Math.min(next, 100);
       });
-    }, 22);
+    }, 18);
 
     return () => {
       clearInterval(interval);

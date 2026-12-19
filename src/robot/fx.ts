@@ -1,7 +1,6 @@
 /**
  * Soft, volumetric-looking effects for the robot (no hard polygon edges, no flat cards, no banding):
  *  - ScanBeam   : feathered light cone with a moving scan plane + drifting dust, aimed at a world point
- *  - ShockRing  : a real 3D torus ring (lit tube, expands + rises + fades)
  *  - HoverFx    : emitter thrust column + contact shadow + falling motes
  * Everything is additive, depthWrite off, dithered, and fades on silhouettes (view-angle falloff).
  */
@@ -21,11 +20,9 @@ import {
   Group,
   Mesh,
   MeshBasicMaterial,
-  MeshStandardMaterial,
   PlaneGeometry,
   Points,
   ShaderMaterial,
-  TorusGeometry,
   Vector3,
   type Object3D,
 } from 'three';
@@ -151,66 +148,6 @@ export class ScanBeam {
   }
 }
 
-/* ---------------------------------------------------------------- click ring: a real 3D torus */
-export class ShockRing {
-  readonly mesh: Mesh;
-  t = -1;
-  size = 1;
-  private mat: MeshStandardMaterial;
-  private y0 = 0;
-  constructor(color: Color) {
-    // true 3D ring: a torus tube with real thickness, lit by the studio lights —
-    // the tube's top catches light, its sides shade, and it foreshortens as it
-    // expands, so it reads as a solid object in space, not a drawn ellipse
-    const geo = new TorusGeometry(1, 0.05, 24, 96);
-    this.mat = new MeshStandardMaterial({
-      color: color.clone().multiplyScalar(0.85),
-      emissive: color.clone(),
-      emissiveIntensity: 0.9,
-      metalness: 0.15,
-      roughness: 0.35,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-    });
-    this.mesh = new Mesh(geo, this.mat);
-    this.mesh.rotation.x = -Math.PI / 2; // flat shockwave ring, expanding horizontally
-    this.mesh.visible = false;
-    this.mesh.renderOrder = 8;
-    this.mesh.raycast = () => {};
-  }
-  fire(size: number) {
-    this.t = 0;
-    this.size = size;
-    this.y0 = this.mesh.position.y;
-    this.mesh.visible = true;
-  }
-  update(dt: number, time: number) {
-    void time;
-    if (this.t < 0) return;
-    this.t += dt;
-    const u = this.t / 0.9;
-    if (u >= 1) {
-      this.t = -1;
-      this.mesh.visible = false;
-      return;
-    }
-    const e = 1 - Math.pow(1 - u, 3); // easeOutCubic: fast launch, gentle settle
-    this.mesh.scale.setScalar(this.size * (0.15 + 1.1 * e));
-    this.mat.opacity = 1.15 * (1 - u) * (1 - u) * smoothstep01(u / 0.06);
-    this.mat.emissiveIntensity = 0.9 + 0.9 * (1 - u);
-    // rises gently as it expands — a volume travelling outward, not a decal
-    this.mesh.position.y = this.y0 + 0.14 * this.size * e;
-  }
-  dispose() {
-    this.mesh.geometry.dispose();
-    this.mat.dispose();
-  }
-}
-const smoothstep01 = (x: number) => {
-  const t = Math.min(1, Math.max(0, x));
-  return t * t * (3 - 2 * t);
-};
 
 /* ---------------------------------------------------------------- hover emitter */
 const thrustVert = /* glsl */ `
@@ -405,10 +342,17 @@ export class Ribbon {
   reset() {
     this.hist.length = 0;
   }
+  private pool: { p: Vector3; t: number }[] = [];
   /** push the newest point (world), set strength 0..1, scale = width multiplier */
   update(p: Vector3, time: number, strength: number, scale: number) {
-    this.hist.unshift({ p: p.clone(), t: time });
-    while (this.hist.length > 2 && time - this.hist[this.hist.length - 1].t > this.life) this.hist.pop();
+    // pooled history points: zero allocation in the render loop
+    const entry = this.pool.pop() ?? { p: new Vector3(), t: 0 };
+    entry.p.copy(p);
+    entry.t = time;
+    this.hist.unshift(entry);
+    while (this.hist.length > 2 && time - this.hist[this.hist.length - 1].t > this.life) {
+      this.pool.push(this.hist.pop()!);
+    }
     const h = this.hist;
     let total = 0;
     for (let i = 1; i < h.length; i++) total += h[i].p.distanceTo(h[i - 1].p);

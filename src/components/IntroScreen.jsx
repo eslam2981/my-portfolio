@@ -1,7 +1,9 @@
 import { Terminal, Cpu, GraduationCap, Code2, ArrowRight } from 'lucide-react';
 import { useIntroTimer, useEscapeKey } from '../hooks';
+import { useLanguage } from '../i18n/useLanguage';
 
 export default function IntroScreen({ isOpen, onComplete }) {
+  const { t, data: portfolioData } = useLanguage();
   const { progress, stepIndex, isExiting, handleFinish } = useIntroTimer(isOpen, onComplete);
 
   // Close on Escape
@@ -9,20 +11,20 @@ export default function IntroScreen({ isOpen, onComplete }) {
 
   const steps = [
     {
-      title: "Alexandria University",
-      detail: "Faculty of Computing & Data Science • GPA 3.66 (Excellent)",
+      title: t('step1Title'),
+      detail: t('step1Detail'),
       icon: GraduationCap,
       code: "ACADEMIC_FOUNDATION"
     },
     {
-      title: "Problem Solving",
-      detail: "200+ Solved Algorithmic Problems on Codeforces & LeetCode",
+      title: t('step2Title'),
+      detail: t('step2Detail'),
       icon: Code2,
       code: "ALGORITHMIC_RIGOR"
     },
     {
-      title: "Core Stack",
-      detail: "React 19 • TypeScript • Tailwind CSS • TanStack Query",
+      title: t('step3Title'),
+      detail: t('step3Detail'),
       icon: Cpu,
       code: "MODERN_FRONTEND"
     }
@@ -36,14 +38,14 @@ export default function IntroScreen({ isOpen, onComplete }) {
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex flex-col justify-between p-4 sm:p-6 md:p-10 bg-[#07090E] text-[#F3F5F9] select-none overflow-y-auto transition-all duration-700 ease-[cubic-bezier(0.77,0,0.175,1)] ${
+      className={`fixed inset-0 z-50 flex flex-col justify-between p-4 sm:p-6 md:p-10 bg-[#07090E] text-[#F3F5F9] select-none overflow-y-auto transition-all duration-350 ease-[cubic-bezier(0.77,0,0.175,1)] ${
         isExiting
           ? '-translate-y-full opacity-0 pointer-events-none'
           : 'translate-y-0 opacity-100'
       }`}
       role="dialog"
       aria-modal="true"
-      aria-label="Welcome Intro Screen"
+      aria-label={t('introAria')}
     >
       {/* Background glow */}
       <div className="absolute inset-0 bg-tech-grid opacity-25 pointer-events-none" />
@@ -60,7 +62,7 @@ export default function IntroScreen({ isOpen, onComplete }) {
               EG // DEV
             </span>
             <span className="font-mono-code text-[9px] sm:text-[10px] text-[#8E96A7]">
-              CREATIVE DEVELOPER
+              {t('creativeDeveloper')}
             </span>
           </div>
         </div>
@@ -70,11 +72,11 @@ export default function IntroScreen({ isOpen, onComplete }) {
           onClick={handleFinish}
           className="group inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 rounded-full bg-[#161A23]/80 border border-white/10 hover:border-[#CEFF00]/50 text-[11px] sm:text-xs font-mono-code text-[#9BA3B4] hover:text-[#CEFF00] transition-all backdrop-blur-sm cursor-pointer shrink-0"
         >
-          <span>Skip</span>
+          <span>{t('skipIntro')}</span>
           <span className="hidden sm:inline px-1.5 py-0.5 rounded bg-black/40 text-[10px] text-[#8E96A7] group-hover:text-[#CEFF00]">
             ESC
           </span>
-          <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+          <ArrowRight className="w-3.5 h-3.5 rtl:-scale-x-100 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 transition-transform" />
         </button>
       </div>
 
@@ -84,16 +86,16 @@ export default function IntroScreen({ isOpen, onComplete }) {
         {/* Terminal tag */}
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#10131A] border border-[#CEFF00]/30 text-[10px] sm:text-xs font-mono-code text-[#CEFF00] shadow-[0_0_20px_rgba(206,255,0,0.15)] max-w-full">
           <Terminal className="w-3.5 h-3.5 animate-pulse shrink-0" />
-          <span className="truncate"><span className="hidden xs:inline">SYSTEM_INIT // </span>ESLAM GAMIL EBRAHIM</span>
+          <span className="truncate"><span className="hidden xs:inline">{t('systemInit')}</span>{portfolioData.developer.name}</span>
         </div>
 
         {/* Name */}
         <div className="space-y-1 sm:space-y-2">
           <h1 className="font-display-title text-2xl xs:text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-white">
-            Eslam Gamil
+            {portfolioData.developer.shortName}
           </h1>
           <p className="font-mono-code text-[11px] sm:text-sm text-[#9BA3B4] tracking-wide">
-            Front-End Developer • Computer Science & Data Science
+            {t('introRole')}
           </p>
         </div>
 
@@ -104,10 +106,10 @@ export default function IntroScreen({ isOpen, onComplete }) {
               <span className="w-2 h-2 rounded-full bg-[#CEFF00] animate-ping shrink-0" />
               <span className="truncate">LOG: {currentStep.code}</span>
             </span>
-            <span className="text-[#8E96A7] hidden xs:inline shrink-0">VERIFIED CREDENTIALS</span>
+            <span className="text-[#8E96A7] hidden xs:inline shrink-0">{t('verified')}</span>
           </div>
 
-          <div className="flex items-start gap-3 sm:gap-4 text-left">
+          <div className="flex items-start gap-3 sm:gap-4 text-start">
             <div className="p-2.5 sm:p-3 rounded-xl bg-[#161A23] border border-white/10 text-[#CEFF00] shrink-0">
               <StepIcon className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
@@ -125,10 +127,10 @@ export default function IntroScreen({ isOpen, onComplete }) {
         {/* Badges */}
         <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 text-[9.5px] sm:text-[11px] font-mono-code">
           <span className="px-2 sm:px-2.5 py-1 rounded-md bg-[#161A23] border border-white/10 text-[#F3F5F9]">
-            Alexandria, Egypt
+            {t('introAlex')}
           </span>
           <span className="px-2 sm:px-2.5 py-1 rounded-md bg-[#161A23] border border-white/10 text-[#F3F5F9]">
-            Faculty of Computing & Data Science
+            {t('introFaculty')}
           </span>
           <span className="px-2 sm:px-2.5 py-1 rounded-md bg-[#161A23] border border-[#CEFF00]/20 text-[#CEFF00]">
             React 19 • TypeScript • Tailwind CSS
@@ -142,7 +144,7 @@ export default function IntroScreen({ isOpen, onComplete }) {
         <div className="flex items-center justify-between text-xs font-mono-code">
           <span className="text-[#8E96A7] flex items-center gap-2">
             <span className="w-1.5 h-1.5 rounded-full bg-[#CEFF00] animate-pulse" />
-            <span className="truncate">INITIALIZING EXPERIENCE</span>
+            <span className="truncate">{t('initializing')}</span>
           </span>
           <span className="text-[#CEFF00] font-bold text-sm tracking-wider shrink-0">
             {progress.toString().padStart(2, '0')}%
@@ -158,9 +160,9 @@ export default function IntroScreen({ isOpen, onComplete }) {
         </div>
 
         <div className="flex items-center justify-between text-[10px] font-mono-code text-[#8E96A7]">
-          <span>Eslam Gamil // 2026</span>
-          <span className="hidden sm:inline">Press ESC to enter immediately</span>
-          <span className="sm:hidden">Tap Skip to enter</span>
+          <span>{portfolioData.developer.shortName} // 2026</span>
+          <span className="hidden sm:inline">{t('pressEsc')}</span>
+          <span className="sm:hidden">{t('tapSkip')}</span>
         </div>
       </div>
     </div>

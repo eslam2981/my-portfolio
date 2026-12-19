@@ -1,6 +1,7 @@
 import { BookOpen } from 'lucide-react';
 import { GithubIcon } from '../Icons';
 import ProjectShot from '../ProjectShot';
+import { useLanguage } from '../../i18n/useLanguage';
 
 /** Reusable project card for 2-column grid */
 export default function CompactProjectCard({
@@ -16,12 +17,13 @@ export default function CompactProjectCard({
   image,
   demoDomain
 }) {
+  const { t } = useLanguage();
   return (
     <div className="reveal rounded-3xl bg-[#10131A] border border-white/10 p-3.5 sm:p-8 shadow-xl hover:border-white/20 transition-all">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
         {image && (
           <div className="lg:col-span-6 order-first lg:order-last">
-            <ProjectShot src={image} alt={`${title} screenshot`} href={demoUrl} domain={demoDomain} />
+            <ProjectShot src={image} alt={`${title} ${t('screenshot')}`} href={demoUrl} domain={demoDomain} />
           </div>
         )}
         <div className="lg:col-span-6 space-y-4">
@@ -31,7 +33,7 @@ export default function CompactProjectCard({
             <span className="hidden sm:inline">{badgeFull}</span>
           </span>
           <span className="px-2 py-0.5 rounded bg-blue-500/10 text-blue-400 text-[10px] font-mono-code border border-blue-500/20 shrink-0 whitespace-nowrap">
-            Open Source
+            {t('openSource')}
           </span>
         </div>
 
@@ -46,7 +48,7 @@ export default function CompactProjectCard({
 
         {highlights.length > 0 && (
           <div className="p-3 rounded-xl bg-[#0A0C10] border border-white/[0.06] text-xs font-mono-code text-[#9BA3B4] space-y-1">
-            <div className="text-white font-semibold">Highlights:</div>
+            <div className="text-white font-semibold">{t('highlights')}</div>
             {highlights.map((highlight, index) => (
               <div key={index} className="text-green-400">
                 ✓ {highlight}
@@ -70,11 +72,11 @@ export default function CompactProjectCard({
           className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2.5 rounded-xl bg-[#161A23] border border-white/10 text-white font-semibold text-xs font-mono-code hover:border-[#CEFF00] hover:text-[#CEFF00] transition-colors whitespace-nowrap cursor-pointer"
         >
           <BookOpen className="w-4 h-4 text-[#CEFF00] shrink-0" />
-          <span>Case Study</span>
+          <span>{t('caseStudy')}</span>
         </button>
 
         {demoUrl && (
-          <a href={demoUrl} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 rounded-xl bg-[#CEFF00] text-[#0A0C10] font-bold text-xs font-mono-code whitespace-nowrap col-span-2 sm:col-span-1">Live Demo</a>
+          <a href={demoUrl} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 rounded-xl bg-[#CEFF00] text-[#0A0C10] font-bold text-xs font-mono-code whitespace-nowrap col-span-2 sm:col-span-1">{t('liveDemo')}</a>
         )}
         <a
           href={githubUrl}
@@ -83,7 +85,7 @@ export default function CompactProjectCard({
           className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2.5 rounded-xl bg-[#0A0C10] border border-white/10 text-xs font-mono-code text-[#9BA3B4] hover:text-white transition-colors whitespace-nowrap"
         >
           <GithubIcon className="w-4 h-4 shrink-0" />
-          <span>GitHub Repo</span>
+          <span>{t('githubRepo')}</span>
         </a>
         </div>
       </div>

@@ -5,6 +5,7 @@ import Header from './components/Header';
 import Footer from './components/Footer';
 import Home from './pages/Home';
 import NotFound from './pages/NotFound';
+import { LanguageProvider } from './i18n/LanguageProvider';
 
 export default function App() {
   const [showIntro, setShowIntro] = useState(() => {
@@ -35,6 +36,7 @@ export default function App() {
   };
 
   return (
+    <LanguageProvider>
     <BrowserRouter>
       <div className="min-h-screen bg-[#0A0C10] text-[#F3F5F9] font-sans selection:bg-[#CEFF00] selection:text-[#0A0C10]">
         {/* Opening intro screen */}
@@ -47,11 +49,15 @@ export default function App() {
         
         <Routes>
           <Route path="/" element={<Home />} />
+          {/* Shareable language links: /ar and /en open the same home page */}
+          <Route path="/ar" element={<Home />} />
+          <Route path="/en" element={<Home />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
 
         <Footer onReplayIntro={handleReplayIntro} />
       </div>
     </BrowserRouter>
+    </LanguageProvider>
   );
 }

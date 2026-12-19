@@ -24,7 +24,7 @@ export interface RobotShellProps {
   autoVariations?: boolean;
   /** Hero: boot-up entrance on first load (default true). */
   intro?: boolean;
-  /** Light trails / shockwaves / scan fan (default true). */
+  /** Light trails / scan fan (default true). */
   effects?: boolean;
   /** Drive frames manually with `advance()` (testing / video capture only). */
   manualFrameloop?: boolean;

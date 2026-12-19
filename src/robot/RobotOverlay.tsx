@@ -9,13 +9,14 @@ import { createPortal } from 'react-dom';
  */
 import { Suspense, useEffect, useMemo, useRef, useState, type CSSProperties, type MutableRefObject } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { ACESFilmicToneMapping, Euler, Group, type Object3D, PMREMGenerator, PerspectiveCamera, SRGBColorSpace, Vector3 } from 'three';
+import { ACESFilmicToneMapping, Group, type Object3D, PMREMGenerator, PerspectiveCamera, SRGBColorSpace, Vector3 } from 'three';
 import { useRobot, DEFAULT_ROBOT_URL } from './useRobot';
 import { RoamBrain, type Anchors } from './roam';
-import { Laptop } from './laptop';
 import { setFxScale } from './fx';
 import { makeStudioEnvScene, setRobotFinish, type FinishName } from './materials';
 import { canRender3D, usePrefersReducedMotion } from './env';
+import { DprGovernor, initialQuality, type QualityProfile } from './quality';
+import { isLiteViewport, posterBox, ROBOT_CROSSFADE } from './posterLayout';
 import type { RobotController } from './robotController';
 
 export interface RobotOverlayProps {
@@ -77,7 +78,7 @@ function useViewport() {
   return vp;
 }
 
-function Studio() {
+function Studio({ lights }: { lights: number }) {
   const { gl, scene } = useThree();
   useEffect(() => {
     const pmrem = new PMREMGenerator(gl);
@@ -90,14 +91,16 @@ function Studio() {
       pmrem.dispose();
     };
   }, [gl, scene]);
+  // Lite tier keeps key + the two rims (the env map carries the rest);
+  // every extra directional light is fragment cost on every robot pixel.
   return (
     <>
       <ambientLight intensity={0.12} />
       <directionalLight position={[-4, 5, 6]} intensity={1.5} color="#fff4ea" />
       <directionalLight position={[4, 2.5, -4]} intensity={2.2} color="#d7ff4d" />
       <directionalLight position={[-4.5, 3, -4]} intensity={2.4} color="#b9cdff" />
-      <directionalLight position={[4.5, 4, -5]} intensity={1.6} color="#c4d4ff" />{/* soft cool rim from behind so the silhouette reads on #0A0C10 */}
-      <directionalLight position={[3, -1, 4]} intensity={0.25} color="#dbe6ff" />
+      {lights > 3 && <directionalLight position={[4.5, 4, -5]} intensity={1.6} color="#c4d4ff" />}
+      {lights > 3 && <directionalLight position={[3, -1, 4]} intensity={0.25} color="#dbe6ff" />}
     </>
   );
 }
@@ -114,17 +117,19 @@ interface InnerProps extends Required<Pick<RobotOverlayProps, 'modelUrl' | 'roam
   wakeRef: MutableRefObject<(() => void) | null>;
   onReady: () => void;
   lite: boolean;
+  quality: QualityProfile;
+  brainRef: MutableRefObject<RoamBrain | null>;
 }
 
 function OverlayRobot(p: InnerProps) {
-  const { camera, invalidate } = useThree();
+  const { camera, invalidate, setDpr } = useThree();
   p.wakeRef.current = invalidate;
   const sizeRef = useRef(p.sizePx);
   sizeRef.current = p.sizePx;
   const vpRef = useRef(p.vp);
   vpRef.current = p.vp;
   const scene = useThree((s) => s.scene);
-  setFxScale(p.lite ? 0.5 : 1); // fewer particles on phones (read when the fx are built)
+  setFxScale(p.quality.fxScale); // particle budget by tier (read when the fx are built)
   const { root, controller } = useRobot(p.modelUrl, {
     fxParent: scene, // world-space fx live in the scene (not inside the moving robot)
     mode: 'hero',
@@ -132,7 +137,8 @@ function OverlayRobot(p: InnerProps) {
     effects: p.effects,
     accent: p.accent,
     autoVariations: true,
-    intro: true,
+    intro: false, // wake-up intro plays after the poster crossfade (see ready effect)
+    physicalMaterials: p.quality.physicalMaterials,
   });
   const mover = useMemo(() => new Group(), []);
   const pivot = useMemo(() => new Group(), []);
@@ -142,12 +148,6 @@ function OverlayRobot(p: InnerProps) {
     mover.add(pivot);
   }, [mover, pivot, root]);
 
-  const laptop = useMemo(() => new Laptop(p.accent), [p.accent]);
-  useMemo(() => {
-    laptop.group.visible = false;
-    scene.add(laptop.group);
-  }, [laptop, scene]);
-  useEffect(() => () => laptop.dispose(), [laptop]);
   const brain = useMemo(() => {
     const wpp = () => (2 * CAM_Z * Math.tan((FOV * Math.PI) / 360)) / vpRef.current.h;
     const env = {
@@ -156,14 +156,11 @@ function OverlayRobot(p: InnerProps) {
         return out.set((x - vpRef.current.w / 2) * k, -(y - vpRef.current.h / 2) * k, lift);
       },
       size: () => sizeRef.current,
-      laptopPoint: (kind: 'key' | 'grip', side: 'L' | 'R', phase: number, out: Vector3) => {
-        if (!laptop.group.visible) return null;
-        return kind === 'key' ? laptop.keyPoints(side, phase, out) : laptop.gripPoint(side, out);
-      },
     };
-    const b = new RoamBrain(env, { roam: p.roam, drag: p.drag, reducedMotion: p.reduced, accent: p.accent, home: p.home, contactHome: p.contactHome, textEffects: p.textEffects, lite: p.lite }, Vector3);
+    const b = new RoamBrain(env, { roam: p.roam, drag: p.drag, reducedMotion: p.reduced, accent: p.accent, home: p.home, contactHome: p.contactHome, textEffects: p.textEffects, lite: p.lite, rtl: document.documentElement.dir === 'rtl' }, Vector3);
     b.attach(controller);
     b.partGrab = !p.lite;
+    p.brainRef.current = b;
     return b;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [controller]);
@@ -263,9 +260,22 @@ function OverlayRobot(p: InnerProps) {
     if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('robot-debug')) {
       (window as unknown as { __robot: unknown }).__robot = { brain, controller, box: () => brain.robotBox };
     }
-    p.onReady();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [brain, controller]);
+  // Signal ready only once the first live frame is actually painted (and
+  // shaders compiled), so the poster crossfade never reveals a blank or
+  // hitching canvas. Then wake the robot once the fade has finished.
+  const readyFired = useRef(false);
+  const gl = useThree((st) => st.gl);
+  const fireReady = () => {
+    if (readyFired.current) return;
+    readyFired.current = true;
+    gl.compile(scene, camera);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      p.onReady();
+      window.setTimeout(() => controller.play('intro_boot', { fade: 0.15 }), 700);
+    }));
+  };
 
   const tmp = useMemo(() => new Vector3(), []);
   // part anchors (projected to viewport px each frame, no allocations)
@@ -278,10 +288,15 @@ function OverlayRobot(p: InnerProps) {
     for (const k of Object.keys(anchorNodes) as (keyof Anchors)[]) a[k] = { x: 0, y: 0 };
     return a;
   }, [anchorNodes]);
-  const eul = useMemo(() => new Euler(0, 0, 0, 'YXZ'), []);
   const sleeping = useRef(false);
-  const lastKeys = useRef(0); // keystrokes already handed to the laptop (caret + key dip)
+  const governor = useMemo(() => new DprGovernor(p.quality.dprSteps), [p.quality]);
+  const hitSize = useRef({ w: 0, h: 0, display: '' });
+  const floorEls = useRef<{ refl: HTMLElement | null; shadow: HTMLElement | null; x: number; k: number }>({ refl: null, shadow: null, x: -9999, k: -1 });
   useFrame((_, dt) => {
+    fireReady();
+    // adaptive resolution: step DPR down/up by measured FPS (no React render)
+    const nextDpr = governor.sample(dt);
+    if (nextDpr !== null) setDpr(nextDpr);
     const { w, h } = vpRef.current;
     const cam = camera as PerspectiveCamera;
     if (cam.aspect !== w / h) {
@@ -295,50 +310,62 @@ function OverlayRobot(p: InnerProps) {
     mover.position.copy(brain ? tmp.set((out.x - w / 2) * k, -(out.y - h / 2) * k, 0) : tmp);
     pivot.scale.setScalar(s * (0.85 + 0.15 * out.alpha));
     pivot.rotation.set(out.rotX, out.rotY, out.rotZ, 'YXZ');
-    // laptop prop (world space, in front of the robot plane)
-    const L = out.laptop;
-    laptop.group.visible = L.visible && out.visible;
-    if (laptop.group.visible) {
-      laptop.group.position.set((L.x - w / 2) * k, -(L.y - h / 2) * k, L.z * s);
-      laptop.group.rotation.copy(eul.set(L.pitch, L.yaw, L.roll, 'YXZ'));
-      // typing zoom: the laptop leans in ~25% while the robot types, so the real code on its
-      // screen is genuinely readable instead of a distant blur (hands follow via keyPoints)
-      laptop.group.scale.setScalar(s * 1.4 * (1 + 0.25 * L.typing));
-      laptop.lightScale = s * 1.4 * (1 + 0.25 * L.typing);
-      laptop.setLid(L.lid);
-      laptop.setGlow(L.glow);
-      laptop.update(dt, L.typing);
-      // keystroke sync: each tap the brain fires advances the caret by one real character
-      // and dips the keycap under the striking finger — code appears exactly as typed
-      if (L.keys !== lastKeys.current) {
-        const n = L.keys - lastKeys.current;
-        lastKeys.current = L.keys;
-        if (n > 0) {
-          laptop.typeChars(n);
-          laptop.press(L.keySide ?? 'L');
-        }
-      }
-      laptop.group.updateMatrixWorld(true);
-    }
     controller.update(dt, { pointer: out.pointer, scrollProgress: out.scrollProgress, drive: out.drive });
-    // project part anchors for per-part grabbing
-    for (const kk of Object.keys(anchorNodes) as (keyof Anchors)[]) {
-      const n = anchorNodes[kk];
-      const a = anchors[kk]!;
-      if (!n) continue;
-      n.getWorldPosition(tmp).project(cam);
-      a.x = (tmp.x * 0.5 + 0.5) * w;
-      a.y = (-tmp.y * 0.5 + 0.5) * h;
+    // project part anchors for per-part grabbing (desktop only; phones
+    // drag the whole robot, so the projection work is skipped there)
+    if (!p.lite) {
+      for (const kk of Object.keys(anchorNodes) as (keyof Anchors)[]) {
+        const n = anchorNodes[kk];
+        const a = anchors[kk]!;
+        if (!n) continue;
+        n.getWorldPosition(tmp).project(cam);
+        a.x = (tmp.x * 0.5 + 0.5) * w;
+        a.y = (-tmp.y * 0.5 + 0.5) * h;
+      }
+      // the robot's own left is the viewer's right: report anchors by SCREEN side so the brain's L/R match the IK sides
+      brain.setAnchors(anchors);
     }
-    // the robot's own left is the viewer's right: report anchors by SCREEN side so the brain's L/R match the IK sides
-    brain.setAnchors(anchors);
     const hit = p.hitRef.current;
     if (hit) {
       const b = brain.robotBox;
-      hit.style.display = out.visible && p.drag ? 'block' : 'none';
-      hit.style.transform = `translate3d(${b.x}px, ${b.y}px, 0)`;
-      hit.style.width = `${b.w}px`;
-      hit.style.height = `${b.h}px`;
+      const display = out.visible && p.drag ? 'block' : 'none';
+      if (hitSize.current.display !== display) {
+        hitSize.current.display = display;
+        hit.style.display = display;
+      }
+      // transform only per frame; size writes (layout) only when it changes
+      hit.style.transform = `translate3d(${b.x.toFixed(1)}px, ${b.y.toFixed(1)}px, 0)`;
+      if (Math.abs(b.w - hitSize.current.w) > 0.5 || Math.abs(b.h - hitSize.current.h) > 0.5) {
+        hitSize.current.w = b.w;
+        hitSize.current.h = b.h;
+        hit.style.width = `${b.w}px`;
+        hit.style.height = `${b.h}px`;
+      }
+    }
+    // Hero studio floor: reflection + contact shadow follow the robot by
+    // compositor-only transform on the two elements themselves (no CSS
+    // variables on <html>, no blur repaint). Only while the hero is near.
+    if (out.visible && window.scrollY < h * 1.2) {
+      const f = floorEls.current;
+      if (!f.refl?.isConnected || !f.shadow?.isConnected) {
+        f.refl = document.querySelector<HTMLElement>('.hero-floor-reflection');
+        f.shadow = document.querySelector<HTMLElement>('.hero-floor-shadow');
+        f.x = -9999;
+      }
+      const fk = Math.min(1, Math.max(0, out.y / Math.max(1, h)));
+      if ((f.refl || f.shadow) && (Math.abs(out.x - f.x) > 1 || Math.abs(fk - f.k) > 0.02)) {
+        f.x = out.x;
+        f.k = fk;
+        const sx = (0.7 + fk * 0.5).toFixed(3);
+        if (f.refl) {
+          f.refl.style.transform = `translate3d(${out.x.toFixed(1)}px, 0, 0) translateX(-50%) scaleX(${sx})`;
+          f.refl.style.opacity = (0.35 + fk * 0.65).toFixed(3);
+        }
+        if (f.shadow) {
+          f.shadow.style.transform = `translate3d(${out.x.toFixed(1)}px, 0, 0) translateX(-50%) scaleX(${(0.75 + fk * 0.45).toFixed(3)})`;
+          f.shadow.style.opacity = (0.3 + fk * 0.7).toFixed(3);
+        }
+      }
     }
     const sleep = !out.busy;
     if (sleep !== sleeping.current) {
@@ -351,15 +378,47 @@ function OverlayRobot(p: InnerProps) {
 }
 
 export default function RobotOverlay(props: RobotOverlayProps) {
-  setRobotFinish(props.finish ?? 'titanium'); // must run before the model clone / laptop are built
+  setRobotFinish(props.finish ?? 'titanium'); // must run before the model clone is built
   const reduced = usePrefersReducedMotion();
   const vp = useViewport();
   const [can3D, setCan3D] = useState<boolean | null>(null);
   const [ready, setReady] = useState(false);
   const [sleep, setSleep] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const [langFade, setLangFade] = useState<'idle' | 'out' | 'in'>('idle');
   const hitRef = useRef<HTMLDivElement | null>(null);
+  const brainRef = useRef<RoamBrain | null>(null);
   useEffect(() => setCan3D(canRender3D()), []);
-  const lite = props.lite ?? (typeof window !== 'undefined' && (matchMedia('(pointer: coarse)').matches || window.innerWidth < 760));
+  // pause rendering entirely while the tab is hidden
+  useEffect(() => {
+    const on = () => setHidden(document.hidden);
+    document.addEventListener('visibilitychange', on);
+    return () => document.removeEventListener('visibilitychange', on);
+  }, []);
+  // Language switch: the robot is part of the transition — it fades out
+  // with the content, relocates to its side in the new direction while
+  // invisible, and fades back in there. No jump, no restart.
+  useEffect(() => {
+    const onSwitch = (e: Event) => {
+      const detail = (e as CustomEvent<{ phase: 'out' | 'in'; rtl: boolean }>).detail;
+      if (!detail) return;
+      if (detail.phase === 'out') {
+        setLangFade('out');
+      } else {
+        brainRef.current?.relocateForLanguage(detail.rtl);
+        setLangFade('in');
+        window.setTimeout(() => setLangFade('idle'), 380);
+      }
+    };
+    window.addEventListener('portfolio:language-switch', onSwitch);
+    return () => window.removeEventListener('portfolio:language-switch', onSwitch);
+  }, []);
+  const quality = useMemo<QualityProfile>(() => {
+    const q = initialQuality();
+    return props.lite ? { ...q, tier: 'lite', dprSteps: [1.3, 1.15, 1], antialias: false, fxScale: 0.4, physicalMaterials: false, lights: 3 } : q;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const lite = quality.tier === 'lite';
   // phones: ~65% of the desktop size
   const size = props.size ?? Math.round(Math.min(460, Math.max(300, vp.h * 0.48)) * (lite ? 0.58 : 1)); // phones: the robot (≈1.35×size tall incl. antennas + emitter) fills a ~320px home slot
   // phones: home = bottom-right corner of the hero (clear of the headline at rest)
@@ -379,7 +438,15 @@ export default function RobotOverlay(props: RobotOverlayProps) {
   }, [sleep, props.manual]);
 
   const active = props.active !== false;
-  const style: CSSProperties = { position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: props.zIndex ?? 40, opacity: active ? 1 : 0, visibility: active ? 'visible' : 'hidden', transition: 'opacity 600ms ease' };
+  const style: CSSProperties = {
+    position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: props.zIndex ?? 40,
+    opacity: !active || langFade === 'out' ? 0 : 1,
+    visibility: active ? 'visible' : 'hidden',
+    transform: langFade === 'out' ? 'translateX(var(--lang-shift, -26px))' : 'none',
+    transition: langFade === 'out'
+      ? 'opacity 190ms ease-in, transform 190ms cubic-bezier(0.4, 0, 0.7, 0.4)'
+      : 'opacity 360ms ease-out, transform 360ms cubic-bezier(0.16, 1, 0.3, 1)',
+  };
   if (can3D === null) return null;
   if (!can3D || reduced) {
     // static fallback (weak devices, data saver, prefers-reduced-motion): the still image sits in the hero's
@@ -389,10 +456,10 @@ export default function RobotOverlay(props: RobotOverlayProps) {
   return (
     <div style={style} aria-hidden data-robot-overlay>
       <Canvas
-        style={{ position: 'absolute', inset: 0, pointerEvents: 'none', opacity: ready ? 1 : 0, transition: 'opacity 500ms ease' }}
-        frameloop={props.manual || !active ? 'never' : sleep ? 'demand' : 'always'}
-        dpr={lite ? [1, 1.5] : [1, 1.6]}
-        gl={{ alpha: true, antialias: true, powerPreference: 'high-performance', premultipliedAlpha: true }}
+        style={{ position: 'absolute', inset: 0, pointerEvents: 'none', opacity: ready ? 1 : 0, transition: ROBOT_CROSSFADE }}
+        frameloop={props.manual || !active || hidden ? 'never' : sleep ? 'demand' : 'always'}
+        dpr={quality.dprSteps[0]}
+        gl={{ alpha: true, antialias: quality.antialias, stencil: false, powerPreference: 'high-performance', premultipliedAlpha: true }}
         camera={{ fov: FOV, position: [0, 0, CAM_Z], near: 0.1, far: 60 }}
         onCreated={({ gl }) => {
           gl.toneMapping = ACESFilmicToneMapping;
@@ -401,7 +468,7 @@ export default function RobotOverlay(props: RobotOverlayProps) {
           gl.setClearColor(0x000000, 0);
         }}
       >
-        <Studio />
+        <Studio lights={quality.lights} />
         <Suspense fallback={null}>
           <OverlayRobot
             modelUrl={props.modelUrl ?? DEFAULT_ROBOT_URL}
@@ -421,6 +488,8 @@ export default function RobotOverlay(props: RobotOverlayProps) {
             wakeRef={wakeRef}
             onReady={() => { setReady(true); props.onReady?.(); }}
             lite={lite}
+            quality={quality}
+            brainRef={brainRef}
           />
         </Suspense>
       </Canvas>
@@ -432,19 +501,25 @@ export default function RobotOverlay(props: RobotOverlayProps) {
 /** Still image placed inside the first laid-out [data-robot-home] slot of the first robot zone. */
 function StaticRobot({ src }: { src: string }) {
   const [slot, setSlot] = useState<HTMLElement | null>(null);
+  const [box, setBox] = useState<ReturnType<typeof posterBox> | null>(null);
   useEffect(() => {
     const find = () => {
       const zone = document.querySelector('[data-robot-zone]');
       const slots = Array.from((zone ?? document).querySelectorAll<HTMLElement>('[data-robot-home]'));
-      setSlot(slots.find((el) => el.getBoundingClientRect().width > 40 && el.getBoundingClientRect().height > 40) ?? null);
+      const el = slots.find((n) => n.getBoundingClientRect().width > 40 && n.getBoundingClientRect().height > 40) ?? null;
+      setSlot(el);
+      if (el) {
+        const r = el.getBoundingClientRect();
+        setBox(posterBox(r.width, r.height, window.innerHeight, isLiteViewport()));
+      }
     };
     find();
     window.addEventListener('resize', find);
     return () => window.removeEventListener('resize', find);
   }, []);
-  if (!slot) return null;
+  if (!slot || !box) return null;
   return createPortal(
-    <img src={src} alt="" draggable={false} style={{ display: 'block', width: '100%', height: '100%', objectFit: 'contain', pointerEvents: 'none' }} />,
+    <img src={src} alt="" draggable={false} style={{ display: 'block', position: 'absolute', left: box.left, top: box.top, width: box.width, height: box.height, pointerEvents: 'none' }} />,
     slot,
   );
 }

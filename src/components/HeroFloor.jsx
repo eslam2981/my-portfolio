@@ -1,23 +1,27 @@
 /**
- * Full-width studio floor for the hero: ONE continuous dark glossy surface
- * under the whole section — not a patch under the robot. No grid squares,
- * no lime/yellow: a neutral dark sheen, a faint horizon edge, a soft
- * reflection streak and a contact shadow under the robot's home slot.
- * Its job is to ground the robot and give the hero depth.
+ * Hero studio cyclorama: wall and floor are ONE continuous surface.
+ * A single full-hero gradient runs from the dark back wall, through a
+ * long curved cove, into a deep floor foreground — there is no floor
+ * container edge, no horizon line and no seam anywhere. Depth comes
+ * only from light: a broad key-light wash behind the robot's side
+ * (mirrored in RTL), an overhead softbox falloff, and a wide
+ * perspective sheen on the floor that fades out over a long distance
+ * toward the cove. The robot's reflection + contact shadow follow it
+ * by transform only. Everything is static gradients — zero per-frame
+ * paint, no blur filters, no parallax cost.
  */
 export default function HeroFloor() {
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[30%] min-h-[200px] overflow-hidden">
-      {/* floor surface: fades up into the background, darkens toward the bottom */}
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#0C0E12]/85 to-[#101318]" />
-      {/* horizon edge: one faint hairline across the full width */}
-      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/[0.14] to-transparent" />
-      {/* soft cool sheen on the floor, centred under the robot's home slot */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_55%_90%_at_50%_100%,rgba(148,163,184,0.10),transparent_70%)] md:bg-[radial-gradient(ellipse_42%_90%_at_74%_100%,rgba(148,163,184,0.10),transparent_70%)]" />
-      {/* reflection: a soft vertical streak under the robot, fading down */}
-      <div className="absolute left-1/2 bottom-0 h-[85%] w-[160px] -translate-x-1/2 bg-gradient-to-b from-white/[0.05] to-transparent blur-xl md:left-[74%] md:w-[240px]" />
-      {/* contact shadow under the robot */}
-      <div className="absolute left-1/2 bottom-[5%] h-[30px] w-[200px] -translate-x-1/2 rounded-[100%] bg-black/60 blur-xl md:left-[74%] md:w-[300px]" />
+    <div aria-hidden className="hero-studio pointer-events-none absolute inset-0 z-0 overflow-hidden">
+      {/* the cyclorama itself: wall, cove and floor in one gradient */}
+      <div className="hero-studio-wall absolute inset-0" />
+      {/* deep floor sheen: a wide perspective surface whose far edge
+          dissolves into the cove over a long fade — never a line */}
+      <div className="hero-floor-plane absolute inset-x-[-25%] bottom-[-16%] h-[78%]" />
+      {/* reflection streak under the robot, following it (transform only) */}
+      <div className="hero-floor-reflection absolute bottom-0 left-0 h-[46%] w-[190px] md:w-[260px]" />
+      {/* contact shadow under the robot, following it (transform only) */}
+      <div className="hero-floor-shadow absolute bottom-[3%] left-0 h-[34px] w-[210px] md:w-[320px] rounded-[100%]" />
     </div>
   );
 }
