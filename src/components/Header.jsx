@@ -61,7 +61,7 @@ export default function Header({ onReplayIntro }) {
       <header
         className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
           isScrolled
-            ? 'bg-[#0A0C10]/85 backdrop-blur-md border-b border-white/[0.08] py-3.5 shadow-xl'
+            ? 'bg-[#0A0C10]/95 lg:bg-[#0A0C10]/85 lg:backdrop-blur-md border-b border-white/[0.08] py-3.5 shadow-xl'
             : 'bg-transparent py-5'
         }`}
         role="banner"
@@ -198,7 +198,7 @@ export default function Header({ onReplayIntro }) {
           role="dialog"
           aria-modal="true"
           aria-label={t('mobileMenu')}
-          className={`fixed inset-0 z-50 lg:hidden bg-[#0A0C10]/98 backdrop-blur-2xl overflow-y-auto overscroll-contain select-none ${
+          className={`fixed inset-0 z-50 lg:hidden bg-[#0A0C10]/98 overflow-y-auto overscroll-contain select-none ${
             isClosingMobileMenu
               ? 'animate-menu-exit pointer-events-none'
               : 'animate-menu-enter'

@@ -28,10 +28,7 @@ export default function Hero() {
       className="relative min-h-screen pt-24 sm:pt-28 pb-14 sm:pb-20 flex flex-col justify-center bg-tech-grid bg-radial-gradient overflow-hidden"
       aria-label={t('heroAria')}
     >
-      {/* Ambient glow */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-[#CEFF00]/[0.035] blur-[140px] pointer-events-none rounded-full" aria-hidden="true" />
-
-      {/* Studio floor: one continuous surface under the whole hero (behind the content) */}
+      {/* Studio scene: back wall + floor as one set (behind the content) */}
       <HeroFloor />
 
       <div className="max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1536px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 w-full relative z-10">
@@ -59,7 +56,7 @@ export default function Hero() {
 
             {/* Headline */}
             <h1 className="font-display-title text-[22px] min-[360px]:text-[26px] sm:text-5xl lg:text-5xl xl:text-6xl font-extrabold tracking-tight text-white leading-[1.2] sm:leading-[1.12] max-w-2xl xl:max-w-3xl break-words">
-              <span data-robot-target data-robot-effect="decode">{t('headlineOne')}</span> <br />
+              <span data-robot-target data-robot-effect="scan">{t('headlineOne')}</span> <br />
               <span className="text-[#CEFF00]" data-robot-target data-robot-effect="ripple">{t('headlineTwo')}</span>
             </h1>
 

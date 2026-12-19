@@ -342,10 +342,17 @@ export class Ribbon {
   reset() {
     this.hist.length = 0;
   }
+  private pool: { p: Vector3; t: number }[] = [];
   /** push the newest point (world), set strength 0..1, scale = width multiplier */
   update(p: Vector3, time: number, strength: number, scale: number) {
-    this.hist.unshift({ p: p.clone(), t: time });
-    while (this.hist.length > 2 && time - this.hist[this.hist.length - 1].t > this.life) this.hist.pop();
+    // pooled history points: zero allocation in the render loop
+    const entry = this.pool.pop() ?? { p: new Vector3(), t: 0 };
+    entry.p.copy(p);
+    entry.t = time;
+    this.hist.unshift(entry);
+    while (this.hist.length > 2 && time - this.hist[this.hist.length - 1].t > this.life) {
+      this.pool.push(this.hist.pop()!);
+    }
     const h = this.hist;
     let total = 0;
     for (let i = 1; i < h.length; i++) total += h[i].p.distanceTo(h[i - 1].p);

@@ -14,6 +14,7 @@ import {
   Mesh,
   MeshBasicMaterial,
   MeshPhysicalMaterial,
+  MeshStandardMaterial,
   PlaneGeometry,
   RepeatWrapping,
   Scene,
@@ -114,9 +115,14 @@ const RECIPES: Record<string, Recipe> = {
   BlackGlass: { color: '#020304', metalness: 0, roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.25, specularIntensity: 1 },
 };
 
-/** Swap the GLB materials for tuned MeshPhysicalMaterials (shared per material name). */
-export function tuneMaterials(root: Object3D) {
-  const made = new Map<string, MeshPhysicalMaterial>();
+/**
+ * Swap the GLB materials for tuned materials (shared per material name).
+ * `physical` adds clearcoat + anisotropy (MeshPhysicalMaterial) for
+ * desktop GPUs; the lite tier uses plain MeshStandardMaterial — same
+ * colours and env reflections, a much cheaper fragment shader on phones.
+ */
+export function tuneMaterials(root: Object3D, physical = true) {
+  const made = new Map<string, MeshPhysicalMaterial | MeshStandardMaterial>();
   const RECIPES = recipes();
   root.traverse((o) => {
     const m = o as Mesh;
@@ -126,17 +132,19 @@ export function tuneMaterials(root: Object3D) {
     if (!r) return;
     let mm = made.get(src.name);
     if (!mm) {
-      mm = new MeshPhysicalMaterial({ name: src.name });
+      mm = physical ? new MeshPhysicalMaterial({ name: src.name }) : new MeshStandardMaterial({ name: src.name });
       mm.color = new Color(r.color ?? '#111');
       mm.metalness = r.metalness ?? 0;
       mm.roughness = r.roughness ?? 0.5;
-      mm.clearcoat = r.clearcoat ?? 0;
-      mm.clearcoatRoughness = r.clearcoatRoughness ?? 0.3;
       mm.envMapIntensity = r.envMapIntensity ?? 1;
-      mm.specularIntensity = r.specularIntensity ?? 1;
-      if (r.anisotropy) {
-        mm.anisotropy = r.anisotropy;
-        mm.anisotropyRotation = Math.PI / 2;
+      if (mm instanceof MeshPhysicalMaterial) {
+        mm.clearcoat = r.clearcoat ?? 0;
+        mm.clearcoatRoughness = r.clearcoatRoughness ?? 0.3;
+        mm.specularIntensity = r.specularIntensity ?? 1;
+        if (r.anisotropy) {
+          mm.anisotropy = r.anisotropy;
+          mm.anisotropyRotation = Math.PI / 2;
+        }
       }
       if (r.grain) {
         mm.normalMap = grainNormal();

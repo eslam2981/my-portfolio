@@ -2,7 +2,7 @@
  * RoamBrain — locomotion over the WHOLE page for the overlay robot (screen-space, framework-agnostic).
  *
  *  - zones:   [data-robot-zone="hero" | "contact" | …]  the robot lives in the most visible zone, flies away between zones
- *  - targets: [data-robot-target] (+ data-robot-effect="ripple|decode|bounce|underline|circle|pulse|push|highlight")
+ *  - targets: [data-robot-target] (+ data-robot-effect="ripple|scan|bounce|underline|circle|pulse|push|highlight")
  *             it flies to them in arcs (banking, flips), acts on them with its hands / scan beam, animates the text, comes back
  *  - drag:    grab → it dangles (springs), throw → it tumbles and recovers with a stabilising spin; it STAYS where it lands
  *  - rotate:  right-drag / shift-drag / two-finger twist → spins with inertia and keeps the new facing
@@ -89,8 +89,10 @@ export interface RoamOptions {
   /** Seconds between roaming beats [min, max]. */
   roamInterval: [number, number];
   textEffects: boolean;
-  /** phone light mode: home = [data-robot-home] slot, else peek from the right edge */
+  /** phone light mode: home = [data-robot-home] slot, else peek from the edge */
   lite?: boolean;
+  /** RTL page: the robot's designated side mirrors (home fractions flip). */
+  rtl?: boolean;
 }
 
 export interface RoamOutput {
@@ -151,13 +153,13 @@ interface Visit {
   drive: FxDrive;
 }
 
-const EFFECTS: TextEffect[] = ['ripple', 'decode', 'bounce', 'push', 'underline', 'circle', 'pulse', 'highlight'];
+const EFFECTS: TextEffect[] = ['ripple', 'scan', 'bounce', 'push', 'underline', 'circle', 'pulse', 'highlight'];
 
 function defaultEffect(el: HTMLElement): TextEffect {
   const tag = el.tagName.toLowerCase();
   if (tag === 'button' || tag === 'a' || el.getAttribute('role') === 'button') return 'pulse';
   if (tag === 'input' || tag === 'textarea' || tag === 'select') return 'highlight';
-  if (/^h[1-3]$/.test(tag)) return 'decode';
+  if (/^h[1-3]$/.test(tag)) return 'scan';
   return 'underline';
 }
 
@@ -201,8 +203,12 @@ export class RoamBrain {
   private tug = { x: 0, y: 0 };
   private lastShowcaseT = 0;
   private pointer: { x: number; y: number } | null = null;
+  /** Document-space rects, refreshed at most every 2 s. Per-frame code
+   *  converts with scrollY arithmetic instead of forcing layout with
+   *  getBoundingClientRect after the overlay's style writes. */
   private targetsCache: { t: number; list: HTMLElement[]; text: DOMRect[] } = { t: -1, list: [], text: [] };
-  private zonesCache: HTMLElement[] | null = null;
+  private zonesCache: { t: number; w: number; els: HTMLElement[]; doc: DOMRect[] } | null = null;
+  private visitRect: { t: number; doc: DOMRect } | null = null;
   private lastVisitEl: HTMLElement | null = null;
   /** recent flight destinations: new spots are scored away from these, so
    *  the robot does not fall into a there-and-back pattern */
@@ -247,40 +253,57 @@ export class RoamBrain {
   }
 
   /* ------------------------------------------------------------------ zones & targets */
+  private docRect(el: HTMLElement): DOMRect {
+    const r = el.getBoundingClientRect();
+    return new DOMRect(r.left + window.scrollX, r.top + window.scrollY, r.width, r.height);
+  }
+  private viewRect(doc: DOMRect): DOMRect {
+    return new DOMRect(doc.left - window.scrollX, doc.top - window.scrollY, doc.width, doc.height);
+  }
   private zones(): HTMLElement[] {
-    if (!this.zonesCache || this.time - this.targetsCache.t > 2) this.zonesCache = Array.from(document.querySelectorAll<HTMLElement>('[data-robot-zone]'));
-    return this.zonesCache;
+    if (!this.zonesCache || this.time - this.zonesCache.t > 2 || this.zonesCache.w !== this.W) {
+      const els = Array.from(document.querySelectorAll<HTMLElement>('[data-robot-zone]'));
+      this.zonesCache = { t: this.time, w: this.W, els, doc: els.map((e) => this.docRect(e)) };
+    }
+    return this.zonesCache.els;
   }
   private pickZone(): Zone | null {
     const els = this.zones();
     if (!els.length) return { el: null, name: 'hero', rect: new DOMRect(0, 0, this.W, this.H), vis: 1 };
     let best: Zone | null = null;
-    for (const el of els) {
-      const r = el.getBoundingClientRect();
+    for (let i = 0; i < els.length; i++) {
+      const r = this.viewRect(this.zonesCache!.doc[i]);
       const vis = Math.max(0, Math.min(r.bottom, this.H) - Math.max(r.top, 0)) / Math.min(this.H, Math.max(1, r.height));
-      const name = el.dataset.robotZone || 'zone';
-      if (!best || vis > best.vis) best = { el, name, rect: r, vis };
+      const name = els[i].dataset.robotZone || 'zone';
+      if (!best || vis > best.vis) best = { el: els[i], name, rect: r, vis };
+      // keep the current zone's rect fresh even below the visibility bar
+      if (this.zone && this.zone.name === name) this.zone = { ...this.zone, rect: r };
     }
     return best;
   }
   private heroProgress(): number {
     const els = this.zones();
-    const hero = els.find((e) => e.dataset.robotZone === 'hero') ?? els[0];
-    if (!hero) return 0;
-    const r = hero.getBoundingClientRect();
-    return clamp(-r.top / Math.max(1, r.height * 0.62), 0, 1);
+    const idx = els.findIndex((e) => e.dataset.robotZone === 'hero');
+    const doc = this.zonesCache!.doc[idx >= 0 ? idx : 0];
+    if (!doc) return 0;
+    const top = doc.top - window.scrollY;
+    return clamp(-top / Math.max(1, doc.height * 0.62), 0, 1);
   }
   private targets(): HTMLElement[] {
-    if (this.time - this.targetsCache.t > 0.75) {
+    if (this.time - this.targetsCache.t > 2) {
       const root: ParentNode = this.zone?.el ?? document;
       const list = Array.from(root.querySelectorAll<HTMLElement>('[data-robot-target]')).filter((e) => {
         const r = e.getBoundingClientRect();
         return r.width > 4 && r.bottom > 40 && r.top < this.H - 40 && r.right > 0 && r.left < this.W;
       });
-      const text = Array.from(root.querySelectorAll<HTMLElement>('[data-robot-target],h1,h2,h3,p,li,input,textarea,button')).map((e) => e.getBoundingClientRect());
+      const text = Array.from(root.querySelectorAll<HTMLElement>('[data-robot-target],h1,h2,h3,p,li,input,textarea,button')).map((e) => this.docRect(e));
       this.targetsCache = { t: this.time, list, text };
     }
     return this.targetsCache.list;
+  }
+  /** Text rects in viewport space, converted from the document cache. */
+  private textRects(): DOMRect[] {
+    return this.targetsCache.text.map((d) => this.viewRect(d));
   }
   private zoneBox() {
     const r = this.zone?.rect ?? new DOMRect(0, 0, this.W, this.H);
@@ -297,9 +320,16 @@ export class RoamBrain {
   private clampPx(x: number, y: number) {
     const s = this.env.size();
     const mx = s * 0.34, mt = s * 0.55, mb = s * 0.55;
-    // peek mode (phone, no home slot): may rest half outside the right edge
-    const mr = this.peekHome && this.state !== 'visit' ? -s * 0.02 : mx;
-    return { x: clamp(x, mx, this.W - mr), y: clamp(y, mt, this.H - mb) };
+    // peek mode (phone, no home slot): may rest half outside its home edge
+    // (right in LTR, left in RTL — the robot's designated side mirrors)
+    const peek = this.peekHome && this.state !== 'visit' ? -s * 0.02 : mx;
+    const ml = this.o.rtl ? peek : mx;
+    const mr = this.o.rtl ? mx : peek;
+    return { x: clamp(x, ml, this.W - mr), y: clamp(y, mt, this.H - mb) };
+  }
+  /** Mirror a home fraction into the current reading direction. */
+  private dirHome(f: { x: number; y: number }) {
+    return this.o.rtl ? { x: 1 - f.x, y: f.y } : { ...f };
   }
   private peekHome = false;
   /** a reserved home slot (<RobotHome /> / [data-robot-home]) in the current zone, if laid out */
@@ -320,7 +350,7 @@ export class RoamBrain {
     const s = this.env.size();
     const r = this.zoneBox();
     this.targets();
-    const text = this.targetsCache.text;
+    const text = this.textRects();
     let best = this.clampPx(this.W * rand(0.2, 0.85), this.H * rand(0.3, 0.7)), bestScore = -1e9;
     for (let i = 0; i < 44; i++) {
       // mostly uniform over the zone, sometimes hugging an edge or a corner
@@ -512,13 +542,38 @@ export class RoamBrain {
     const slot = this.homeSlot();
     if (slot) return this.pxToFrac(slot.left + slot.width / 2, slot.top + slot.height / 2 + this.env.size() * 0.09); // pivot sits a bit below the visual centre
     if (this.o.lite && this.zoneName !== 'contact') {
-      // no slot on a phone: peek in from the right edge (head + one arm visible), never over the text
+      // no slot on a phone: peek in from its home edge (head + one arm visible), never over the text
       this.peekHome = true;
       const s = this.env.size();
       const r = this.zoneBox();
-      return this.pxToFrac(this.W + s * 0.08, r.top + Math.min(r.height, this.H) * 0.42);
+      const edgeX = this.o.rtl ? -s * 0.08 : this.W + s * 0.08;
+      return this.pxToFrac(edgeX, r.top + Math.min(r.height, this.H) * 0.42);
     }
-    return this.zoneName === 'contact' ? this.o.contactHome : this.o.home;
+    return this.dirHome(this.zoneName === 'contact' ? this.o.contactHome : this.o.home);
+  }
+
+  /**
+   * Language switch: while the overlay fades out with the page content,
+   * move the robot to its designated side in the new direction (the home
+   * slot already mirrors with the layout; fraction homes flip here), so
+   * it fades back in where it belongs instead of standing in the old spot.
+   */
+  relocateForLanguage(rtl: boolean) {
+    this.o.rtl = rtl;
+    this.homes.clear();
+    this.zonesCache = null; // layout flipped: re-measure zones
+    this.targetsCache.t = -1;
+    if (this.state === 'held' || this.state === 'thrown' || this.state === 'boot') return;
+    this.abortVisit();
+    this.flight = null;
+    this.flipAng = 0;
+    this.flipAxis = 'none';
+    if (!this.visible || !this.zoneName) return;
+    this.spot = this.defaultHome();
+    const p = this.fracToPx(this.spot);
+    this.pos.snap(p.x, p.y);
+    this.state = 'idle';
+    this.scheduleBeat(1.6);
   }
 
   /* ------------------------------------------------------------------ target visits */
@@ -548,7 +603,7 @@ export class RoamBrain {
         if (this.fx.enabled) {
           const h = this.fx.start(el, effect);
           if (h) this.visit.handles.push(h);
-          if (effect === 'decode') {
+          if (effect === 'scan') {
             const h2 = this.fx.start(el, 'highlight');
             if (h2) this.visit.handles.push(h2);
           }
@@ -581,7 +636,7 @@ export class RoamBrain {
     switch (v.effect) {
       case 'ripple':
         return clamp(0.9 + r.width / 700, 1.3, 2.4);
-      case 'decode':
+      case 'scan':
         return 2.3;
       case 'bounce':
         return 1.6;
@@ -601,7 +656,11 @@ export class RoamBrain {
   private stepVisit(dt: number): { x: number; y: number } {
     const v = this.visit!;
     v.t += dt;
-    const r = v.el.getBoundingClientRect();
+    // cached document rect (refreshed 4×/s), converted by scroll arithmetic
+    if (!this.visitRect || this.time - this.visitRect.t > 0.25) {
+      this.visitRect = { t: this.time, doc: this.docRect(v.el) };
+    }
+    const r = this.viewRect(this.visitRect.doc);
     const s = this.env.size();
     const u = clamp(v.t / v.T, 0, 1);
     const d = this.drive;
@@ -637,9 +696,10 @@ export class RoamBrain {
         fd.x = this.pos.x;
         break;
       }
-      case 'decode': {
+      case 'scan': {
         fd.progress = smooth(0.12, 0.9, u);
-        const px = r.left + r.width * fd.progress;
+        // sweep follows the reading direction
+        const px = this.o.rtl ? r.right - r.width * fd.progress : r.left + r.width * fd.progress;
         d.scan = { to: this.env.toWorld(px, cy, w).clone(), opacity: Math.min(smooth(0, 0.15, u), 1 - smooth(0.88, 1, u)), sweep: fd.progress, radius: this.env.toWorld(0, 0, this.wv.b).distanceTo(this.env.toWorld(0, r.height * 0.75, w)) };
         handTo(nearSideHand, v.side > 0 ? r.right : r.left, cy, 0.85 * Math.min(smooth(0, 0.2, u), 1 - smooth(0.85, 1, u)), 'aim', 'point');
         x = v.side > 0 ? r.right + s * 0.46 : r.left - s * 0.46;
@@ -669,9 +729,9 @@ export class RoamBrain {
         fd.progress = prog;
         let px: number, py: number;
         if (v.effect === 'underline') {
-          px = r.left - 4 + (r.width + 8) * prog;
+          px = this.o.rtl ? r.right + 4 - (r.width + 8) * prog : r.left - 4 + (r.width + 8) * prog;
           py = r.bottom + 6;
-          x = px + s * 0.1;
+          x = px + s * 0.1 * (this.o.rtl ? -1 : 1);
           y = r.bottom + s * 0.36;
         } else {
           const a = -2.3 + prog * (TAU + 0.45);
@@ -749,16 +809,21 @@ export class RoamBrain {
     }
     return this.clampPx(x, y);
   }
+  private fxMap = new Map<FxHandle, FxDrive>();
+  private fxOrigin = { x: 0, y: 0, progress: 1 };
   private driveFx(dt: number) {
     if (!this.fx.active) return;
-    const map = new Map<FxHandle, FxDrive>();
+    const map = this.fxMap;
+    map.clear();
     if (this.visit) {
       const fd = this.visit.drive;
       fd.x = this.pos.x;
       fd.y = this.pos.y;
       for (const h of this.visit.handles) map.set(h, fd);
     }
-    this.fx.tick(dt, map, { x: this.pos.x, y: this.pos.y, progress: 1 });
+    this.fxOrigin.x = this.pos.x;
+    this.fxOrigin.y = this.pos.y;
+    this.fx.tick(dt, map, this.fxOrigin);
   }
   private abortVisit() {
     if (!this.visit) return;
@@ -1260,7 +1325,8 @@ export class RoamBrain {
       scrollP = prog;
       const p = this.fracToPx(this.spot);
       const e = prog * prog;
-      tx = lerp(p.x, W + s * 0.9, e) + Math.sin(prog * Math.PI) * s * 0.35;
+      const exitX = this.o.rtl ? -s * 0.9 : W + s * 0.9; // leaves toward its own side
+      tx = lerp(p.x, exitX, e) + Math.sin(prog * Math.PI) * s * 0.35 * (this.o.rtl ? -1 : 1);
       ty = lerp(p.y, -s * 1.0, smooth(0.05, 1, prog));
       if (reduce) {
         tx = p.x;
@@ -1304,7 +1370,10 @@ export class RoamBrain {
       const el = this.lastVisitEl;
       const u = this.enterPointT;
       if (el && u < 2.6) {
-        const r = el.getBoundingClientRect();
+        if (!this.visitRect || this.time - this.visitRect.t > 0.25) {
+          this.visitRect = { t: this.time, doc: this.docRect(el) };
+        }
+        const r = this.viewRect(this.visitRect.doc);
         const side = r.left + r.width / 2 > this.pos.x ? 1 : -1; // element to the robot's screen-right?
         const hand: 'L' | 'R' = side > 0 ? 'R' : 'L';
         const wgt = Math.min(smooth(0.15, 0.5, u), 1 - smooth(2.1, 2.6, u));

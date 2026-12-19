@@ -1,23 +1,21 @@
 /**
  * Robot-driven text effects on real DOM elements.
  *
- * Rules: transforms / opacity / filter / clip-path only (no layout shift), always restored afterwards,
- * text content and aria untouched (scramble glyphs are drawn by a CSS pseudo-element over the real letter,
- * so screen readers and text selection keep the original text), disabled under prefers-reduced-motion.
+ * Rules: transforms / opacity / colour only (no layout shift), always restored afterwards,
+ * text content and aria untouched — letters are never replaced or scrambled, the scan effect
+ * is a smooth colour sweep over the real glyphs — disabled under prefers-reduced-motion.
  *
- * Effects: ripple | decode | bounce | push | underline | circle | pulse | highlight
+ * Effects: ripple | scan | bounce | push | underline | circle | pulse | highlight
  */
 
-export type TextEffect = 'ripple' | 'decode' | 'bounce' | 'push' | 'underline' | 'circle' | 'pulse' | 'highlight';
+export type TextEffect = 'ripple' | 'scan' | 'bounce' | 'push' | 'underline' | 'circle' | 'pulse' | 'highlight';
 
 const STYLE_ID = 'robot-textfx-style';
 const CSS = `
-.rfx-ch{display:inline-block;position:relative;will-change:transform;transform-origin:50% 90%}
-.rfx-ch[data-s]{color:transparent!important;-webkit-text-fill-color:transparent}
-.rfx-ch[data-s]::after{content:attr(data-s);position:absolute;left:0;right:0;top:0;text-align:center;color:var(--rfx-accent,#CEFF00);-webkit-text-fill-color:var(--rfx-accent,#CEFF00);text-shadow:0 0 .35em rgba(206,255,0,.55)}
+.rfx-ch{display:inline-block;position:relative;transform-origin:50% 90%}
 .rfx-layer{position:fixed;inset:0;pointer-events:none;z-index:var(--rfx-z,40);overflow:visible}
 .rfx-layer svg{position:absolute;overflow:visible}
-.rfx-hl{position:absolute;pointer-events:none;mix-blend-mode:screen;border-radius:8px;opacity:0;filter:blur(2px)}
+.rfx-hl{position:absolute;pointer-events:none;mix-blend-mode:screen;border-radius:8px;opacity:0}
 .rfx-ring{position:absolute;pointer-events:none;border-radius:inherit;box-shadow:0 0 0 1.5px rgba(206,255,0,.75),0 0 24px 4px rgba(206,255,0,.35);opacity:0}
 `;
 
@@ -44,6 +42,16 @@ interface Letter {
   cx: number; // viewport x of the letter centre at split time (+ scrollX)
   cy: number;
   ch: string;
+  /** last written style values, so unchanged letters cost no style write */
+  w: { transform: string; color: string; textShadow: string };
+}
+
+/** Write a style property only when the (quantised) value actually changed. */
+function write(l: Letter, prop: 'transform' | 'color' | 'textShadow', value: string) {
+  if (l.w[prop] !== value) {
+    l.w[prop] = value;
+    l.el.style[prop] = value;
+  }
 }
 
 /** Split the text nodes of an element into per-letter spans; returns a restore() that puts the original nodes back. */
@@ -78,7 +86,7 @@ function split(root: HTMLElement) {
         s.className = 'rfx-ch';
         s.textContent = ch;
         word.appendChild(s);
-        letters.push({ el: s, cx: 0, cy: 0, ch });
+        letters.push({ el: s, cx: 0, cy: 0, ch, w: { transform: '', color: '', textShadow: '' } });
       }
       frag.appendChild(word);
       nodes.push(word);
@@ -92,7 +100,7 @@ function split(root: HTMLElement) {
     const r = l.el.getBoundingClientRect();
     l.cx = r.left + r.width / 2 + sx;
     l.cy = r.top + r.height / 2 + sy;
-    l.el.style.width = r.width + 'px'; // fixes the width so scramble glyphs never shift layout
+    l.el.style.width = r.width + 'px'; // fixed width: letter transforms never shift layout
   }
   const restore = () => {
     for (const g of groups) {
@@ -104,14 +112,6 @@ function split(root: HTMLElement) {
   return { letters, restore };
 }
 
-// font-consistent scramble set (letters in the same case as the source letter + a few digits)
-const GLYPHS_LO = 'abcdeghknopqrsuvxz';
-const GLYPHS_UP = 'ABCDEGHKNOPRSUVXZ';
-const GLYPHS_D = '0123456789';
-const rnd = (seed: number) => {
-  const x = Math.sin(seed * 12.9898) * 43758.5453;
-  return x - Math.floor(x);
-};
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const smooth = (a: number, b: number, t: number) => {
   const x = clamp((t - a) / (b - a), 0, 1);
@@ -138,7 +138,7 @@ export interface FxDrive {
   /** robot position in viewport px */
   x: number;
   y: number;
-  /** 0..1 progress for decode / underline / circle (sweep or pen position) */
+  /** 0..1 progress for scan / underline / circle (sweep or pen position) */
   progress?: number;
   /** impulse request (bounce / push / pulse) – set once */
   hit?: number;
@@ -168,10 +168,16 @@ class LetterFx extends FxHandle {
   private lastHit = 0;
   private hitX = 0;
   private accent: string;
+  private minCx = 0;
+  private maxCx = 1;
   constructor(el: HTMLElement, kind: TextEffect, accent: string) {
     super(el, kind);
     this.accent = accent;
     this.s = split(el);
+    for (const l of this.s.letters) {
+      this.minCx = Math.min(this.minCx || l.cx, l.cx);
+      this.maxCx = Math.max(this.maxCx, l.cx);
+    }
     this.sprs = this.s.letters.map(() => new Spr(kind === 'bounce' ? 3.2 : 4, kind === 'bounce' ? 0.22 : 0.3));
     el.style.setProperty('--rfx-accent', accent);
   }
@@ -185,33 +191,29 @@ class LetterFx extends FxHandle {
       L.forEach((l, i) => {
         const dx = (l.cx - sx - d.x) / 90;
         const near = Math.exp(-dx * dx);
-        const wake = Math.exp(-Math.max(0, -dx * Math.sign(1)) * 0.0);
-        const y = -14 * near * env * wake * Math.sin(this.t * 10 - dx * 1.4);
+        const y = -14 * near * env * Math.sin(this.t * 10 - dx * 1.4);
         const r = 7 * near * env * Math.cos(this.t * 9 - dx * 1.2);
         this.sprs[i].step(dt, y);
-        l.el.style.transform = `translateY(${this.sprs[i].x.toFixed(2)}px) rotate(${(r * 0.6).toFixed(2)}deg)`;
-        l.el.style.textShadow = near * env > 0.05 ? `0 0 ${(14 * near * env).toFixed(1)}px rgba(206,255,0,${(0.55 * near * env).toFixed(2)})` : '';
-        void i;
+        write(l, 'transform', `translateY(${this.sprs[i].x.toFixed(1)}px) rotate(${(r * 0.6).toFixed(1)}deg)`);
+        write(l, 'textShadow', near * env > 0.05 ? `0 0 ${(14 * near * env).toFixed(0)}px rgba(206,255,0,${(0.55 * near * env).toFixed(2)})` : '');
       });
-    } else if (this.kind === 'decode') {
-      // the beam sweeps left -> right; letters scramble just ahead of / under the sweep line, then resolve lit
+    } else if (this.kind === 'scan') {
+      // The beam sweeps in the reading direction (left→right in LTR,
+      // right→left in RTL). Letters keep their exact glyphs — only a
+      // smooth lime colour wash passes over them, brightest at the
+      // sweep front, settling lit behind it, then fading back.
       const p = d.progress ?? 0;
-      const x0 = L.length ? L[0].cx : 0, x1 = L.length ? L[L.length - 1].cx : 1;
-      L.forEach((l, i) => {
+      const rtl = document.documentElement.dir === 'rtl';
+      const x0 = this.minCx, x1 = this.maxCx;
+      for (const l of L) {
         const u = (l.cx - x0) / Math.max(1, x1 - x0);
-        const ahead = p - u; // >0 : already scanned
-        if (!this.ending && ahead > -0.03 && ahead < 0.05 && /[\p{L}\p{N}]/u.test(l.ch) && !/\p{Script=Arabic}/u.test(l.ch)) {
-          // short window (~2-3 letters), 14 Hz flicker, same case as the real letter
-          const k = Math.floor(this.t * 14 + i * 7);
-          const set = /[A-Z]/.test(l.ch) ? GLYPHS_UP : /[0-9]/.test(l.ch) ? GLYPHS_D : GLYPHS_LO;
-          l.el.dataset.s = set[Math.floor(rnd(k + i * 31) * set.length)];
-        } else delete l.el.dataset.s;
-        const lit = this.ending ? env : smooth(0.0, 0.12, ahead);
-        const flash = Math.exp(-((ahead - 0.1) * (ahead - 0.1)) / 0.004);
-        l.el.style.color = lit > 0.02 ? `color-mix(in srgb, ${this.accent} ${(lit * 100).toFixed(0)}%, currentColor)` : '';
-        l.el.style.textShadow = lit > 0.02 ? `0 0 ${(6 + 12 * flash).toFixed(1)}px rgba(206,255,0,${(0.25 * lit + 0.5 * flash).toFixed(2)})` : '';
-        l.el.style.transform = flash > 0.05 ? `translateY(${(-2 * flash).toFixed(2)}px)` : '';
-      });
+        const ahead = p - (rtl ? 1 - u : u); // >0 : already scanned
+        const lit = this.ending ? env : smooth(-0.02, 0.14, ahead);
+        const flash = Math.exp(-((ahead - 0.06) * (ahead - 0.06)) / 0.004);
+        write(l, 'color', lit > 0.02 ? `color-mix(in srgb, ${this.accent} ${Math.round(lit * 100)}%, currentColor)` : '');
+        write(l, 'textShadow', lit > 0.02 ? `0 0 ${Math.round(6 + 12 * flash)}px rgba(206,255,0,${(0.25 * lit + 0.5 * flash).toFixed(2)})` : '');
+        write(l, 'transform', flash > 0.05 ? `translateY(${(-2 * flash).toFixed(1)}px)` : '');
+      }
     } else if (this.kind === 'bounce') {
       // the word dips under the robot's weight around the landing point, then springs back
       if (d.hit && d.hit !== this.lastHit) {
@@ -225,8 +227,8 @@ class LetterFx extends FxHandle {
       L.forEach((l, i) => {
         const y = this.sprs[i].step(dt, 0);
         const sq = 1 - clamp(y / 60, -0.12, 0.18);
-        l.el.style.transform = Math.abs(y) > 0.05 ? `translateY(${y.toFixed(2)}px) scaleY(${sq.toFixed(3)})` : '';
-        l.el.style.textShadow = y > 1 ? `0 0 ${(y * 0.8).toFixed(1)}px rgba(206,255,0,${clamp(y / 30, 0, 0.5).toFixed(2)})` : '';
+        write(l, 'transform', Math.abs(y) > 0.05 ? `translateY(${y.toFixed(1)}px) scaleY(${sq.toFixed(3)})` : '');
+        write(l, 'textShadow', y > 1 ? `0 0 ${Math.round(y * 0.8)}px rgba(206,255,0,${clamp(y / 30, 0, 0.5).toFixed(2)})` : '');
       });
     }
     if (this.ending && this.t - this.endT > 0.9) {
@@ -251,6 +253,8 @@ class ElementFx extends FxHandle {
   private lastHit = 0;
   private ring: HTMLDivElement | null = null;
   private ringT = -1;
+  private ringRect: DOMRect | null = null;
+  private ringRectT = -1;
   private prev: { translate: string; rotate: string; scale: string; boxShadow: string; filter: string; transition: string };
   constructor(el: HTMLElement, kind: TextEffect) {
     super(el, kind);
@@ -260,6 +264,7 @@ class ElementFx extends FxHandle {
     if (kind === 'pulse') {
       this.ring = document.createElement('div');
       this.ring.className = 'rfx-ring';
+      this.ring.style.borderRadius = getComputedStyle(el).borderRadius;
       fxLayer().appendChild(this.ring);
     }
   }
@@ -292,9 +297,11 @@ class ElementFx extends FxHandle {
       st.boxShadow = g > 0.01 ? `0 0 ${(28 * g).toFixed(1)}px ${(4 * g).toFixed(1)}px rgba(206,255,0,${(0.45 * g).toFixed(2)})` : this.prev.boxShadow;
       st.filter = g > 0.01 ? `brightness(${(1 + 0.18 * g).toFixed(3)})` : this.prev.filter;
       if (this.ring) {
-        const r = this.el.getBoundingClientRect();
-        const cs = getComputedStyle(this.el);
-        this.ring.style.borderRadius = cs.borderRadius;
+        if (!this.ringRect || this.t - this.ringRectT > 0.25) {
+          this.ringRect = this.el.getBoundingClientRect();
+          this.ringRectT = this.t;
+        }
+        const r = this.ringRect;
         if (this.ringT >= 0) this.ringT += dt;
         const u = this.ringT < 0 ? 1 : clamp(this.ringT / 0.75, 0, 1);
         const grow = 4 + 26 * (1 - Math.pow(1 - u, 3));
@@ -335,6 +342,9 @@ class StrokeFx extends FxHandle {
   private glow: SVGPathElement;
   private len = 1;
   private hl: HTMLDivElement | null = null;
+  private cachedRect: DOMRect | null = null;
+  private cachedAt = -1;
+  private lastHlX = -9999;
   constructor(el: HTMLElement, kind: TextEffect, private accent: string) {
     super(el, kind);
     const NS = 'http://www.w3.org/2000/svg';
@@ -384,20 +394,29 @@ class StrokeFx extends FxHandle {
   }
   tick(dt: number, d: FxDrive) {
     this.t += dt;
-    const r = this.layout();
+    // layout (rect + path rebuild) at most 4×/s; dash/opacity every frame
+    if (!this.cachedRect || this.t - this.cachedAt > 0.25) {
+      this.cachedRect = this.layout();
+      this.cachedAt = this.t;
+    }
+    const r = this.cachedRect;
     const env = this.ending ? 1 - smooth(0, 0.7, this.t - this.endT) : 1;
     if (this.hl) {
       // soft lime light on the scanned element, centred on the sweep line
       const p = clamp(d.progress ?? 0, 0, 1);
-      const x = r.left + r.width * p;
-      Object.assign(this.hl.style, {
-        left: r.left - 90 + 'px',
-        top: r.top - r.height * 0.6 + 'px',
-        width: r.width + 180 + 'px',
-        height: r.height * 2.2 + 'px',
-        opacity: String((env * smooth(0, 0.3, this.t)).toFixed(3)),
-        background: `radial-gradient(${Math.max(60, r.height * 1.3).toFixed(0)}px ${(r.height * 0.95).toFixed(0)}px at ${(x - r.left + 90).toFixed(1)}px 50%, rgba(206,255,0,.24), rgba(206,255,0,.08) 45%, rgba(206,255,0,.02) 75%, rgba(206,255,0,0) 100%)`,
-      });
+      const rtl = document.documentElement.dir === 'rtl';
+      const x = rtl ? r.right - r.width * p : r.left + r.width * p;
+      if (Math.abs(x - this.lastHlX) > 2 || this.ending) {
+        this.lastHlX = x;
+        Object.assign(this.hl.style, {
+          left: r.left - 90 + 'px',
+          top: r.top - r.height * 0.6 + 'px',
+          width: r.width + 180 + 'px',
+          height: r.height * 2.2 + 'px',
+          background: `radial-gradient(${Math.max(60, r.height * 1.3).toFixed(0)}px ${(r.height * 0.95).toFixed(0)}px at ${(x - r.left + 90).toFixed(0)}px 50%, rgba(206,255,0,.24), rgba(206,255,0,.08) 45%, rgba(206,255,0,.02) 75%, rgba(206,255,0,0) 100%)`,
+        });
+      }
+      this.hl.style.opacity = String((env * smooth(0, 0.3, this.t)).toFixed(3));
       if (this.ending && this.t - this.endT > 0.8) {
         this.restore();
         return false;
@@ -439,7 +458,7 @@ export class TextFxManager {
     if (!this.enabled) return null;
     const list = this.running.get(el) ?? [];
     // letter effects can't overlap on the same element: end the previous one immediately
-    const letterKinds: TextEffect[] = ['ripple', 'decode', 'bounce'];
+    const letterKinds: TextEffect[] = ['ripple', 'scan', 'bounce'];
     if (letterKinds.includes(kind))
       for (const h of list)
         if (letterKinds.includes(h.kind)) {

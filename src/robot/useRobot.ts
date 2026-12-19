@@ -43,12 +43,13 @@ export function preloadRobot(url: string = DEFAULT_ROBOT_URL) {
 /**
  * Loads the model, makes an independent clone and creates its motion controller.
  */
-export function useRobot(url: string, options: RobotControllerOptions) {
+export function useRobot(url: string, options: RobotControllerOptions & { physicalMaterials?: boolean }) {
   const gltf = use(loadRobot(url));
   const root = useMemo<Object3D>(() => {
     const r = gltf.scene.clone(true);
-    tuneMaterials(r);
+    tuneMaterials(r, options.physicalMaterials ?? true);
     return r;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gltf.scene]);
   const controller = useMemo(
     () => new RobotController(root, gltf.animations, options),

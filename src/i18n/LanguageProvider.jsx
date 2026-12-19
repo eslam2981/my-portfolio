@@ -57,17 +57,22 @@ export function LanguageProvider({ children }) {
     const root = document.documentElement;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setLanguage(next);
+      window.dispatchEvent(new CustomEvent('portfolio:language-switch', { detail: { phase: 'in', rtl: next === 'ar' } }));
       return;
     }
     switching.current = true;
     root.dataset.langAnim = next === 'ar' ? 'to-ar' : 'to-en';
     root.classList.add('lang-switch-out');
+    // the robot overlay joins the transition: fade out with the content,
+    // relocate to its side in the new direction, fade back in there
+    window.dispatchEvent(new CustomEvent('portfolio:language-switch', { detail: { phase: 'out', rtl: next === 'ar' } }));
     window.setTimeout(() => {
       setLanguage(next);
       // let the flipped layout paint once while still faded, then enter
       requestAnimationFrame(() => requestAnimationFrame(() => {
         root.classList.remove('lang-switch-out');
         root.classList.add('lang-switch-in');
+        window.dispatchEvent(new CustomEvent('portfolio:language-switch', { detail: { phase: 'in', rtl: next === 'ar' } }));
         window.setTimeout(() => {
           root.classList.remove('lang-switch-in');
           delete root.dataset.langAnim;

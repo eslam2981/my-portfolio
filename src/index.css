@@ -135,16 +135,16 @@
   0% {
     opacity: 0;
     transform: translateY(-52px) scale(0.94);
-    filter: brightness(0.45) drop-shadow(0 0 0 rgba(206, 255, 0, 0));
+    filter: brightness(0.45);
   }
   55% {
     opacity: 1;
-    filter: brightness(1.18) drop-shadow(0 18px 42px rgba(206, 255, 0, 0.22));
+    filter: brightness(1.18);
   }
   100% {
     opacity: 1;
     transform: translateY(0) scale(1);
-    filter: brightness(1) drop-shadow(0 14px 34px rgba(206, 255, 0, 0.12));
+    filter: brightness(1);
   }
 }
 
@@ -267,7 +267,8 @@ html.reveal-ready section h2 {
   transition:
     opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1) var(--rd, 0ms),
     transform 0.85s cubic-bezier(0.16, 1, 0.3, 1) var(--rd, 0ms);
-  will-change: opacity, transform;
+  /* no permanent will-change: dozens of promoted layers cost more
+     compositing memory than the transition saves */
 }
 html[data-scroll-dir='up'] .reveal,
 html[data-scroll-dir='up'] section h2 {
@@ -335,39 +336,32 @@ html.lang-switch-in main,
 html.lang-switch-in footer {
   transition:
     opacity 0.19s ease-in,
-    transform 0.19s cubic-bezier(0.4, 0, 0.7, 0.4),
-    filter 0.19s ease-in;
-  will-change: opacity, transform;
+    transform 0.19s cubic-bezier(0.4, 0, 0.7, 0.4);
 }
 html.lang-switch-out header,
 html.lang-switch-out main,
 html.lang-switch-out footer {
   opacity: 0;
   transform: translateX(var(--lang-shift, -26px));
-  filter: blur(3px);
 }
 html.lang-switch-in header,
 html.lang-switch-in main,
 html.lang-switch-in footer {
   opacity: 1;
   transform: none;
-  filter: none;
   transition:
     opacity 0.34s ease-out,
-    transform 0.36s cubic-bezier(0.16, 1, 0.3, 1),
-    filter 0.34s ease-out;
+    transform 0.36s cubic-bezier(0.16, 1, 0.3, 1);
   animation: langEnter 0.36s cubic-bezier(0.16, 1, 0.3, 1);
 }
 @keyframes langEnter {
   from {
     opacity: 0;
     transform: translateX(calc(var(--lang-shift, -26px) * -1));
-    filter: blur(3px);
   }
   to {
     opacity: 1;
     transform: none;
-    filter: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -381,41 +375,52 @@ html.lang-switch-in footer {
     animation: none;
     opacity: 1;
     transform: none;
-    filter: none;
   }
 }
 
-/* Hero studio floor: perspective seams + robot-following reflection/shadow.
-   --robot-floor-x (percent) and --robot-floor-k (0..1 closeness) are
-   published by the robot overlay; defaults sit under the home slot. */
-.hero-floor {
-  --floor-home-x: 50%;
+/* Hero studio scene: back wall + floor as one set (same palette, same
+   light, clean horizon). The reflection/shadow follow the robot by
+   transform only — gradients are soft by construction, so no blur
+   filter ever repaints. Defaults sit under the home slot until the
+   overlay's first frame places them. */
+.hero-studio-wall {
+  background:
+    /* light wash behind the robot's side (right in LTR) */
+    radial-gradient(ellipse 46% 62% at 76% 42%, rgba(148, 163, 184, 0.17), transparent 70%),
+    radial-gradient(ellipse 30% 44% at 76% 40%, rgba(206, 255, 0, 0.05), transparent 70%),
+    /* soft top light, like a studio softbox overhead */
+    radial-gradient(ellipse 70% 42% at 50% -6%, rgba(255, 255, 255, 0.055), transparent 70%),
+    /* wall body: lighter at the horizon, darker up top and at the edges */
+    linear-gradient(to bottom, #090B0F 0%, #0B0E13 46%, #10141B 78%, #12161F 100%),
+    linear-gradient(to right, rgba(0, 0, 0, 0.5), transparent 22%, transparent 78%, rgba(0, 0, 0, 0.5));
 }
-@media (min-width: 768px) {
-  .hero-floor { --floor-home-x: 74%; }
-  html[dir='rtl'] .hero-floor { --floor-home-x: 26%; }
+html[dir='rtl'] .hero-studio-wall {
+  background:
+    radial-gradient(ellipse 46% 62% at 24% 42%, rgba(148, 163, 184, 0.17), transparent 70%),
+    radial-gradient(ellipse 30% 44% at 24% 40%, rgba(206, 255, 0, 0.05), transparent 70%),
+    radial-gradient(ellipse 70% 42% at 50% -6%, rgba(255, 255, 255, 0.055), transparent 70%),
+    linear-gradient(to bottom, #090B0F 0%, #0B0E13 46%, #10141B 78%, #12161F 100%),
+    linear-gradient(to right, rgba(0, 0, 0, 0.5), transparent 22%, transparent 78%, rgba(0, 0, 0, 0.5));
 }
 .hero-floor-plane {
   transform: perspective(620px) rotateX(63deg);
   transform-origin: 50% 100%;
   background:
-    repeating-linear-gradient(to right, rgba(255, 255, 255, 0.09) 0 1px, transparent 1px 120px),
-    repeating-linear-gradient(to top, rgba(255, 255, 255, 0.08) 0 1px, transparent 1px 74px),
-    linear-gradient(to top, rgba(148, 163, 184, 0.10), transparent 72%);
+    repeating-linear-gradient(to right, rgba(255, 255, 255, 0.15) 0 1px, transparent 1px 120px),
+    repeating-linear-gradient(to top, rgba(255, 255, 255, 0.13) 0 1px, transparent 1px 74px),
+    linear-gradient(to top, rgba(148, 163, 184, 0.17), transparent 72%);
   -webkit-mask-image: linear-gradient(to top, black 42%, transparent 96%);
   mask-image: linear-gradient(to top, black 42%, transparent 96%);
 }
 .hero-floor-reflection {
-  left: var(--robot-floor-x, var(--floor-home-x));
-  transform: translateX(-50%) scaleX(calc(0.7 + var(--robot-floor-k, 0.8) * 0.5));
-  background: linear-gradient(to bottom, rgba(206, 255, 0, 0.10), rgba(255, 255, 255, 0.045) 38%, transparent 82%);
-  filter: blur(18px);
-  opacity: calc(0.35 + var(--robot-floor-k, 0.8) * 0.65);
+  transform: translate3d(50vw, 0, 0) translateX(-50%) scaleX(1.1);
+  background: radial-gradient(ellipse 50% 88% at 50% 100%, rgba(206, 255, 0, 0.18), rgba(255, 255, 255, 0.07) 42%, transparent 78%);
+  opacity: 0.85;
+  will-change: transform, opacity;
 }
 .hero-floor-shadow {
-  left: var(--robot-floor-x, var(--floor-home-x));
-  transform: translateX(-50%) scaleX(calc(0.75 + var(--robot-floor-k, 0.8) * 0.45));
-  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0) 68%);
-  filter: blur(10px);
-  opacity: calc(0.3 + var(--robot-floor-k, 0.8) * 0.7);
+  transform: translate3d(50vw, 0, 0) translateX(-50%) scaleX(1.1);
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.78), rgba(0, 0, 0, 0.38) 46%, rgba(0, 0, 0, 0) 72%);
+  opacity: 0.85;
+  will-change: transform, opacity;
 }
