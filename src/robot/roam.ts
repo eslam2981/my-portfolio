@@ -1174,13 +1174,13 @@ export class RoamBrain {
     const inHero = !!zoneOk && (zoneOk.el === null || zoneOk.el === firstZone || zoneOk.name === 'hero');
     this.zone = zoneOk ?? this.zone;
     if (this.state === 'boot') {
-      // Seamless poster handover: boot exactly at home, in the pose and place
-      // the entrance poster already shows, so the crossfade has no jump. The
-      // controller's boot intro plays after the fade as a wake-up.
+      // fast first entrance (fix 8): drop in from just above home on the body spring
+      // (SO2 f=2.2, z=0.62 — settles in ~0.5 s with a small overshoot, no pop) while the
+      // controller's boot intro plays on top once it lands
       this.zone = z;
       this.zoneName = z?.name ?? 'hero';
       const p = this.fracToPx(this.homes.get(this.zoneName) ?? this.defaultHome());
-      this.pos.snap(p.x, p.y);
+      this.pos.snap(p.x, p.y - s * 0.55);
       this.spot = this.pxToFrac(p.x, p.y); // rest where it booted (home slot on phones)
       this.visible = true;
       this.state = 'idle';
