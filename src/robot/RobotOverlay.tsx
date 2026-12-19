@@ -16,6 +16,7 @@ import { setFxScale } from './fx';
 import { makeStudioEnvScene, setRobotFinish, type FinishName } from './materials';
 import { canRender3D, usePrefersReducedMotion } from './env';
 import { DprGovernor, initialQuality, type QualityProfile } from './quality';
+import { isLiteViewport, posterBox, ROBOT_CROSSFADE } from './posterLayout';
 import type { RobotController } from './robotController';
 
 export interface RobotOverlayProps {
@@ -136,7 +137,7 @@ function OverlayRobot(p: InnerProps) {
     effects: p.effects,
     accent: p.accent,
     autoVariations: true,
-    intro: true,
+    intro: false, // wake-up intro plays after the poster crossfade (see ready effect)
     physicalMaterials: p.quality.physicalMaterials,
   });
   const mover = useMemo(() => new Group(), []);
@@ -259,9 +260,22 @@ function OverlayRobot(p: InnerProps) {
     if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('robot-debug')) {
       (window as unknown as { __robot: unknown }).__robot = { brain, controller, box: () => brain.robotBox };
     }
-    p.onReady();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [brain, controller]);
+  // Signal ready only once the first live frame is actually painted (and
+  // shaders compiled), so the poster crossfade never reveals a blank or
+  // hitching canvas. Then wake the robot once the fade has finished.
+  const readyFired = useRef(false);
+  const gl = useThree((st) => st.gl);
+  const fireReady = () => {
+    if (readyFired.current) return;
+    readyFired.current = true;
+    gl.compile(scene, camera);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      p.onReady();
+      window.setTimeout(() => controller.play('intro_boot', { fade: 0.15 }), 700);
+    }));
+  };
 
   const tmp = useMemo(() => new Vector3(), []);
   // part anchors (projected to viewport px each frame, no allocations)
@@ -279,6 +293,7 @@ function OverlayRobot(p: InnerProps) {
   const hitSize = useRef({ w: 0, h: 0, display: '' });
   const floorEls = useRef<{ refl: HTMLElement | null; shadow: HTMLElement | null; x: number; k: number }>({ refl: null, shadow: null, x: -9999, k: -1 });
   useFrame((_, dt) => {
+    fireReady();
     // adaptive resolution: step DPR down/up by measured FPS (no React render)
     const nextDpr = governor.sample(dt);
     if (nextDpr !== null) setDpr(nextDpr);
@@ -441,7 +456,7 @@ export default function RobotOverlay(props: RobotOverlayProps) {
   return (
     <div style={style} aria-hidden data-robot-overlay>
       <Canvas
-        style={{ position: 'absolute', inset: 0, pointerEvents: 'none', opacity: ready ? 1 : 0, transition: 'opacity 500ms ease' }}
+        style={{ position: 'absolute', inset: 0, pointerEvents: 'none', opacity: ready ? 1 : 0, transition: ROBOT_CROSSFADE }}
         frameloop={props.manual || !active || hidden ? 'never' : sleep ? 'demand' : 'always'}
         dpr={quality.dprSteps[0]}
         gl={{ alpha: true, antialias: quality.antialias, stencil: false, powerPreference: 'high-performance', premultipliedAlpha: true }}
@@ -486,19 +501,25 @@ export default function RobotOverlay(props: RobotOverlayProps) {
 /** Still image placed inside the first laid-out [data-robot-home] slot of the first robot zone. */
 function StaticRobot({ src }: { src: string }) {
   const [slot, setSlot] = useState<HTMLElement | null>(null);
+  const [box, setBox] = useState<ReturnType<typeof posterBox> | null>(null);
   useEffect(() => {
     const find = () => {
       const zone = document.querySelector('[data-robot-zone]');
       const slots = Array.from((zone ?? document).querySelectorAll<HTMLElement>('[data-robot-home]'));
-      setSlot(slots.find((el) => el.getBoundingClientRect().width > 40 && el.getBoundingClientRect().height > 40) ?? null);
+      const el = slots.find((n) => n.getBoundingClientRect().width > 40 && n.getBoundingClientRect().height > 40) ?? null;
+      setSlot(el);
+      if (el) {
+        const r = el.getBoundingClientRect();
+        setBox(posterBox(r.width, r.height, window.innerHeight, isLiteViewport()));
+      }
     };
     find();
     window.addEventListener('resize', find);
     return () => window.removeEventListener('resize', find);
   }, []);
-  if (!slot) return null;
+  if (!slot || !box) return null;
   return createPortal(
-    <img src={src} alt="" draggable={false} style={{ display: 'block', width: '100%', height: '100%', objectFit: 'contain', pointerEvents: 'none' }} />,
+    <img src={src} alt="" draggable={false} style={{ display: 'block', position: 'absolute', left: box.left, top: box.top, width: box.width, height: box.height, pointerEvents: 'none' }} />,
     slot,
   );
 }

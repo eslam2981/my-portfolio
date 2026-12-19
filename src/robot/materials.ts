@@ -22,7 +22,6 @@ import {
   NoColorSpace,
   Vector2,
   type Material,
-  type MeshStandardMaterial,
   type Object3D,
 } from 'three';
 
@@ -123,12 +122,12 @@ const RECIPES: Record<string, Recipe> = {
  */
 export function tuneMaterials(root: Object3D, physical = true) {
   const made = new Map<string, MeshPhysicalMaterial | MeshStandardMaterial>();
-  const RECIPES = recipes();
+  const active = recipes();
   root.traverse((o) => {
     const m = o as Mesh;
     if (!m.isMesh) return;
     const src = (Array.isArray(m.material) ? m.material[0] : m.material) as MeshStandardMaterial & Material;
-    const r = src && RECIPES[src.name];
+    const r = src && active[src.name];
     if (!r) return;
     let mm = made.get(src.name);
     if (!mm) {

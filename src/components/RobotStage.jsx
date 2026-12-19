@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { isLiteViewport, posterBox, ROBOT_CROSSFADE } from '../robot/posterLayout';
 
 // Start fetching the 3D chunk the moment this module evaluates — in parallel with the
 // hero's first paint, not after it — so the real robot is ready as early as possible.
@@ -15,9 +16,11 @@ const Overlay = lazy(() => overlayPromise);
  * FAST FIRST ENTRANCE: the 3D chunk import starts at module evaluation and the GLB is
  * preloaded from index.html, so the real robot renders as early as the network allows.
  * From the very first paint the hero slot is never empty and never shows a mismatched
- * poster: a dark render of the same robot (20 KB, preloaded) plays the entrance —
- * drops in, lights up, hovers — and crossfades out (400 ms) as the live 3D robot
- * fades in (500 ms) and drops into its slot on its body spring. Light mode
+ * poster: a render of the same model (preloaded) sits pixel-matched where the live
+ * robot boots — same size, position and lighting, no entrance motion of its own —
+ * and crossfades out with the exact same timing/easing as the live canvas fades in,
+ * starting only after the first live frame is painted, so the swap is invisible.
+ * The robot then wakes (intro_boot) once the fade has finished. Light mode
  * on phones and the static fallback (weak devices / reduced motion) are decided inside the package —
  * there the fallback image IS the final visual, so the placeholder simply hands over to it.
  */
@@ -30,7 +33,7 @@ export default function RobotStage() {
   // crossfade the placeholder out once the live robot (or fallback) is on screen
   useEffect(() => {
     if (!live) return;
-    const id = window.setTimeout(() => setPhGone(true), 450);
+    const id = window.setTimeout(() => setPhGone(true), 700);
     return () => window.clearTimeout(id);
   }, [live]);
 
@@ -56,19 +59,25 @@ export default function RobotStage() {
     so it does not wait for the lazy 3D chunk. */
 function RobotPlaceholder({ src, fading }) {
   const [slot, setSlot] = useState(null);
+  const [box, setBox] = useState(null);
   useEffect(() => {
     const find = () => {
       const zone = document.querySelector('[data-robot-zone]');
       const slots = Array.from((zone ?? document).querySelectorAll('[data-robot-home]'));
-      setSlot(slots.find((el) => el.getBoundingClientRect().width > 40 && el.getBoundingClientRect().height > 40) ?? null);
+      const el = slots.find((n) => n.getBoundingClientRect().width > 40 && n.getBoundingClientRect().height > 40) ?? null;
+      setSlot(el);
+      if (el) {
+        const r = el.getBoundingClientRect();
+        setBox(posterBox(r.width, r.height, window.innerHeight, isLiteViewport()));
+      }
     };
     find();
     window.addEventListener('resize', find);
     return () => window.removeEventListener('resize', find);
   }, []);
-  if (!slot) return null;
+  if (!slot || !box) return null;
   return createPortal(
-    <img src={src} alt="" draggable={false} fetchPriority="high" style={{ display: 'block', width: '76%', height: '76%', margin: '12% auto 0', objectFit: 'contain', pointerEvents: 'none', opacity: fading ? 0 : 1, transition: 'opacity 400ms ease', animation: 'robotEntrance 900ms cubic-bezier(0.16, 1, 0.3, 1) both, robotHover 3.2s ease-in-out 900ms infinite', willChange: 'transform, opacity, filter' }} />,
+    <img src={src} alt="" draggable={false} fetchPriority="high" style={{ display: 'block', position: 'absolute', left: box.left, top: box.top, width: box.width, height: box.height, pointerEvents: 'none', opacity: fading ? 0 : 1, transition: ROBOT_CROSSFADE, willChange: 'opacity' }} />,
     slot,
   );
 }

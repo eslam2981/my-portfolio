@@ -31,8 +31,7 @@ async function fetchModel(url: string): Promise<GLTF> {
   if (!res.ok) throw new Error(`robot model fetch failed: ${res.status}`);
   const b64 = (await res.text()).trim();
   const bin = atob(b64);
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
   return getLoader().parseAsync(bytes.buffer, '');
 }
 
