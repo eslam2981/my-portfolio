@@ -289,6 +289,15 @@ function OverlayRobot(p: InnerProps) {
     return a;
   }, [anchorNodes]);
   const sleeping = useRef(false);
+  // Scissored rendering: the canvas is full-viewport (the robot roams
+  // freely), but only the rectangle around the robot + its effects is
+  // actually rasterised. The update pass records where that rectangle is;
+  // the render pass (priority 1, manual) clears the union of the previous
+  // and current rectangles and draws inside the current one only.
+  const frameRect = useRef<{ visible: boolean; x: number; y: number; w: number; h: number; scanX: number; scanY: number; scanR: number; scanning: boolean }>(
+    { visible: false, x: 0, y: 0, w: 0, h: 0, scanX: 0, scanY: 0, scanR: 0, scanning: false },
+  );
+  const prevScissor = useRef<{ x: number; y: number; w: number; h: number } | null>(null);
   const governor = useMemo(() => new DprGovernor(p.quality.dprSteps), [p.quality]);
   const hitSize = useRef({ w: 0, h: 0, display: '' });
   const floorEls = useRef<{ refl: HTMLElement | null; shadow: HTMLElement | null; x: number; k: number }>({ refl: null, shadow: null, x: -9999, k: -1 });
@@ -367,12 +376,75 @@ function OverlayRobot(p: InnerProps) {
         }
       }
     }
+    {
+      const b = brain.robotBox;
+      const m = sizeRef.current * 0.42; // margin: antennas, arms, shadow, particles, trails
+      const fr = frameRect.current;
+      fr.visible = out.visible && out.alpha > 0.01;
+      fr.x = b.x - m; fr.y = b.y - m; fr.w = b.w + m * 2; fr.h = b.h + m * 2;
+      const scan = out.drive.scan;
+      fr.scanning = !!(scan && scan.opacity > 0.02);
+      if (fr.scanning && scan) {
+        tmp.copy(scan.to).project(cam);
+        fr.scanX = (tmp.x * 0.5 + 0.5) * w;
+        fr.scanY = (-tmp.y * 0.5 + 0.5) * h;
+        fr.scanR = Math.max(60, scan.radius / Math.max(1e-6, k));
+      }
+    }
     const sleep = !out.busy;
     if (sleep !== sleeping.current) {
       sleeping.current = sleep;
       p.onSleep(sleep);
     }
   });
+
+  // Manual render with scissor (priority > 0 takes over from R3F's
+  // automatic full-canvas render). The rectangle follows the robot
+  // wherever it roams; the scan beam target is unioned in while scanning,
+  // so nothing — body, shadow, particles or beam — is ever clipped.
+  useFrame((state) => {
+    const gl = state.gl;
+    // QA A/B switch (?noscissor): full-canvas render for frame-time comparison.
+    if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('noscissor')) {
+      gl.setScissorTest(false);
+      gl.render(state.scene, state.camera);
+      return;
+    }
+    const { w, h } = vpRef.current;
+    const dpr = gl.getPixelRatio();
+    const fr = frameRect.current;
+    let x0 = fr.x, y0 = fr.y, x1 = fr.x + fr.w, y1 = fr.y + fr.h;
+    if (fr.scanning) {
+      x0 = Math.min(x0, fr.scanX - fr.scanR);
+      y0 = Math.min(y0, fr.scanY - fr.scanR);
+      x1 = Math.max(x1, fr.scanX + fr.scanR);
+      y1 = Math.max(y1, fr.scanY + fr.scanR);
+    }
+    x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0));
+    x1 = Math.min(w, Math.ceil(x1)); y1 = Math.min(h, Math.ceil(y1));
+    const cur = fr.visible && x1 > x0 && y1 > y0 ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : null;
+    const prev = prevScissor.current;
+    gl.setScissorTest(true);
+    // Clear only where something was drawn last frame or will be now.
+    const ux0 = Math.min(cur?.x ?? Infinity, prev?.x ?? Infinity);
+    const uy0 = Math.min(cur?.y ?? Infinity, prev?.y ?? Infinity);
+    const ux1 = Math.max(cur ? cur.x + cur.w : -Infinity, prev ? prev.x + prev.w : -Infinity);
+    const uy1 = Math.max(cur ? cur.y + cur.h : -Infinity, prev ? prev.y + prev.h : -Infinity);
+    if (ux1 > ux0 && uy1 > uy0) {
+      gl.setScissor(ux0 * dpr, (h - uy1) * dpr, (ux1 - ux0) * dpr, (uy1 - uy0) * dpr);
+      gl.clear(true, true);
+    }
+    if (cur) {
+      gl.setScissor(cur.x * dpr, (h - (cur.y + cur.h)) * dpr, cur.w * dpr, cur.h * dpr);
+      gl.render(state.scene, state.camera);
+    }
+    gl.setScissorTest(false);
+    prevScissor.current = cur;
+    if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('robot-debug')) {
+      (window as unknown as { __robotScissor: unknown }).__robotScissor =
+        cur ? { ...cur, areaPct: +((cur.w * cur.h) / (w * h) * 100).toFixed(1), vp: { w, h } } : null;
+    }
+  }, 1);
 
   return <primitive object={mover} />;
 }

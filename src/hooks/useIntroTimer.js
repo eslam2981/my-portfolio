@@ -22,6 +22,14 @@ export function useIntroTimer(isOpen, onComplete) {
     }, 350);
   }, [isExiting, onComplete]);
 
+  // Hard cap: whatever the frame/interval timing does, the intro starts
+  // exiting by 1.1 s and is fully gone well inside 1.5 s.
+  useEffect(() => {
+    if (!isOpen || isExiting) return;
+    const cap = setTimeout(handleFinish, 1100);
+    return () => clearTimeout(cap);
+  }, [isOpen, isExiting, handleFinish]);
+
   // Progress counter (0 to 100)
   useEffect(() => {
     if (!isOpen || isExiting) return;

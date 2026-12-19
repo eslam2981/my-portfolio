@@ -7,24 +7,38 @@ import Home from './pages/Home';
 import NotFound from './pages/NotFound';
 import { LanguageProvider } from './i18n/LanguageProvider';
 
+const INTRO_SEEN_KEY = 'portfolio_intro_seen_at';
+const INTRO_REPLAY_AFTER_MS = 30 * 24 * 60 * 60 * 1000;
+
+function shouldShowIntro() {
+  if (typeof window === 'undefined') return false;
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return false;
+  // Recruiters usually arrive from an external link: land them straight on
+  // the content, never behind an intro they did not ask for.
+  try {
+    if (document.referrer && new URL(document.referrer).origin !== window.location.origin) {
+      return false;
+    }
+  } catch {
+    // Unparseable referrer: fall through to the stored-seen check.
+  }
+  // Persistent (not per-tab): once seen, it stays gone across tabs and
+  // sessions for 30 days instead of replaying in every new tab.
+  try {
+    const seenAt = Number(localStorage.getItem(INTRO_SEEN_KEY));
+    return !seenAt || Date.now() - seenAt > INTRO_REPLAY_AFTER_MS;
+  } catch {
+    return false;
+  }
+}
+
 export default function App() {
-  const [showIntro, setShowIntro] = useState(() => {
-    // Skip if user prefers reduced motion
-    if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      return false;
-    }
-    // Only show once per session
-    try {
-      return !sessionStorage.getItem('portfolio_intro_seen');
-    } catch {
-      return false;
-    }
-  });
+  const [showIntro, setShowIntro] = useState(shouldShowIntro);
 
   const handleCompleteIntro = () => {
     setShowIntro(false);
     try {
-      sessionStorage.setItem('portfolio_intro_seen', 'true');
+      localStorage.setItem(INTRO_SEEN_KEY, String(Date.now()));
     } catch {
       // Storage unavailable fallback
     }

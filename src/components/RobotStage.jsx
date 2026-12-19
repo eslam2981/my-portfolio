@@ -2,10 +2,11 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { isLiteViewport, posterBox, ROBOT_CROSSFADE } from '../robot/posterLayout';
 
-// Start fetching the 3D chunk the moment this module evaluates — in parallel with the
-// hero's first paint, not after it — so the real robot is ready as early as possible.
-const overlayPromise = import('../robot/RobotOverlay');
-const Overlay = lazy(() => overlayPromise);
+// The 3D chunk (three.js + controller) and the model asset are the two
+// heaviest downloads on the page, so neither competes with the hero's first
+// paint: the pixel-matched poster covers the slot from frame one, and the
+// overlay import only starts once the browser is idle after first paint.
+const Overlay = lazy(() => import('../robot/RobotOverlay'));
 
 /**
  * One transparent full-viewport canvas for the whole page. The robot lives in the zones marked with
@@ -13,8 +14,8 @@ const Overlay = lazy(() => overlayPromise);
  * zone (Selected Work …), rests in the visible [data-robot-home] slot of its zone and visits the
  * [data-robot-target] text on its own.
  *
- * FAST FIRST ENTRANCE: the 3D chunk import starts at module evaluation and the GLB is
- * preloaded from index.html, so the real robot renders as early as the network allows.
+ * FAST FIRST ENTRANCE: the poster paints immediately; the 3D chunk and model
+ * load lazily in idle time after first paint, off the critical path.
  * From the very first paint the hero slot is never empty and never shows a mismatched
  * poster: a render of the same model (preloaded) sits pixel-matched where the live
  * robot boots — same size, position and lighting, no entrance motion of its own —
@@ -29,6 +30,26 @@ const FALLBACK_URL = '/images/eslam-robot-fallback.svg';
 export default function RobotStage() {
   const [live, setLive] = useState(false); // live 3D robot (or static fallback) is on screen
   const [phGone, setPhGone] = useState(false); // placeholder fully faded out
+  const [started, setStarted] = useState(false); // idle gate for the 3D chunk + model
+
+  // Start the heavy downloads only after first paint, in idle time
+  // (bounded, so the live robot still arrives promptly on fast devices).
+  useEffect(() => {
+    let idleId;
+    let timerId;
+    const raf = requestAnimationFrame(() => {
+      if ('requestIdleCallback' in window) {
+        idleId = window.requestIdleCallback(() => setStarted(true), { timeout: 1200 });
+      } else {
+        timerId = window.setTimeout(() => setStarted(true), 350);
+      }
+    });
+    return () => {
+      cancelAnimationFrame(raf);
+      if (idleId !== undefined) window.cancelIdleCallback?.(idleId);
+      if (timerId !== undefined) window.clearTimeout(timerId);
+    };
+  }, []);
 
   // crossfade the placeholder out once the live robot (or fallback) is on screen
   useEffect(() => {
@@ -40,7 +61,7 @@ export default function RobotStage() {
   return (
     <>
       {!phGone && <RobotPlaceholder src={FALLBACK_URL} fading={live} />}
-      {createPortal(
+      {started && createPortal(
         <Suspense fallback={null}>
           {/* zIndex 45: above the header/navbar (z-40) so the robot covers it when it
               rises onto it, below the mobile menu / modals / intro (z-50). The canvas

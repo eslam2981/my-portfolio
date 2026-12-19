@@ -156,16 +156,17 @@ export default function Contact() {
                   {t('primaryEmail')}
                 </span>
                 
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 p-2 rounded-xl bg-[#161A23] border border-white/[0.08]">
-                  <span dir="ltr" className="font-mono-code text-xs sm:text-sm text-white break-all sm:truncate font-medium py-1 px-1 text-start">
+                <div className="flex flex-row items-center justify-between gap-2 p-2 rounded-xl bg-[#161A23] border border-white/[0.08]">
+                  <span dir="ltr" className="font-mono-code text-xs sm:text-sm text-white truncate font-medium py-1 px-1 text-start min-w-0 flex-1">
                     {contact.email}
                   </span>
                   
                   <button
                     type="button"
                     onClick={handleCopyEmail}
-                    className="p-2 rounded-lg bg-[#0A0C10] border border-white/10 text-[#CEFF00] hover:bg-[#CEFF00] hover:text-[#0A0C10] transition-all flex items-center justify-center gap-1.5 text-xs font-mono-code shrink-0 cursor-pointer"
+                    className="px-3 py-2 rounded-lg bg-[#0A0C10] border border-white/10 text-[#CEFF00] hover:bg-[#CEFF00] hover:text-[#0A0C10] transition-all inline-flex w-auto items-center justify-center gap-1.5 text-xs font-mono-code shrink-0 cursor-pointer"
                     aria-label={t('copyEmail')}
+                    title={t('copyEmail')}
                   >
                     {copied ? (
                       <>

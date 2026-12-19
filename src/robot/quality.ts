@@ -63,8 +63,10 @@ export class DprGovernor {
   }
   /** Returns the DPR to apply, or null when nothing changes. */
   sample(dt: number): number | null {
-    if (dt <= 0 || dt > 0.25) return null; // tab switch / hitch: not a signal
-    this.acc += dt;
+    if (dt <= 0) return null;
+    // Long frames are the strongest lag signal there is: clamp instead of
+    // ignoring them, or a device stuck under 4 fps would never step down.
+    this.acc += Math.min(dt, 0.25);
     this.frames++;
     if (this.acc < 2) return null;
     const fps = this.frames / this.acc;
