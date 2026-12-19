@@ -49,6 +49,9 @@ export default function App() {
         
         <Routes>
           <Route path="/" element={<Home />} />
+          {/* Shareable language links: /ar and /en open the same home page */}
+          <Route path="/ar" element={<Home />} />
+          <Route path="/en" element={<Home />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
 

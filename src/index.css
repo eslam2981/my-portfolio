@@ -424,3 +424,89 @@ html[dir='rtl'] .hero-studio-wall {
   opacity: 0.85;
   will-change: transform, opacity;
 }
+
+/* Hero studio set piece: dimensional arch + light strips behind the robot.
+   Logical inset-inline-end keeps it on the robot's side in LTR and RTL.
+   Parallax is transform-only via --px/--py (set rAF-throttled on pointer). */
+.hero-set { inset-inline-end: -4%; }
+.hero-studio { --px: 0; --py: 0; }
+.hero-set-layer {
+  position: absolute;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.hero-set-panel {
+  inset: 4% 6% 10% 18%;
+  transform: perspective(900px) rotateY(-18deg)
+    translate3d(calc(var(--px) * -6px), calc(var(--py) * -4px), 0);
+  background:
+    repeating-linear-gradient(to right, rgba(255,255,255,0.07) 0 1px, transparent 1px 56px),
+    repeating-linear-gradient(to bottom, rgba(255,255,255,0.06) 0 1px, transparent 1px 56px),
+    linear-gradient(160deg, rgba(148,163,184,0.10), rgba(10,12,16,0.05) 70%);
+  border: 1px solid rgba(255,255,255,0.09);
+  border-radius: 24px;
+  -webkit-mask-image: linear-gradient(to bottom, black 55%, transparent 98%);
+  mask-image: linear-gradient(to bottom, black 55%, transparent 98%);
+}
+html[dir='rtl'] .hero-set-panel {
+  transform: perspective(900px) rotateY(18deg)
+    translate3d(calc(var(--px) * -6px), calc(var(--py) * -4px), 0);
+}
+.hero-set-ring {
+  border-radius: 50%;
+  aspect-ratio: 1;
+}
+.hero-set-ring-outer {
+  width: 92%;
+  top: 2%;
+  inset-inline-end: 2%;
+  transform: translate3d(calc(var(--px) * -10px), calc(var(--py) * -7px), 0);
+  background: conic-gradient(from 210deg, transparent 0deg, rgba(206,255,0,0.20) 70deg, rgba(255,255,255,0.14) 150deg, transparent 230deg, rgba(148,163,184,0.10) 320deg, transparent 360deg);
+  -webkit-mask-image: radial-gradient(closest-side, transparent 78%, black 79%, black 84%, transparent 85%);
+  mask-image: radial-gradient(closest-side, transparent 78%, black 79%, black 84%, transparent 85%);
+}
+.hero-set-ring-mid {
+  width: 68%;
+  top: 13%;
+  inset-inline-end: 14%;
+  transform: translate3d(calc(var(--px) * -16px), calc(var(--py) * -11px), 0);
+  background: conic-gradient(from 40deg, transparent 0deg, rgba(255,255,255,0.16) 90deg, transparent 190deg, rgba(206,255,0,0.12) 300deg, transparent 360deg);
+  -webkit-mask-image: radial-gradient(closest-side, transparent 80%, black 81%, black 85%, transparent 86%);
+  mask-image: radial-gradient(closest-side, transparent 80%, black 81%, black 85%, transparent 86%);
+}
+.hero-set-ring-inner {
+  width: 44%;
+  top: 25%;
+  inset-inline-end: 26%;
+  transform: translate3d(calc(var(--px) * -24px), calc(var(--py) * -16px), 0);
+  background: radial-gradient(closest-side, rgba(206,255,0,0.07), transparent 72%),
+    conic-gradient(from 300deg, transparent 0deg, rgba(206,255,0,0.22) 80deg, transparent 200deg);
+  -webkit-mask-image: radial-gradient(closest-side, black 62%, transparent 63%);
+  mask-image: radial-gradient(closest-side, black 62%, transparent 63%);
+}
+.hero-set-strip {
+  top: 6%;
+  height: 72%;
+  width: 3px;
+  border-radius: 999px;
+  background: linear-gradient(to bottom, transparent, rgba(206,255,0,0.35) 30%, rgba(255,255,255,0.22) 62%, transparent);
+}
+.hero-set-strip-a {
+  inset-inline-end: 8%;
+  transform: translate3d(calc(var(--px) * -13px), calc(var(--py) * -9px), 0);
+}
+.hero-set-strip-b {
+  inset-inline-end: 88%;
+  height: 54%;
+  top: 16%;
+  opacity: 0.55;
+  transform: translate3d(calc(var(--px) * -8px), calc(var(--py) * -6px), 0);
+}
+.hero-set-glow {
+  inset: 18% 8% 22% 14%;
+  transform: translate3d(calc(var(--px) * -18px), calc(var(--py) * -12px), 0);
+  background: radial-gradient(ellipse 60% 55% at 55% 45%, rgba(148,163,184,0.16), transparent 70%);
+}
+@media (max-width: 767px) {
+  .hero-set { width: min(88vw, 420px); inset-inline-end: -18%; top: 2%; height: 56%; opacity: 0.8; }
+}

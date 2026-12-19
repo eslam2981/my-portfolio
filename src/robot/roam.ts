@@ -701,6 +701,9 @@ export class RoamBrain {
         // sweep follows the reading direction
         const px = this.o.rtl ? r.right - r.width * fd.progress : r.left + r.width * fd.progress;
         d.scan = { to: this.env.toWorld(px, cy, w).clone(), opacity: Math.min(smooth(0, 0.15, u), 1 - smooth(0.88, 1, u)), sweep: fd.progress, radius: this.env.toWorld(0, 0, this.wv.b).distanceTo(this.env.toWorld(0, r.height * 0.75, w)) };
+        // body angled toward the sweep point itself (not the text centre),
+        // tracking it as it moves; the head aims the rest of the way
+        this.yawFace = clamp(((px - this.pos.x) / s) * 0.55, -0.95, 0.95);
         handTo(nearSideHand, v.side > 0 ? r.right : r.left, cy, 0.85 * Math.min(smooth(0, 0.2, u), 1 - smooth(0.85, 1, u)), 'aim', 'point');
         x = v.side > 0 ? r.right + s * 0.46 : r.left - s * 0.46;
         y = cy + s * 0.34 + Math.sin(v.t * 2) * s * 0.02;
@@ -770,6 +773,7 @@ export class RoamBrain {
         fd.progress = smooth(0.1, 0.8, u);
         handTo(nearSideHand, v.side > 0 ? r.right : r.left, cy, 0.85 * Math.min(smooth(0, 0.2, u), 1 - smooth(0.85, 1, u)), 'aim', 'point');
         d.scan = { to: this.env.toWorld(r.left + r.width * fd.progress, cy, w).clone(), opacity: 0.7 * Math.min(smooth(0, 0.2, u), 1 - smooth(0.85, 1, u)), sweep: fd.progress, radius: this.env.toWorld(0, 0, this.wv.b).distanceTo(this.env.toWorld(0, r.height * 0.6, w)) };
+        this.yawFace = clamp(((r.left + r.width * fd.progress - this.pos.x) / s) * 0.55, -0.95, 0.95);
         x = v.side > 0 ? r.right + s * 0.46 : r.left - s * 0.46;
         y = cy + s * 0.34;
         if (u > 0.8) {

@@ -7,8 +7,19 @@ import { LanguageContext } from './languageContext';
 
 /** @typedef {'en' | 'ar'} Language */
 
-/** @returns {Language} the visitor's saved choice, defaulting to English */
+/** Shareable language paths: /ar opens Arabic, /en opens English. */
+function pathLanguage() {
+  const seg = window.location.pathname.split('/').filter(Boolean)[0];
+  return seg === 'ar' || seg === 'en' ? seg : null;
+}
+
+/**
+ * @returns {Language} the language in the URL when shared as /ar or /en,
+ * otherwise the visitor's saved choice, defaulting to English
+ */
 function initialLanguage() {
+  const fromPath = pathLanguage();
+  if (fromPath) return fromPath;
   try {
     return window.localStorage.getItem(STORAGE_KEY) === 'ar' ? 'ar' : 'en';
   } catch {
@@ -38,6 +49,15 @@ export function LanguageProvider({ children }) {
       window.localStorage.setItem(STORAGE_KEY, language);
     } catch {
       // Storage unavailable (private mode): language still applies for the visit.
+    }
+    // Keep the URL shareable (/ar, /en) without a reload or history spam.
+    const seg = window.location.pathname.split('/').filter(Boolean)[0];
+    if (seg === 'ar' || seg === 'en' || language === 'ar') {
+      const rest = window.location.pathname.replace(/^\/(ar|en)(?=\/|$)/, '');
+      const next = `/${language}${rest === '/' ? '' : rest}${window.location.search}${window.location.hash}`;
+      if (next !== `${window.location.pathname}${window.location.search}${window.location.hash}`) {
+        window.history.replaceState(null, '', next);
+      }
     }
   }, [language]);
 

@@ -271,6 +271,8 @@ export class RobotController {
   private handR: RobotHand | null = null;
   private ikL: ArmIK | null = null;
   private extraPitch = 0;
+  /** 0..1: how strongly the look chain is locked onto the scan target. */
+  private scanLookW = 0;
   private ikR: ArmIK | null = null;
   private ikWL = 0;
   private ikWR = 0;
@@ -653,7 +655,25 @@ export class RobotController {
     const lookW = calm * (gName === 'contact_enter' ? 0 : 1) * (drive.look ?? 1);
     const tx = ptr ? clamp(ptr.x, -1.2, 1.2) : 0;
     const ty = ptr ? clamp(ptr.y, -1.2, 1.2) : 0;
-    const tYaw = tx * yr * lookW, tPitch = -ty * pr * lookW;
+    let tYaw = tx * yr * lookW, tPitch = -ty * pr * lookW;
+    // While the scan beam is on text, the head must actually face the point
+    // being scanned — not the pointer/camera. Aim the look chain at the
+    // beam target (direction in the robot's local space, so the body's own
+    // facing is accounted for) and blend by beam strength, so the head
+    // turns in smoothly, tracks the sweep, and returns when it ends.
+    this.scanLookW = 0;
+    if (drive.scan && drive.scan.opacity > 0.02) {
+      const w = smooth(0.05, 0.5, drive.scan.opacity);
+      (this.eye ?? this.root).getWorldPosition(this.v2);
+      this.vTmp.copy(drive.scan.to).sub(this.v2);
+      this.root.getWorldQuaternion(this.q2).invert();
+      this.vTmp.applyQuaternion(this.q2);
+      const scanYaw = clamp(Math.atan2(this.vTmp.x, Math.max(0.05, this.vTmp.z)) / D2R, -58, 58);
+      const scanPitch = clamp(Math.atan2(-this.vTmp.y, Math.hypot(this.vTmp.x, this.vTmp.z)) / D2R, -28, 28);
+      tYaw += (scanYaw - tYaw) * w;
+      tPitch += (scanPitch - tPitch) * w;
+      this.scanLookW = w;
+    }
     const hy = this.headYaw.update(dt, tYaw * 0.72);
     const hp = this.headPitch.update(dt, tPitch * 0.8);
     const by = this.bodyYaw.update(dt, hy * 0.42);
@@ -693,8 +713,10 @@ export class RobotController {
         this.sacc.y = (Math.random() * 2 - 1) * 0.003;
         this.sacc.next = 0.5 + Math.random() * 1.8;
       }
-      this.eyeX = damp(this.eyeX, (tYaw / yr) * 0.012 + this.sacc.x * calm, 22, dt);
-      this.eyeY = damp(this.eyeY, (-tPitch / pr) * 0.008 + this.sacc.y * calm, 22, dt);
+      // eye leads toward the look target; saccades quiet down while scanning
+      const saccW = calm * (1 - this.scanLookW);
+      this.eyeX = damp(this.eyeX, clamp(tYaw / yr, -1.7, 1.7) * 0.012 + this.sacc.x * saccW, 22, dt);
+      this.eyeY = damp(this.eyeY, clamp(-tPitch / pr, -1.6, 1.6) * 0.008 + this.sacc.y * saccW, 22, dt);
       this.eye.position.x += this.eyeX;
       this.eye.position.y += this.eyeY;
       this.blink.next -= dt;

@@ -17,6 +17,18 @@ function useCairoTime() {
   return now;
 }
 
+/** Download the CV PDF (embedded byte-for-byte, lazy-loaded on click). */
+async function downloadCv() {
+  const { CV_PDF_BASE64 } = await import('../assets/cvPdf');
+  const bytes = Uint8Array.from(atob(CV_PDF_BASE64), (c) => c.charCodeAt(0));
+  const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'Eslam_Gamil_Ebrahim_CV.pdf';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
 export default function Hero() {
   const { t, data: portfolioData } = useLanguage();
   const cairoTime = useCairoTime();
@@ -106,15 +118,15 @@ export default function Hero() {
                 <ArrowUpRight className="w-4 h-4 text-[#9BA3B4] shrink-0 rtl:-scale-x-100" aria-hidden="true" />
               </a>
 
-              <a
-                href="/Eslam_Gamil_Ebrahim_CV.pdf"
-                download="Eslam_Gamil_Ebrahim_CV.pdf"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-transparent border border-white/10 text-[#F3F5F9] font-semibold text-sm hover:border-[#CEFF00]/50 hover:text-[#CEFF00] transition-all active:scale-[0.98] w-full sm:w-auto"
+              <button
+                type="button"
+                onClick={downloadCv}
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-transparent border border-white/10 text-[#F3F5F9] font-semibold text-sm hover:border-[#CEFF00]/50 hover:text-[#CEFF00] transition-all active:scale-[0.98] w-full sm:w-auto cursor-pointer"
                 aria-label={t('downloadCvAria')}
               >
                 <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>{t('downloadCv')}</span>
-              </a>
+              </button>
             </div>
 
             {/* Tech stack */}

@@ -107,7 +107,7 @@ export const portfolioData = {
           },
           {
             tech: "TypeScript & Zod Validation",
-            rationale: "Every API response is typed, and forms are validated before anything is sent — bad data gets caught at the door."
+            rationale: "Every API response is typed, and forms are validated before anything is sent, bad data gets caught at the door."
           },
           {
             tech: "Tailwind CSS v4 & Framer Motion",
@@ -163,13 +163,13 @@ export const portfolioData = {
         "Cart drawer with a free-shipping progress bar and WhatsApp ordering"
       ],
       caseStudy: {
-        summary: "Baby Zone is built for new parents: it sells baby products, and it helps you prepare — a hospital-bag checklist and order tracking sit next to the shop.",
+        summary: "Baby Zone is built for new parents: it sells baby products, and it helps you prepare, a hospital-bag checklist and order tracking sit next to the shop.",
         problem: "Shopping for a newborn means long checklists and guesswork: what goes in the hospital bag, and where is the order right now?",
         role: "I designed the responsive layout, built the checklist and its progress calculation, structured the category navigation, and made the order-tracking timeline.",
         techDecisions: [
           {
             tech: "React 19 & Context API",
-            rationale: "Cart, wishlist, and the free-shipping threshold live in Context — no extra state library, no extra bundle weight."
+            rationale: "Cart, wishlist, and the free-shipping threshold live in Context, no extra state library, no extra bundle weight."
           },
           {
             tech: "LocalStorage Synchronization",
@@ -211,7 +211,7 @@ export const portfolioData = {
       description: "Find recipes, check the nutrition per serving, and look up packaged food by name or barcode. Plain JavaScript (ES6 modules and classes) with Tailwind CSS v4, data from TheMealDB and Open Food Facts, and a daily food log saved in your browser.",
       highlights: ["Recipe search and categories with step-by-step instructions", "Estimated calories and macros per serving", "Product search with Nutri-Score, Eco-Score and NOVA group", "Daily food log with progress bars saved in LocalStorage"],
       caseStudy: {
-        summary: "Two public APIs and a modular, class-based JavaScript codebase — no framework.",
+        summary: "Two public APIs and a modular, class-based JavaScript codebase, no framework.",
         problem: "Planning meals and checking a packaged food usually means bouncing between apps.",
         role: "I built the whole frontend: the modules, the API calls, the UI, and the local food log.",
         techDecisions: [], challenges: [], metrics: [],
@@ -228,7 +228,7 @@ export const portfolioData = {
       highlights: ["Arabic throughout, right-to-left, dark theme", "Search and category filters, grid or list view", "Pagination and a route for every article"],
       caseStudy: {
         summary: "A React blog built around its articles: routing, filtering, and pagination on the client.",
-        problem: "Readers need to browse and filter articles fast — in Arabic, right to left, without the layout fighting them.",
+        problem: "Readers need to browse and filter articles fast, in Arabic, right to left, without the layout fighting them.",
         role: "I built the whole frontend: components, routing, filtering, pagination, and styling.",
         techDecisions: [], challenges: [], metrics: [],
         links: { code: "https://github.com/eslam2981/lens-studio", demo: "https://lens-studio-alpha.vercel.app", isDemoPlaceholder: false }
@@ -253,8 +253,8 @@ export const portfolioData = {
       summary: "React 19, TypeScript, and how I structure state.",
       skills: [
         { name: "React 19", level: "Strong", evidence: "Sphera Social, Baby Zone, FreshCart" },
-        { name: "TypeScript", level: "Strong", evidence: "Sphera Social — typed API contracts, Zod" },
-        { name: "TanStack Query v5", level: "Strong", evidence: "Sphera Social — infinite feed, cache, mutations" },
+        { name: "TypeScript", level: "Strong", evidence: "Sphera Social, typed API contracts, Zod" },
+        { name: "TanStack Query v5", level: "Strong", evidence: "Sphera Social, infinite feed, cache, mutations" },
         { name: "JavaScript (ES6+)", level: "Strong", evidence: "DOM APIs, async code, closures, algorithms" },
         { name: "Semantic HTML5 & CSS3", level: "Strong", evidence: "Landmarks, responsive flexbox and grid" }
       ]
@@ -264,8 +264,8 @@ export const portfolioData = {
       summary: "Tailwind CSS v4, component libraries, and responsive layouts.",
       skills: [
         { name: "Tailwind CSS (v3 / v4)", level: "Strong", evidence: "Sphera Social, Baby Zone, Portfolio" },
-        { name: "Framer Motion & Micro-Interactions", level: "Strong", evidence: "Sphera Social — animations and feed" },
-        { name: "HeroUI & Component Systems", level: "Strong", evidence: "Sphera Social — modals, dropdowns, nav" },
+        { name: "Framer Motion & Micro-Interactions", level: "Strong", evidence: "Sphera Social, animations and feed" },
+        { name: "HeroUI & Component Systems", level: "Strong", evidence: "Sphera Social, modals, dropdowns, nav" },
         { name: "Responsive, touch-first design", level: "Strong", evidence: "Tested from 320px phones to 4K" },
         { name: "Bootstrap 5", level: "From the diploma", evidence: "Route Academy responsive coursework" }
       ]
@@ -292,7 +292,7 @@ export const portfolioData = {
     {
       number: "02",
       title: "Instant feedback, honest failures",
-      tagline: "Optimistic updates and caching — and a clean rollback when the network says no.",
+      tagline: "Optimistic updates and caching, and a clean rollback when the network says no.",
       description: "In Sphera Social a like appears the moment you tap, before the server answers. If the request fails, the UI rolls back and says so. Fast when it works, honest when it does not."
     },
     {
@@ -305,7 +305,7 @@ export const portfolioData = {
       number: "04",
       title: "Code the next person can read",
       tagline: "Simple and readable beats clever and fragile.",
-      description: "Code gets read far more than it gets written. Clear component boundaries and TypeScript types that explain themselves mean the next change — mine or someone else's — does not start with archaeology."
+      description: "Code gets read far more than it gets written. Clear component boundaries and TypeScript types that explain themselves mean the next change, mine or someone else's, does not start with archaeology."
     },
     {
       number: "05",
@@ -318,9 +318,9 @@ export const portfolioData = {
   about: {
     lead: "Computing & Data Science student at Alexandria University (GPA 3.66) and frontend developer.",
     paragraphs: [
-      "I study at the Faculty of Computing and Data Science, Alexandria University (2024–2028, GPA 3.66, Excellent). Data structures, algorithms, and OOP are my home ground — the frontend work sits on top of that, not instead of it.",
+      "I study at the Faculty of Computing and Data Science, Alexandria University (2024–2028, GPA 3.66, Excellent). Data structures, algorithms, and OOP are my home ground, the frontend work sits on top of that, not instead of it.",
       "Alongside the degree I finished the DEPI React frontend track (2025), run by Egypt's Ministry of Communications, and frontend training at Route Academy. The degree taught me how things work; the training taught me how teams ship them.",
-      "Competitive programming is the third leg: 200+ problems on Codeforces and LeetCode. It shows in the frontend work — thinking about re-renders, state shape, and cost before writing the component, in projects like Sphera Social, FreshCart, and Baby Zone."
+      "Competitive programming is the third leg: 200+ problems on Codeforces and LeetCode. It shows in the frontend work, thinking about re-renders, state shape, and cost before writing the component, in projects like Sphera Social, FreshCart, and Baby Zone."
     ],
     educationDetails: {
       university: "Alexandria University",
@@ -336,7 +336,7 @@ export const portfolioData = {
     },
     trainings: [
       {
-        name: "Digital Egypt Pioneers Initiative (DEPI) — MCIT Egypt",
+        name: "Digital Egypt Pioneers Initiative (DEPI), MCIT Egypt",
         track: "React Frontend Track (2025)",
         focus: "Intensive training in modern React, JavaScript (ES6+), larger web apps, and UI/UX basics."
       },

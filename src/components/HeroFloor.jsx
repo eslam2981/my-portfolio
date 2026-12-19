@@ -1,21 +1,64 @@
+import { useEffect, useRef } from 'react';
+
 /**
- * Hero studio scene: back wall + floor designed as ONE set — same dark
- * palette, same light, a clean horizon where they meet — so the robot
- * stands in a real studio instead of floating over a flat page with a
- * floor strip under it.
+ * Hero studio scene: back wall + floor + a dimensional set piece behind
+ * the robot, designed as ONE studio — same dark palette, same light, a
+ * clean horizon where wall meets floor — so the hero reads as a real
+ * space with depth behind the words, not a flat page.
  *
- * The wall carries a soft light wash behind the robot's side (mirrored
- * in RTL) and falls off into vignette at the edges; the floor is a
- * perspective plane with studio seams converging to the horizon, a
- * sheen, and a reflection streak + contact shadow that follow the robot
- * (the overlay moves them by transform only). Everything is static
- * gradients: painted once, zero per-frame cost, no blur filters.
+ * The set piece (concentric arch rings, vertical light strips, a
+ * perspective grid panel) lives on the robot's side only, mirrored in
+ * RTL via logical positioning, so it never crowds the text. It parallaxes
+ * a few pixels with the pointer: transform-only layers, rAF-throttled,
+ * no blur filters, no per-frame paint. The floor reflection + contact
+ * shadow follow the robot by transform (moved by the overlay).
  */
 export default function HeroFloor() {
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    const section = el?.closest('section');
+    if (!el || !section) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let raf = 0;
+    let tx = 0;
+    let ty = 0;
+    const onMove = (e) => {
+      const r = section.getBoundingClientRect();
+      tx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+      ty = ((e.clientY - r.top) / r.height - 0.5) * 2;
+      if (!raf) {
+        raf = requestAnimationFrame(() => {
+          raf = 0;
+          el.style.setProperty('--px', tx.toFixed(3));
+          el.style.setProperty('--py', ty.toFixed(3));
+        });
+      }
+    };
+    section.addEventListener('pointermove', onMove, { passive: true });
+    return () => {
+      section.removeEventListener('pointermove', onMove);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
+
   return (
-    <div aria-hidden className="hero-studio pointer-events-none absolute inset-0 z-0 overflow-hidden">
+    <div ref={ref} aria-hidden className="hero-studio pointer-events-none absolute inset-0 z-0 overflow-hidden">
       {/* back wall: vertical falloff + light wash behind the robot's side */}
       <div className="hero-studio-wall absolute inset-0" />
+
+      {/* dimensional set piece on the robot's side (mirrors in RTL) */}
+      <div className="hero-set absolute top-[6%] h-[74%] w-[min(46vw,640px)]">
+        <div className="hero-set-layer hero-set-panel" />
+        <div className="hero-set-layer hero-set-ring hero-set-ring-outer" />
+        <div className="hero-set-layer hero-set-ring hero-set-ring-mid" />
+        <div className="hero-set-layer hero-set-ring hero-set-ring-inner" />
+        <div className="hero-set-layer hero-set-strip hero-set-strip-a" />
+        <div className="hero-set-layer hero-set-strip hero-set-strip-b" />
+        <div className="hero-set-layer hero-set-glow" />
+      </div>
+
       {/* floor: one continuous surface under the whole hero */}
       <div className="hero-floor absolute inset-x-0 bottom-0 h-[36%] min-h-[230px] overflow-hidden">
         {/* floor body: darkens toward the viewer, melts into the wall at the horizon */}
