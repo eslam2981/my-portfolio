@@ -275,6 +275,8 @@ export class RoamBrain {
       const r = this.viewRect(this.zonesCache!.doc[i]);
       const vis = Math.max(0, Math.min(r.bottom, this.H) - Math.max(r.top, 0)) / Math.min(this.H, Math.max(1, r.height));
       const name = els[i].dataset.robotZone || 'zone';
+      // phones: the robot lives above the contact section only — never enter it
+      if (this.W < 768 && name === 'contact') continue;
       if (!best || vis > best.vis) best = { el: els[i], name, rect: r, vis };
       // keep the current zone's rect fresh even below the visibility bar
       if (this.zone && this.zone.name === name) this.zone = { ...this.zone, rect: r };
@@ -325,7 +327,18 @@ export class RoamBrain {
     const peek = this.peekHome && this.state !== 'visit' ? -s * 0.02 : mx;
     const ml = this.o.rtl ? peek : mx;
     const mr = this.o.rtl ? mx : peek;
-    return { x: clamp(x, ml, this.W - mr), y: clamp(y, mt, this.H - mb) };
+    let maxY = this.H - mb;
+    // phones: hard floor above the contact section — roaming, dragging and
+    // throwing can never carry the robot into it or over its fields
+    if (this.W < 768 && this.zonesCache) {
+      const els = this.zonesCache.els;
+      const ci = els.findIndex((e) => e.dataset.robotZone === 'contact');
+      if (ci >= 0) {
+        const contactTop = this.zonesCache.doc[ci].top - window.scrollY;
+        maxY = Math.min(maxY, contactTop - mb);
+      }
+    }
+    return { x: clamp(x, ml, this.W - mr), y: clamp(y, mt, Math.max(mt, maxY)) };
   }
   /** Mirror a home fraction into the current reading direction. */
   private dirHome(f: { x: number; y: number }) {
@@ -1247,8 +1260,9 @@ export class RoamBrain {
     let scrollP = 0;
     if (this.state === 'held') {
       const h = this.held;
-      tx = h.px - h.ox;
-      ty = h.py - h.oy;
+      const c = this.clampPx(h.px - h.ox, h.py - h.oy);
+      tx = c.x;
+      ty = c.y;
       this.drive.held = true;
       this.drive.loose = 1;
       this.drive.look = 0.6;

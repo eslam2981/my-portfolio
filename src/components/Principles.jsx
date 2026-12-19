@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Target, ShieldAlert, Eye, CodeSquare, Flame, ChevronRight } from 'lucide-react';
 import { useLanguage } from '../i18n/useLanguage';
+import ScrollScrubText from './ScrollScrubText';
 
 export default function Principles() {
   const { t, data: portfolioData } = useLanguage();
@@ -29,9 +30,7 @@ export default function Principles() {
             <h2 className="font-display-title text-2xl xs:text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight mb-3">
               {t('prinTitle')}
             </h2>
-            <p className="text-xs sm:text-sm md:text-base text-[#9BA3B4] font-normal leading-relaxed">
-              {t('prinIntro')}
-            </p>
+            <ScrollScrubText text={t('prinIntro')} className="text-xs sm:text-sm md:text-base text-[#9BA3B4] font-normal leading-relaxed" />
           </div>
 
           <div className="flex items-center gap-2 lg:self-end shrink-0">

@@ -450,7 +450,7 @@ export default function RobotOverlay(props: RobotOverlayProps) {
       : 'opacity 360ms ease-out, transform 360ms cubic-bezier(0.16, 1, 0.3, 1)',
   };
   if (can3D === null) return null;
-  if (!can3D || reduced || vp.w < 768) {
+  if (!can3D || reduced) {
     // static fallback (weak devices, data saver, prefers-reduced-motion): the still image sits in the hero's
     // visible home slot and scrolls with the page (never floats over other sections)
     return <StaticRobotReady src={props.fallbackUrl ?? '/images/eslam-robot-fallback.png'} onReady={props.onReady} />;
