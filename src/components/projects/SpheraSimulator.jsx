@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import { ExternalLink, Heart, MessageSquare, Send } from 'lucide-react';
+import { useLanguage } from '../../i18n/useLanguage';
 
 /** Mini feed simulator for Sphera Social */
 export default function SpheraSimulator() {
+  const { t } = useLanguage();
   const [spheraLikes, setSpheraLikes] = useState(128);
   const [spheraLiked, setSpheraLiked] = useState(false);
   const [spheraComments, setSpheraComments] = useState([
-    { id: 'c1', user: 'Karim Ahmed', text: 'Clean architecture! TanStack Query makes social feeds silky smooth.', time: '10m ago' },
-    { id: 'c2', user: 'Nour El-Din', text: 'Love the optimistic updates in Sphera!', time: '2m ago' }
+    { id: 'c1', user: 'Karim Ahmed', textKey: 'comment1', timeKey: 'comment1Time' },
+    { id: 'c2', user: 'Nour El-Din', textKey: 'comment2', timeKey: 'comment2Time' }
   ]);
   const [newCommentText, setNewCommentText] = useState('');
 
@@ -26,16 +28,16 @@ export default function SpheraSimulator() {
     if (!newCommentText.trim()) return;
     const comment = {
       id: `c_${Date.now()}`,
-      user: 'You (Recruiter / Visitor)',
+      userKey: 'youVisitor',
       text: newCommentText.trim(),
-      time: 'Just now'
+      timeKey: 'justNow'
     };
     setSpheraComments(prev => [comment, ...prev]);
     setNewCommentText('');
   };
 
   return (
-    <div className="rounded-2xl bg-[#0A0C10] border border-white/10 p-3.5 sm:p-5 shadow-inner text-left">
+    <div className="rounded-2xl bg-[#0A0C10] border border-white/10 p-3.5 sm:p-5 shadow-inner text-start">
       {/* Simulator header */}
       <div className="flex flex-col xs:flex-row items-start xs:items-center justify-between pb-3 border-b border-white/[0.08] mb-4 gap-2">
         <div className="flex items-center gap-2 min-w-0">
@@ -43,7 +45,7 @@ export default function SpheraSimulator() {
             S
           </div>
           <span className="font-mono-code text-xs text-white font-semibold truncate whitespace-nowrap">
-            Sphera Simulator
+            {t('spheraSim')}
           </span>
         </div>
 
@@ -68,19 +70,19 @@ export default function SpheraSimulator() {
             </div>
             <div className="min-w-0">
               <div className="text-xs font-bold text-white flex items-center gap-1.5 flex-wrap">
-                <span className="whitespace-nowrap">Eslam Gamil</span>
+                <span className="whitespace-nowrap">{t('portraitAlt').split(' ').slice(0, 2).join(' ')}</span>
                 <span className="text-[10px] text-[#CEFF00] font-mono-code font-normal whitespace-nowrap">@eslam2981</span>
               </div>
-              <span className="text-[10px] font-mono-code text-[#8E96A7] block whitespace-nowrap">Alexandria • 15m ago</span>
+              <span className="text-[10px] font-mono-code text-[#8E96A7] block whitespace-nowrap">{t('alexandriaAgo')}</span>
             </div>
           </div>
           <span className="text-[10px] font-mono-code px-2 py-0.5 rounded bg-[#0A0C10] text-[#9BA3B4] border border-white/5 shrink-0 whitespace-nowrap">
-            Public
+            {t('public')}
           </span>
         </div>
 
         <p className="text-xs text-[#F3F5F9] leading-relaxed">
-          Excited to ship the new Sphera update! TanStack Query infinite pagination keeps the feed silky smooth while optimistic mutation handles instant like feedback. Test the live simulator below!
+          {t('spheraPost')}
         </p>
 
         {/* Actions */}
@@ -100,24 +102,24 @@ export default function SpheraSimulator() {
 
           <div className="flex items-center gap-1.5 text-[#9BA3B4]">
             <MessageSquare className="w-3.5 h-3.5" />
-            <span>{spheraComments.length} comments</span>
+            <span>{spheraComments.length} {t('comments')}</span>
           </div>
         </div>
 
         {/* Comments */}
         <div className="pt-2 border-t border-white/[0.06] space-y-2">
           <span className="text-[10px] font-mono-code uppercase tracking-wider text-[#8E96A7] block">
-            Live Interaction Thread:
+            {t('liveThread')}
           </span>
           
-          <div className="space-y-1.5 max-h-[110px] overflow-y-auto pr-1">
+          <div className="space-y-1.5 max-h-[110px] overflow-y-auto pe-1">
             {spheraComments.map(c => (
               <div key={c.id} className="p-2 rounded-lg bg-[#0A0C10] text-[11px] font-mono-code animate-smooth-in">
                 <div className="flex items-center justify-between text-[#9BA3B4] mb-0.5">
-                  <span className="text-[#CEFF00] font-semibold">{c.user}</span>
-                  <span className="text-[#8E96A7] text-[9px]">{c.time}</span>
+                  <span className="text-[#CEFF00] font-semibold">{c.userKey ? t(c.userKey) : c.user}</span>
+                  <span className="text-[#8E96A7] text-[9px]">{t(c.timeKey)}</span>
                 </div>
-                <p className="text-white text-xs">{c.text}</p>
+                <p className="text-white text-xs">{c.textKey ? t(c.textKey) : c.text}</p>
               </div>
             ))}
           </div>
@@ -128,14 +130,14 @@ export default function SpheraSimulator() {
               type="text"
               value={newCommentText}
               onChange={(e) => setNewCommentText(e.target.value)}
-              placeholder="Add your comment to test live state..."
+              placeholder={t('commentPlaceholder')}
               className="flex-1 px-3 py-1.5 rounded-lg bg-[#0A0C10] border border-white/10 text-xs text-white placeholder-[#8E96A7] focus:outline-none focus:border-[#CEFF00]"
             />
             <button
               type="submit"
               className="px-3 py-1.5 rounded-lg bg-[#CEFF00] text-[#0A0C10] font-bold text-xs font-mono-code hover:bg-[#d8ff33]"
             >
-              <Send className="w-3.5 h-3.5" />
+              <Send className="w-3.5 h-3.5 rtl:-scale-x-100" />
             </button>
           </form>
         </div>
@@ -143,8 +145,8 @@ export default function SpheraSimulator() {
       </div>
 
       <div className="mt-3 pt-2 border-t border-white/[0.04] flex items-center justify-between text-[10px] font-mono-code text-[#8E96A7]">
-        <span>Testing Optimistic UI & Local State</span>
-        <span className="text-[#10B981]">Status: Operational</span>
+        <span>{t('testingState')}</span>
+        <span className="text-[#10B981]">{t('operational')}</span>
       </div>
 
     </div>

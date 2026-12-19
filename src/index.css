@@ -270,3 +270,22 @@ section h2.is-in {
     transform: none;
   }
 }
+
+/* Arabic locale: IBM Plex Sans Arabic carries body and display text;
+   mono labels keep JetBrains Mono for Latin/tech strings and fall back
+   to the Arabic face for Arabic glyphs. Letter-spacing is reset because
+   tracked-out labels would disconnect joined Arabic letters. */
+html[lang='ar'] {
+  font-family: 'IBM Plex Sans Arabic', 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+html[lang='ar'] .font-display-title {
+  font-family: 'IBM Plex Sans Arabic', 'Plus Jakarta Sans', system-ui, sans-serif;
+  letter-spacing: normal;
+  line-height: 1.35;
+}
+html[lang='ar'] .font-mono-code {
+  font-family: 'JetBrains Mono', 'IBM Plex Sans Arabic', Consolas, ui-monospace, monospace;
+}
+html[lang='ar'] * {
+  letter-spacing: normal !important;
+}

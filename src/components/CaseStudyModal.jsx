@@ -2,8 +2,10 @@ import { useState, useEffect, useCallback } from 'react';
 import { X, CheckCircle2, AlertCircle, Cpu, ShieldCheck } from 'lucide-react';
 import { GithubIcon } from './Icons';
 import { useEscapeKey } from '../hooks';
+import { useLanguage } from '../i18n/useLanguage';
 
 export default function CaseStudyModal({ project, isOpen, onClose }) {
+  const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState('overview');
   const [isClosing, setIsClosing] = useState(false);
 
@@ -54,7 +56,7 @@ export default function CaseStudyModal({ project, isOpen, onClose }) {
 
       {/* Dialog card */}
       <div
-        className={`relative w-full max-w-4xl max-h-[92vh] flex flex-col rounded-2xl bg-[#10131A] border border-white/15 shadow-2xl z-10 overflow-hidden text-left transition-all duration-200 ${
+        className={`relative w-full max-w-4xl max-h-[92vh] flex flex-col rounded-2xl bg-[#10131A] border border-white/15 shadow-2xl z-10 overflow-hidden text-start transition-all duration-200 ${
           isClosing
             ? 'opacity-0 scale-95 translate-y-3 ease-in'
             : 'opacity-100 scale-100 translate-y-0 ease-out animate-scale-in'
@@ -65,11 +67,11 @@ export default function CaseStudyModal({ project, isOpen, onClose }) {
         <div className="p-3.5 sm:p-6 border-b border-white/10 flex items-start justify-between gap-3 sm:gap-4 bg-[#161A23]">
           <div className="min-w-0">
             <div className="flex items-center gap-2 mb-1.5 font-mono-code text-[11px] sm:text-xs text-[#CEFF00]">
-              <span>PROJECT {project.index} //</span>
+              <span>{t('modalProject')} {project.index} //</span>
               <span className="uppercase text-[#9BA3B4]">{project.category}</span>
             </div>
             <h2 id="case-study-title" className="font-display-title text-base xs:text-xl sm:text-3xl font-bold text-white break-words">
-              {project.name} — Technical Case Study
+              {project.name} — {t('technicalCase')}
             </h2>
             <p className="text-xs sm:text-sm text-[#9BA3B4] mt-1 break-words">
               {project.tagline}
@@ -80,7 +82,7 @@ export default function CaseStudyModal({ project, isOpen, onClose }) {
             type="button"
             onClick={handleClose}
             className="p-1.5 sm:p-2 rounded-lg bg-[#0A0C10] border border-white/10 text-[#9BA3B4] hover:text-white hover:border-[#CEFF00]/50 transition-colors shrink-0"
-            aria-label="Close case study dialog"
+            aria-label={t('closeCase')}
           >
             <X className="w-4 h-4 sm:w-5 sm:h-5" />
           </button>
@@ -89,10 +91,10 @@ export default function CaseStudyModal({ project, isOpen, onClose }) {
         {/* Tabs */}
         <div className="px-3 sm:px-6 py-2 border-b border-white/[0.08] bg-[#0A0C10] flex items-center gap-1.5 sm:gap-2 overflow-x-auto">
           {[
-            { id: 'overview', label: 'Overview & Problem' },
-            { id: 'architecture', label: 'Architecture & Tech' },
-            { id: 'challenges', label: 'Engineering Challenges' },
-            { id: 'status', label: 'Status' }
+            { id: 'overview', label: t('tabOverview') },
+            { id: 'architecture', label: t('tabArchitecture') },
+            { id: 'challenges', label: t('tabChallenges') },
+            { id: 'status', label: t('tabStatus') }
           ].map((tab) => (
             <button
               key={tab.id}
@@ -117,7 +119,7 @@ export default function CaseStudyModal({ project, isOpen, onClose }) {
             <div key="overview" className="space-y-6 animate-smooth-in">
               <div>
                 <h3 className="font-mono-code text-xs uppercase tracking-wider text-[#CEFF00] mb-2">
-                  Executive Summary
+                  {t('executiveSummary')}
                 </h3>
                 <p className="text-[#9BA3B4] leading-relaxed">
                   {caseStudy.summary}
@@ -127,7 +129,7 @@ export default function CaseStudyModal({ project, isOpen, onClose }) {
               <div className="p-4 rounded-xl bg-[#0A0C10] border border-white/10 space-y-2">
                 <h3 className="font-mono-code text-xs uppercase tracking-wider text-white flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 text-[#CEFF00]" />
-                  The Problem & Motivation
+                  {t('problemMotivation')}
                 </h3>
                 <p className="text-sm text-[#9BA3B4] leading-relaxed">
                   {caseStudy.problem}
@@ -136,7 +138,7 @@ export default function CaseStudyModal({ project, isOpen, onClose }) {
 
               <div>
                 <h3 className="font-mono-code text-xs uppercase tracking-wider text-[#CEFF00] mb-2">
-                  Demonstrated Role & Responsibility
+                  {t('roleResponsibility')}
                 </h3>
                 <p className="text-[#9BA3B4] leading-relaxed">
                   {caseStudy.role}
@@ -160,7 +162,7 @@ export default function CaseStudyModal({ project, isOpen, onClose }) {
             <div key="architecture" className="space-y-6 animate-smooth-in">
               <div>
                 <h3 className="font-mono-code text-xs uppercase tracking-wider text-[#CEFF00] mb-3">
-                  Deliberate Technology Choices & Rationales
+                  {t('techChoices')}
                 </h3>
                 <div className="space-y-3">
                   {caseStudy.techDecisions?.map((item, idx) => (
@@ -179,7 +181,7 @@ export default function CaseStudyModal({ project, isOpen, onClose }) {
 
               <div>
                 <h3 className="font-mono-code text-xs uppercase tracking-wider text-[#CEFF00] mb-2">
-                  Feature Highlights
+                  {t('featureHighlights')}
                 </h3>
                 <ul className="space-y-2">
                   {project.highlights?.map((h, idx) => (
@@ -197,17 +199,17 @@ export default function CaseStudyModal({ project, isOpen, onClose }) {
           {activeTab === 'challenges' && (
             <div key="challenges" className="space-y-4 animate-smooth-in">
               <h3 className="font-mono-code text-xs uppercase tracking-wider text-[#CEFF00] mb-2">
-                Technical Roadblocks & Engineering Solutions
+                {t('roadblocks')}
               </h3>
               {caseStudy.challenges?.map((item, idx) => (
                 <div key={idx} className="p-4 rounded-xl bg-[#0A0C10] border border-white/10 space-y-2">
                   <div className="flex items-center gap-2 text-sm font-semibold text-white">
                     <span className="w-5 h-5 rounded-full bg-red-500/10 border border-red-500/30 text-red-400 font-mono-code text-xs flex items-center justify-center">!</span>
-                    <span>Challenge: {item.challenge}</span>
+                    <span>{t('challenge')} {item.challenge}</span>
                   </div>
-                  <div className="pl-7">
+                  <div className="ps-7">
                     <p className="text-xs text-[#9BA3B4] leading-relaxed">
-                      <strong className="text-[#CEFF00] font-medium">Engineered Solution: </strong>
+                      <strong className="text-[#CEFF00] font-medium">{t('engineeredSolution')}</strong>
                       {item.solution}
                     </p>
                   </div>
@@ -223,17 +225,17 @@ export default function CaseStudyModal({ project, isOpen, onClose }) {
                 <ShieldCheck className="w-5 h-5 text-[#10B981] shrink-0 mt-0.5" />
                 <div>
                   <h4 className="text-sm font-bold text-white mb-1">
-                    Truthful Project Verification
+                    {t('verification')}
                   </h4>
                   <p className="text-xs text-[#9BA3B4] leading-relaxed">
-                    This project was developed and audited under the Route Academy Front-End curriculum. All described components, state mechanics, and responsive styles correspond to actual code implementations.
+                    {t('verificationText')}
                   </p>
                 </div>
               </div>
 
               <div>
                 <h4 className="font-mono-code text-xs uppercase tracking-wider text-[#CEFF00] mb-2">
-                  Code & Demonstration Access
+                  {t('codeAccess')}
                 </h4>
                 <div className="flex flex-wrap gap-3">
                   {caseStudy.links.demo && (
@@ -243,7 +245,7 @@ export default function CaseStudyModal({ project, isOpen, onClose }) {
                       rel="noreferrer"
                       className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#CEFF00] text-[#0A0C10] text-xs font-mono-code font-bold hover:bg-[#d8ff33] transition-colors"
                     >
-                      <span>Open Live Demo</span>
+                      <span>{t('openDemo')}</span>
                     </a>
                   )}
 
@@ -255,12 +257,12 @@ export default function CaseStudyModal({ project, isOpen, onClose }) {
                     className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0A0C10] border border-white/10 text-xs font-mono-code text-white hover:border-[#CEFF00] hover:text-[#CEFF00] transition-colors"
                   >
                     <GithubIcon className="w-4 h-4 text-[#CEFF00]" />
-                    <span>View GitHub Repository</span>
+                    <span>{t('viewRepo')}</span>
                   </a>
                   )}
                 </div>
                 <span className="block mt-2 text-[11px] font-mono-code text-[#10B981]">
-                  Source on github.com/eslam2981
+                  {t('sourceGithub')}
                 </span>
               </div>
             </div>
@@ -279,7 +281,7 @@ export default function CaseStudyModal({ project, isOpen, onClose }) {
             onClick={handleClose}
             className="w-full sm:w-auto px-4 py-2 rounded-md bg-[#0A0C10] border border-white/10 text-white hover:text-[#CEFF00] hover:border-[#CEFF00]/40 transition-colors text-center cursor-pointer"
           >
-            Close Window (Esc)
+            {t('closeWindow')}
           </button>
         </div>
 

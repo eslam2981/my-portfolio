@@ -70,7 +70,10 @@ function split(root: HTMLElement) {
       // keep each word together (no new break opportunities)
       const word = document.createElement('span');
       word.style.whiteSpace = 'nowrap';
-      for (const ch of Array.from(part)) {
+      // Arabic letters join inside a word: splitting per letter would
+      // disconnect them, so an Arabic word moves as one unit.
+      const units = /\p{Script=Arabic}/u.test(part) ? [part] : Array.from(part);
+      for (const ch of units) {
         const s = document.createElement('span');
         s.className = 'rfx-ch';
         s.textContent = ch;
@@ -197,7 +200,7 @@ class LetterFx extends FxHandle {
       L.forEach((l, i) => {
         const u = (l.cx - x0) / Math.max(1, x1 - x0);
         const ahead = p - u; // >0 : already scanned
-        if (!this.ending && ahead > -0.03 && ahead < 0.05 && /[\p{L}\p{N}]/u.test(l.ch)) {
+        if (!this.ending && ahead > -0.03 && ahead < 0.05 && /[\p{L}\p{N}]/u.test(l.ch) && !/\p{Script=Arabic}/u.test(l.ch)) {
           // short window (~2-3 letters), 14 Hz flicker, same case as the real letter
           const k = Math.floor(this.t * 14 + i * 7);
           const set = /[A-Z]/.test(l.ch) ? GLYPHS_UP : /[0-9]/.test(l.ch) ? GLYPHS_D : GLYPHS_LO;
