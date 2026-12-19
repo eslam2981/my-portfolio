@@ -83,7 +83,7 @@ type Recipe = Partial<{
 
 /**
  * Body finish presets. ONE shared colour param drives every body part (head, torso, arms, hands, finger
- * segments) and the laptop shell; trims/joints get a contrasting tone from the same preset.
+ * segments); trims/joints get a contrasting tone from the same preset.
  * Switch with setRobotFinish('graphite' | 'titanium') or the <RobotOverlay finish="..."> prop.
  */
 export const FINISHES = {

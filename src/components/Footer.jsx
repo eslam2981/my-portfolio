@@ -13,7 +13,7 @@ export default function Footer({ onReplayIntro }) {
     <footer className="bg-[#07080B] border-t border-white/10 pt-16 pb-12 text-start" role="contentinfo">
       <div className="max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1536px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10">
         
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-white/[0.08] items-start">
+        <div className="reveal grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-white/[0.08] items-start">
           
           {/* Brand */}
           <div className="md:col-span-5 space-y-4">

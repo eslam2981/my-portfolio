@@ -251,23 +251,54 @@
 }
 
 
-/* light motion: sections and cards rise in once as they enter */
-.reveal,
-section h2 {
+/* Scroll reveal: entrances vary by variant (set in Home.jsx), replay in
+   both scroll directions, and mirror logically in RTL. Hidden state only
+   exists under html.reveal-ready (added by JS), so content is never
+   trapped invisible if the engine does not run. Transform + opacity
+   only: no layout work, no reading delay. */
+html.reveal-ready .reveal,
+html.reveal-ready section h2 {
+  --rx: 0px;
+  --ry: 26px;
+  --rs: 1;
+  --rdir: 1; /* +1 scrolling down, -1 scrolling up */
   opacity: 0;
-  transform: translateY(14px);
+  transform: translate3d(var(--rx), calc(var(--ry) * var(--rdir)), 0) scale(var(--rs));
+  transition:
+    opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1) var(--rd, 0ms),
+    transform 0.85s cubic-bezier(0.16, 1, 0.3, 1) var(--rd, 0ms);
+  will-change: opacity, transform;
 }
-.reveal.is-in,
-section h2.is-in {
+html[data-scroll-dir='up'] .reveal,
+html[data-scroll-dir='up'] section h2 {
+  --rdir: -1;
+}
+/* side entries are logical: "start" is left in LTR, right in RTL */
+html.reveal-ready [data-reveal-variant='start'] { --rx: -44px; --ry: 10px; }
+html.reveal-ready [data-reveal-variant='end'] { --rx: 44px; --ry: 10px; }
+html[dir='rtl'].reveal-ready [data-reveal-variant='start'] { --rx: 44px; }
+html[dir='rtl'].reveal-ready [data-reveal-variant='end'] { --rx: -44px; }
+html.reveal-ready [data-reveal-variant='rise'] { --rx: 0px; --ry: 34px; }
+html.reveal-ready [data-reveal-variant='scale'] { --rx: 0px; --ry: 18px; --rs: 0.965; }
+html.reveal-ready .reveal.is-in,
+html.reveal-ready section h2.is-in {
   opacity: 1;
   transform: none;
-  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (max-width: 640px) {
+  /* gentler travel on phones: same language, smaller steps */
+  html.reveal-ready [data-reveal-variant='start'] { --rx: -22px; }
+  html.reveal-ready [data-reveal-variant='end'] { --rx: 22px; }
+  html[dir='rtl'].reveal-ready [data-reveal-variant='start'] { --rx: 22px; }
+  html[dir='rtl'].reveal-ready [data-reveal-variant='end'] { --rx: -22px; }
+  html.reveal-ready [data-reveal-variant='rise'] { --ry: 22px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .reveal,
   section h2 {
-    opacity: 1;
-    transform: none;
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
   }
 }
 
@@ -288,4 +319,103 @@ html[lang='ar'] .font-mono-code {
 }
 html[lang='ar'] * {
   letter-spacing: normal !important;
+}
+
+/* Language switch: content turns with the reading direction.
+   Switching to Arabic (RTL) exits left and enters from the right;
+   switching to English mirrors it. The robot overlay lives outside
+   header/main/footer, so it is untouched by the turn. */
+html[data-lang-anim='to-ar'] { --lang-shift: -26px; }
+html[data-lang-anim='to-en'] { --lang-shift: 26px; }
+html.lang-switch-out header,
+html.lang-switch-out main,
+html.lang-switch-out footer,
+html.lang-switch-in header,
+html.lang-switch-in main,
+html.lang-switch-in footer {
+  transition:
+    opacity 0.19s ease-in,
+    transform 0.19s cubic-bezier(0.4, 0, 0.7, 0.4),
+    filter 0.19s ease-in;
+  will-change: opacity, transform;
+}
+html.lang-switch-out header,
+html.lang-switch-out main,
+html.lang-switch-out footer {
+  opacity: 0;
+  transform: translateX(var(--lang-shift, -26px));
+  filter: blur(3px);
+}
+html.lang-switch-in header,
+html.lang-switch-in main,
+html.lang-switch-in footer {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  transition:
+    opacity 0.34s ease-out,
+    transform 0.36s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.34s ease-out;
+  animation: langEnter 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes langEnter {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--lang-shift, -26px) * -1));
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.lang-switch-out header,
+  html.lang-switch-out main,
+  html.lang-switch-out footer,
+  html.lang-switch-in header,
+  html.lang-switch-in main,
+  html.lang-switch-in footer {
+    transition: none;
+    animation: none;
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+/* Hero studio floor: perspective seams + robot-following reflection/shadow.
+   --robot-floor-x (percent) and --robot-floor-k (0..1 closeness) are
+   published by the robot overlay; defaults sit under the home slot. */
+.hero-floor {
+  --floor-home-x: 50%;
+}
+@media (min-width: 768px) {
+  .hero-floor { --floor-home-x: 74%; }
+  html[dir='rtl'] .hero-floor { --floor-home-x: 26%; }
+}
+.hero-floor-plane {
+  transform: perspective(620px) rotateX(63deg);
+  transform-origin: 50% 100%;
+  background:
+    repeating-linear-gradient(to right, rgba(255, 255, 255, 0.09) 0 1px, transparent 1px 120px),
+    repeating-linear-gradient(to top, rgba(255, 255, 255, 0.08) 0 1px, transparent 1px 74px),
+    linear-gradient(to top, rgba(148, 163, 184, 0.10), transparent 72%);
+  -webkit-mask-image: linear-gradient(to top, black 42%, transparent 96%);
+  mask-image: linear-gradient(to top, black 42%, transparent 96%);
+}
+.hero-floor-reflection {
+  left: var(--robot-floor-x, var(--floor-home-x));
+  transform: translateX(-50%) scaleX(calc(0.7 + var(--robot-floor-k, 0.8) * 0.5));
+  background: linear-gradient(to bottom, rgba(206, 255, 0, 0.10), rgba(255, 255, 255, 0.045) 38%, transparent 82%);
+  filter: blur(18px);
+  opacity: calc(0.35 + var(--robot-floor-k, 0.8) * 0.65);
+}
+.hero-floor-shadow {
+  left: var(--robot-floor-x, var(--floor-home-x));
+  transform: translateX(-50%) scaleX(calc(0.75 + var(--robot-floor-k, 0.8) * 0.45));
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0) 68%);
+  filter: blur(10px);
+  opacity: calc(0.3 + var(--robot-floor-k, 0.8) * 0.7);
 }

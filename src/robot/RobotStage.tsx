@@ -22,7 +22,7 @@ export interface RobotStageProps {
   autoVariations?: boolean;
   /** Hero: play the boot-up entrance on load (default true). */
   intro?: boolean;
-  /** Light trails / shockwaves / scan fan (default true). */
+  /** Light trails / scan fan (default true). */
   effects?: boolean;
   /** Advanced manually via `advance()` from @react-three/fiber (deterministic capture / tests). */
   manual?: boolean;

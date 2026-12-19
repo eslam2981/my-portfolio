@@ -9,10 +9,9 @@ import { createPortal } from 'react-dom';
  */
 import { Suspense, useEffect, useMemo, useRef, useState, type CSSProperties, type MutableRefObject } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { ACESFilmicToneMapping, Euler, Group, type Object3D, PMREMGenerator, PerspectiveCamera, SRGBColorSpace, Vector3 } from 'three';
+import { ACESFilmicToneMapping, Group, type Object3D, PMREMGenerator, PerspectiveCamera, SRGBColorSpace, Vector3 } from 'three';
 import { useRobot, DEFAULT_ROBOT_URL } from './useRobot';
 import { RoamBrain, type Anchors } from './roam';
-import { Laptop } from './laptop';
 import { setFxScale } from './fx';
 import { makeStudioEnvScene, setRobotFinish, type FinishName } from './materials';
 import { canRender3D, usePrefersReducedMotion } from './env';
@@ -142,12 +141,6 @@ function OverlayRobot(p: InnerProps) {
     mover.add(pivot);
   }, [mover, pivot, root]);
 
-  const laptop = useMemo(() => new Laptop(p.accent), [p.accent]);
-  useMemo(() => {
-    laptop.group.visible = false;
-    scene.add(laptop.group);
-  }, [laptop, scene]);
-  useEffect(() => () => laptop.dispose(), [laptop]);
   const brain = useMemo(() => {
     const wpp = () => (2 * CAM_Z * Math.tan((FOV * Math.PI) / 360)) / vpRef.current.h;
     const env = {
@@ -156,10 +149,6 @@ function OverlayRobot(p: InnerProps) {
         return out.set((x - vpRef.current.w / 2) * k, -(y - vpRef.current.h / 2) * k, lift);
       },
       size: () => sizeRef.current,
-      laptopPoint: (kind: 'key' | 'grip', side: 'L' | 'R', phase: number, out: Vector3) => {
-        if (!laptop.group.visible) return null;
-        return kind === 'key' ? laptop.keyPoints(side, phase, out) : laptop.gripPoint(side, out);
-      },
     };
     const b = new RoamBrain(env, { roam: p.roam, drag: p.drag, reducedMotion: p.reduced, accent: p.accent, home: p.home, contactHome: p.contactHome, textEffects: p.textEffects, lite: p.lite }, Vector3);
     b.attach(controller);
@@ -278,9 +267,8 @@ function OverlayRobot(p: InnerProps) {
     for (const k of Object.keys(anchorNodes) as (keyof Anchors)[]) a[k] = { x: 0, y: 0 };
     return a;
   }, [anchorNodes]);
-  const eul = useMemo(() => new Euler(0, 0, 0, 'YXZ'), []);
   const sleeping = useRef(false);
-  const lastKeys = useRef(0); // keystrokes already handed to the laptop (caret + key dip)
+  const floorRef = useRef<{ x?: number; k?: number }>({});
   useFrame((_, dt) => {
     const { w, h } = vpRef.current;
     const cam = camera as PerspectiveCamera;
@@ -295,31 +283,6 @@ function OverlayRobot(p: InnerProps) {
     mover.position.copy(brain ? tmp.set((out.x - w / 2) * k, -(out.y - h / 2) * k, 0) : tmp);
     pivot.scale.setScalar(s * (0.85 + 0.15 * out.alpha));
     pivot.rotation.set(out.rotX, out.rotY, out.rotZ, 'YXZ');
-    // laptop prop (world space, in front of the robot plane)
-    const L = out.laptop;
-    laptop.group.visible = L.visible && out.visible;
-    if (laptop.group.visible) {
-      laptop.group.position.set((L.x - w / 2) * k, -(L.y - h / 2) * k, L.z * s);
-      laptop.group.rotation.copy(eul.set(L.pitch, L.yaw, L.roll, 'YXZ'));
-      // typing zoom: the laptop leans in ~25% while the robot types, so the real code on its
-      // screen is genuinely readable instead of a distant blur (hands follow via keyPoints)
-      laptop.group.scale.setScalar(s * 1.4 * (1 + 0.25 * L.typing));
-      laptop.lightScale = s * 1.4 * (1 + 0.25 * L.typing);
-      laptop.setLid(L.lid);
-      laptop.setGlow(L.glow);
-      laptop.update(dt, L.typing);
-      // keystroke sync: each tap the brain fires advances the caret by one real character
-      // and dips the keycap under the striking finger — code appears exactly as typed
-      if (L.keys !== lastKeys.current) {
-        const n = L.keys - lastKeys.current;
-        lastKeys.current = L.keys;
-        if (n > 0) {
-          laptop.typeChars(n);
-          laptop.press(L.keySide ?? 'L');
-        }
-      }
-      laptop.group.updateMatrixWorld(true);
-    }
     controller.update(dt, { pointer: out.pointer, scrollProgress: out.scrollProgress, drive: out.drive });
     // project part anchors for per-part grabbing
     for (const kk of Object.keys(anchorNodes) as (keyof Anchors)[]) {
@@ -340,6 +303,18 @@ function OverlayRobot(p: InnerProps) {
       hit.style.width = `${b.w}px`;
       hit.style.height = `${b.h}px`;
     }
+    // publish the robot's floor position for the hero studio floor
+    // (reflection + contact shadow follow it); throttled by change
+    if (out.visible) {
+      const fx = Math.round((out.x / Math.max(1, w)) * 1000) / 10;
+      const fk = Math.round(Math.min(1, Math.max(0, out.y / Math.max(1, h))) * 100) / 100;
+      const rootEl = document.documentElement;
+      if (Math.abs(fx - (floorRef.current.x ?? -99)) > 0.4 || Math.abs(fk - (floorRef.current.k ?? -99)) > 0.04) {
+        floorRef.current = { x: fx, k: fk };
+        rootEl.style.setProperty('--robot-floor-x', `${fx}%`);
+        rootEl.style.setProperty('--robot-floor-k', String(fk));
+      }
+    }
     const sleep = !out.busy;
     if (sleep !== sleeping.current) {
       sleeping.current = sleep;
@@ -351,7 +326,7 @@ function OverlayRobot(p: InnerProps) {
 }
 
 export default function RobotOverlay(props: RobotOverlayProps) {
-  setRobotFinish(props.finish ?? 'titanium'); // must run before the model clone / laptop are built
+  setRobotFinish(props.finish ?? 'titanium'); // must run before the model clone is built
   const reduced = usePrefersReducedMotion();
   const vp = useViewport();
   const [can3D, setCan3D] = useState<boolean | null>(null);

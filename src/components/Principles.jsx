@@ -19,7 +19,7 @@ export default function Principles() {
       <div className="max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1536px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10">
         
         {/* Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-12 sm:mb-16 gap-4 sm:gap-6 text-start">
+        <div className="reveal flex flex-col lg:flex-row lg:items-end justify-between mb-12 sm:mb-16 gap-4 sm:gap-6 text-start">
           <div className="max-w-2xl xl:max-w-3xl">
             <div className="flex flex-wrap items-center gap-2 font-mono-code text-[11px] sm:text-xs text-[#CEFF00] mb-2 uppercase tracking-widest">
               <span>{t('prinKicker')}</span>
@@ -50,7 +50,7 @@ export default function Principles() {
             return (
               <div
                 key={p.number}
-                className={`p-3.5 sm:p-8 rounded-2xl border transition-all duration-300 cursor-pointer ${
+                className={`reveal p-3.5 sm:p-8 rounded-2xl border cursor-pointer ${
                   isExpanded
                     ? 'bg-[#121620] border-[#CEFF00]/40 shadow-[0_0_30px_rgba(206,255,0,0.08)]'
                     : 'bg-[#10131A] border-white/10 hover:border-white/20'

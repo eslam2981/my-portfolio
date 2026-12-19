@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { copy } from './copy';
 import { localizePortfolioData } from './localizePortfolioData';
 
@@ -41,9 +41,41 @@ export function LanguageProvider({ children }) {
     }
   }, [language]);
 
+  const switching = useRef(false);
+  /**
+   * Designed language switch: the page content (header, main, footer)
+   * glides out toward the old reading direction, the language and
+   * dir flip while it is faded, then it glides back in from the new
+   * direction — so RTL/LTR reads as a turn, not a jump. Transform and
+   * opacity only (no layout shift, no reload); the robot overlay is
+   * outside the animated subtrees and never restarts. Reduced motion
+   * switches instantly. Total ~0.5 s.
+   */
   const toggleLanguage = useCallback(() => {
-    setLanguage((current) => (current === 'ar' ? 'en' : 'ar'));
-  }, []);
+    if (switching.current) return;
+    const next = language === 'ar' ? 'en' : 'ar';
+    const root = document.documentElement;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setLanguage(next);
+      return;
+    }
+    switching.current = true;
+    root.dataset.langAnim = next === 'ar' ? 'to-ar' : 'to-en';
+    root.classList.add('lang-switch-out');
+    window.setTimeout(() => {
+      setLanguage(next);
+      // let the flipped layout paint once while still faded, then enter
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        root.classList.remove('lang-switch-out');
+        root.classList.add('lang-switch-in');
+        window.setTimeout(() => {
+          root.classList.remove('lang-switch-in');
+          delete root.dataset.langAnim;
+          switching.current = false;
+        }, 360);
+      }));
+    }, 190);
+  }, [language]);
 
   const value = useMemo(() => {
     const dictionary = copy[language];

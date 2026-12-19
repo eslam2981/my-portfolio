@@ -13,9 +13,9 @@
  *        - blinks (incl. doubles) + saccades, breathing chest glow
  *        - damped springs on antennas + arms driven by real head/body acceleration (react to everything)
  *   5. articulated hands (pose library + finger follow-through) and 2-bone arm IK for point / tap / frame
- *   6. FX (world space, all soft + additive): light ribbons, shock rings, volumetric scan beam, hover emitter
+ *   6. FX (world space, all soft + additive): light ribbons, volumetric scan beam, hover emitter
  */
-import { HoverFx, Ribbon, ScanBeam, ShockRing } from './fx';
+import { HoverFx, Ribbon, ScanBeam } from './fx';
 import { ArmIK, RobotHand, type HandPose } from './hands';
 import {
   AdditiveBlending,
@@ -43,7 +43,6 @@ export type RobotMode = 'hero' | 'contact';
 /** Calm acting variations (picked at random, weighted). */
 export const IDLE_VARIATIONS = [
   'notice',
-  'type_review',
   'stretch_arch',
   'shy_wave',
   'happy_spin',
@@ -82,9 +81,9 @@ export interface RobotControllerOptions {
   glow?: number;
   /** Lime accent (site accent). */
   accent?: string;
-  /** Light trails / shockwaves / scan beam / hover emitter. */
+  /** Light trails / scan beam / hover emitter. */
   effects?: boolean;
-  /** Parent for world-space effects (trails, shock rings, scan beam, hover emitter). Defaults to root.parent. */
+  /** Parent for world-space effects (trails, scan beam, hover emitter). Defaults to root.parent. */
   fxParent?: Object3D | null;
 }
 
@@ -108,7 +107,7 @@ export interface RobotDrive {
   loose?: number;
   /** Look weight multiplier (0 = keep the head straight, e.g. during flips). */
   look?: number;
-  /** Extra head pitch in degrees (+ = down), smoothed; e.g. looking down at the laptop screen. */
+  /** Extra head pitch in degrees (+ = down), smoothed. */
   headPitch?: number;
   /** Trail strength multiplier override (e.g. force trails during dashes). */
   trail?: number;
@@ -223,18 +222,11 @@ interface Trail {
   speed: number;
 }
 
-/** Clip-timed FX cues: shockwaves [time, size] and the scan-fan window [in0, in1, out0, out1]. */
+/** Clip-timed FX cues: the scan-fan window [in0, in1, out0, out1]. */
 interface Cues {
-  shock?: [number, number][];
   scan?: [number, number, number, number];
 }
 const CUES: Record<string, Cues> = {
-  intro_boot: { shock: [[1.36, 1.0]] },
-  boost_flip: { shock: [[0.98, 0.8], [2.31, 1.15]] },
-  orbit_spin: { shock: [[1.96, 0.75]] },
-  power_up: { shock: [[1.22, 1.2], [1.34, 0.8]] },
-  dash: { shock: [[0.72, 0.45], [1.96, 0.45]] },
-  contact_enter: { shock: [[1.43, 1.0]] },
   scan_sweep: { scan: [0.55, 0.85, 3.15, 3.45] },
   power_up_fist: {},
 };
@@ -285,7 +277,6 @@ export class RobotController {
   private handPrev = { L: new Vector3(), R: new Vector3(), vL: new Vector3(), vR: new Vector3(), ok: false };
   private scanBeam: ScanBeam | null = null;
   private hoverFx: HoverFx | null = null;
-  private shockRings: ShockRing[] = [];
   private fxParent: Object3D;
   private worldScale = 1;
   private heldK = 0;
@@ -477,15 +468,9 @@ export class RobotController {
       P.add(rib.mesh);
       this.trails.push({ src, rib, alpha, bodyOffset, last: null, speed: 0 });
     };
-    mk(() => this.body, 0.5, 0.04, 0.32, 0.36, true);
     mk(() => this.antTipL, 0.06, 0.01, 0.9, 0.3);
     mk(() => this.antTipR, 0.06, 0.01, 0.9, 0.3);
     mk(() => this.root.getObjectByName('IndexSeg2R') ?? null, 0.05, 0.008, 0.0, 0.5); // hand light pen (underline / circle)
-    for (let i = 0; i < 3; i++) {
-      const r = new ShockRing(accent);
-      P.add(r.mesh);
-      this.shockRings.push(r);
-    }
     this.scanBeam = new ScanBeam(accent);
     P.add(this.scanBeam.group);
     this.hoverFx = new HoverFx(accent);
@@ -561,7 +546,7 @@ export class RobotController {
   /** Random calm variation (weighted, never twice in a row). */
   randomVariation() {
     const pool: [RobotGesture, number][] = [
-      ['look_around', 2.6], ['notice', 2.4], ['curious_lean', 2.2], ['antenna_signal', 2.0], ['type_review', 2.0],
+      ['look_around', 2.6], ['notice', 2.4], ['curious_lean', 2.2], ['antenna_signal', 2.0],
       ['idea', 1.8], ['shy_wave', 1.4], ['stretch_arch', 1.3], ['happy_spin', 1.0],
     ];
     if (this.mode === 'contact') pool.push(['point_form', 2.4], ['nod', 1.0]);
@@ -781,10 +766,11 @@ export class RobotController {
     this.armSpr.Rz.v -= 90 * strength;
     this.blink.t = -1;
   }
-  /** Lime flare on the emitter + a soft shock ring (landing, recovery, tap). */
-  burst(size = 1) {
-    this.flare = Math.max(this.flare, 1);
-    this.fireShock(size);
+  /** Small emitter flare on landing / recovery / tap. No wide energy ring:
+   *  the reaction stays on the robot's own lights. */
+  burst(_size = 1) {
+    void _size;
+    this.flare = Math.max(this.flare, 0.55);
   }
 
   /** Default hand shapes per clip (the brain can override every frame). */
@@ -797,8 +783,6 @@ export class RobotController {
         return t > 0.45 && t < 2.8 ? ['fist', 'fist'] : ['claw', 'claw'];
       case 'idea':
         return t > 0.9 && t < 2.2 ? ['relax', 'point'] : ['relax', 'relax'];
-      case 'type_review':
-        return ['tap', 'tap'];
       case 'point_form':
         return ['point', 'relax'];
       case 'boost_flip':
@@ -877,7 +861,7 @@ export class RobotController {
    * wrist or fingertip ends up inside one after the clip + IK pose, the whole
    * arm is rotated about the shoulder just enough to rest on the surface.
    * This runs every frame, so clip gestures, IK reaches, typing and the
-   * laptop push all get the same surface-contact behaviour.
+   * every gesture gets the same surface-contact behaviour.
    */
   private resolveArmCollisions() {
     const parent = this.armL?.parent ?? this.armR?.parent;
@@ -1068,10 +1052,6 @@ export class RobotController {
         tg.antR += 2.2 * win(t, 1.0, 1.08, 1.6, 2.2);
         tg.iris += 1.0 * gauss(t, 1.1, 0.12);
         break;
-      case 'type_review':
-        tg.chest += 1.0 * (0.5 + 0.5 * Math.sin(t * 24)) * win(t, 0.7, 0.8, 2.3, 2.5);
-        tg.iris += 0.6 * gauss(t, 4.5, 0.15);
-        break;
       case 'happy_spin':
         tg.ring += 1.2 * gauss(t, 1.4, 0.6);
         break;
@@ -1102,8 +1082,8 @@ export class RobotController {
     }
     tg.iris += 0.6 * this.eyePop + 0.3 * this.close;
     this.flare = damp(this.flare, 0, 2.2, dt);
-    tg.ring += 2.2 * this.flare;
-    for (const m of this.jointMats) m.emissiveIntensity = (0.9 + 0.5 * this.heldK + 0.8 * this.flare) * (0.15 + 0.85 * this.bootGlow);
+    tg.ring += 0.9 * this.flare;
+    for (const m of this.jointMats) m.emissiveIntensity = (0.9 + 0.5 * this.heldK + 0.35 * this.flare) * (0.15 + 0.85 * this.bootGlow);
     if (p > 0) tg.ring += 2.0 * Math.min(1, p * 1.5);
     const boot = this.bootGlow;
     this.glow.forEach((part, key) => {
@@ -1115,14 +1095,6 @@ export class RobotController {
 
   private updateFx(dt: number, g: string, t: number, p: number, d: RobotDrive) {
     const cues = CUES[g];
-    if (cues?.shock)
-      for (const [ct, size] of cues.shock) {
-        const id = g + ct;
-        if (!this.firedCues.has(id) && t >= ct && this.prevActionTime <= ct + 0.05) {
-          this.firedCues.add(id);
-          this.fireShock(size);
-        }
-      }
     const ws = Math.max(1e-6, this.root.getWorldScale(this.v2).x);
     this.worldScale = ws;
     // fix 9: the FX live in the scene, so their visibility must follow the robot's OWN
@@ -1136,10 +1108,6 @@ export class RobotController {
       if (!anc.visible) { visible = false; break; }
       anc = anc.parent;
     }
-    for (const r of this.shockRings) r.update(dt, this.time);
-    // a shock ring fired just before the robot hides must not freeze mid-flight either
-    if (!visible) for (const r of this.shockRings) r.mesh.visible = false;
-    else for (const r of this.shockRings) if (r.t >= 0) r.mesh.visible = true;
 
     // ---- volumetric scan beam
     if (this.scanBeam) {
@@ -1201,16 +1169,6 @@ export class RobotController {
     }
   }
 
-  private fireShock(size: number) {
-    if (!this.shockRings.length) return;
-    const r = this.shockRings.find((x) => x.t < 0) ?? this.shockRings[0];
-    const pos = new Vector3();
-    (this.emitter ?? this.rig)?.getWorldPosition(pos);
-    pos.y -= 0.12 * this.worldScale;
-    r.mesh.position.copy(pos);
-    r.fire(size * this.worldScale * 0.9);
-  }
-
   dispose() {
     this.mixer.stopAllAction();
     this.mixer.uncacheRoot(this.root);
@@ -1222,10 +1180,6 @@ export class RobotController {
     for (const tr of this.trails) {
       tr.rib.mesh.removeFromParent();
       tr.rib.dispose();
-    }
-    for (const r of this.shockRings) {
-      r.mesh.removeFromParent();
-      r.dispose();
     }
     if (this.scanBeam) {
       this.scanBeam.group.removeFromParent();

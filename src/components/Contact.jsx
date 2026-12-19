@@ -113,7 +113,7 @@ export default function Contact() {
       <div className="max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1536px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10">
         
         {/* Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-12 sm:mb-16 gap-4 sm:gap-6 text-start">
+        <div className="reveal flex flex-col lg:flex-row lg:items-end justify-between mb-12 sm:mb-16 gap-4 sm:gap-6 text-start">
           <div className="max-w-2xl xl:max-w-3xl">
             <div className="flex flex-wrap items-center gap-2 font-mono-code text-[11px] sm:text-xs text-[#CEFF00] mb-2 uppercase tracking-widest">
               <span>{t('contactKicker')}</span>
@@ -136,7 +136,7 @@ export default function Contact() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 text-start items-start">
           
           {/* Contact info */}
-          <div className="lg:col-span-5 space-y-6">
+          <div className="reveal lg:col-span-5 space-y-6">
             <div className="rounded-3xl bg-[#10131A] border border-white/10 p-3.5 sm:p-8 space-y-5 sm:space-y-6 shadow-xl">
               <div>
                 <span className="font-mono-code text-xs text-[#CEFF00] uppercase tracking-wider block mb-2">
@@ -242,7 +242,7 @@ export default function Contact() {
           </div>
 
           {/* Contact form */}
-          <div className="lg:col-span-7 rounded-3xl bg-[#10131A] border border-white/10 p-3.5 sm:p-8 shadow-xl">
+          <div className="reveal lg:col-span-7 rounded-3xl bg-[#10131A] border border-white/10 p-3.5 sm:p-8 shadow-xl">
             <div className="mb-6 pb-4 border-b border-white/[0.08]">
               <h3 className="font-display-title text-lg sm:text-xl font-bold text-white mb-1">
                 {t('compose')}

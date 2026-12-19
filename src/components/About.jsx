@@ -108,7 +108,7 @@ export default function About() {
           <div className="space-y-6 lg:contents">
             
             {/* University */}
-            <div className="rounded-3xl bg-[#10131A] border border-white/10 p-4 sm:p-7 shadow-xl relative overflow-hidden">
+            <div className="reveal rounded-3xl bg-[#10131A] border border-white/10 p-4 sm:p-7 shadow-xl relative overflow-hidden">
               <div className="flex items-center justify-between pb-4 border-b border-white/[0.08] mb-4">
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#CEFF00]/10 border border-[#CEFF00]/30 text-[#CEFF00] flex items-center justify-center shrink-0">
@@ -147,7 +147,7 @@ export default function About() {
             </div>
 
             {/* Training tracks */}
-            <div className="rounded-3xl bg-[#10131A] border border-white/10 p-6 sm:p-7 shadow-xl space-y-4">
+            <div className="reveal rounded-3xl bg-[#10131A] border border-white/10 p-6 sm:p-7 shadow-xl space-y-4">
               <div className="flex items-center gap-3 pb-3 border-b border-white/[0.08]">
                 <div className="w-9 h-9 rounded-xl bg-blue-500/10 border border-blue-500/30 text-blue-400 flex items-center justify-center">
                   <Award className="w-4 h-4" />
@@ -189,6 +189,21 @@ export default function About() {
                 </div>
                 <p className="text-[11px] text-[#9BA3B4] leading-relaxed">
                   {t('routeText')}
+                </p>
+              </div>
+
+              {/* ECPC */}
+              <div className="p-3.5 rounded-xl bg-[#0A0C10] border border-white/[0.06] space-y-1">
+                <div className="flex flex-wrap items-center justify-between gap-1.5">
+                  <span className="text-xs font-bold text-white font-mono-code">
+                    {t('ecpcTitle')}
+                  </span>
+                  <span className="text-[10px] font-mono-code px-2 py-0.5 rounded bg-[#CEFF00]/10 text-[#CEFF00] whitespace-nowrap shrink-0">
+                    {t('ecpcBadge')}
+                  </span>
+                </div>
+                <p className="text-[11px] text-[#9BA3B4] leading-relaxed">
+                  {t('ecpcText')}
                 </p>
               </div>
 

@@ -38,7 +38,7 @@ export default function IntroScreen({ isOpen, onComplete }) {
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex flex-col justify-between p-4 sm:p-6 md:p-10 bg-[#07090E] text-[#F3F5F9] select-none overflow-y-auto transition-all duration-700 ease-[cubic-bezier(0.77,0,0.175,1)] ${
+      className={`fixed inset-0 z-50 flex flex-col justify-between p-4 sm:p-6 md:p-10 bg-[#07090E] text-[#F3F5F9] select-none overflow-y-auto transition-all duration-350 ease-[cubic-bezier(0.77,0,0.175,1)] ${
         isExiting
           ? '-translate-y-full opacity-0 pointer-events-none'
           : 'translate-y-0 opacity-100'

@@ -21,7 +21,7 @@ export default function Capabilities() {
       <div className="max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1536px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10">
         
         {/* Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-12 sm:mb-16 gap-4 sm:gap-6 text-start">
+        <div className="reveal flex flex-col lg:flex-row lg:items-end justify-between mb-12 sm:mb-16 gap-4 sm:gap-6 text-start">
           <div className="max-w-2xl xl:max-w-3xl">
             <div className="flex flex-wrap items-center gap-2 font-mono-code text-[11px] sm:text-xs text-[#CEFF00] mb-2 uppercase tracking-widest">
               <span>{t('capKicker')}</span>
@@ -80,7 +80,7 @@ export default function Capabilities() {
             return (
             <div
               key={group.category}
-              className="p-3.5 sm:p-8 rounded-2xl bg-[#10131A] border border-white/10 hover:border-white/20 transition-all shadow-xl flex flex-col justify-between animate-smooth-in"
+              className="reveal p-3.5 sm:p-8 rounded-2xl bg-[#10131A] border border-white/10 hover:border-white/20 shadow-xl flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center gap-3 mb-3">
