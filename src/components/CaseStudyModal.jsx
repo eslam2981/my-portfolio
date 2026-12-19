@@ -29,11 +29,14 @@ export default function CaseStudyModal({ project, isOpen, onClose }) {
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden';
+      document.documentElement.style.overflow = 'hidden';
     } else {
       document.body.style.overflow = 'unset';
+      document.documentElement.style.overflow = 'unset';
     }
     return () => {
       document.body.style.overflow = 'unset';
+      document.documentElement.style.overflow = 'unset';
     };
   }, [isOpen]);
 
@@ -45,10 +48,10 @@ export default function CaseStudyModal({ project, isOpen, onClose }) {
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-6 md:p-10 overflow-y-auto transition-all duration-200 ease-out ${
+      className={`fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 overflow-hidden transition-all duration-200 ease-out ${
         isClosing
           ? 'opacity-0 backdrop-blur-none bg-[#0A0C10]/0 pointer-events-none'
-          : 'opacity-100 backdrop-blur-md bg-[#0A0C10]/85'
+          : 'opacity-100 backdrop-blur-sm bg-[#0A0C10]/90'
       }`}
       ref={dialogRef}
       tabIndex={-1}
@@ -61,7 +64,7 @@ export default function CaseStudyModal({ project, isOpen, onClose }) {
 
       {/* Dialog card */}
       <div
-        className={`relative w-full max-w-4xl max-h-[92vh] flex flex-col rounded-2xl bg-[#10131A] border border-white/15 shadow-2xl z-10 overflow-hidden text-start transition-all duration-200 ${
+        className={`case-modal-card relative w-full min-w-0 max-w-4xl max-h-[calc(100dvh-1rem)] sm:max-h-[calc(100dvh-2rem)] flex flex-col rounded-2xl bg-[#10131A] border border-white/15 shadow-2xl z-10 overflow-hidden text-start transition-all duration-200 ${
           isClosing
             ? 'opacity-0 scale-95 translate-y-3 ease-in'
             : 'opacity-100 scale-100 translate-y-0 ease-out animate-scale-in'
@@ -69,7 +72,7 @@ export default function CaseStudyModal({ project, isOpen, onClose }) {
       >
         
         {/* Header */}
-        <div className="p-3.5 sm:p-6 border-b border-white/10 flex items-start justify-between gap-3 sm:gap-4 bg-[#161A23]">
+        <div className="case-modal-head p-3 sm:p-6 border-b border-white/10 flex items-start justify-between gap-3 sm:gap-4 bg-[#161A23]">
           <div className="min-w-0">
             <div className="flex items-center gap-2 mb-1.5 font-mono-code text-[11px] sm:text-xs text-[#CEFF00]">
               <span>{t('modalProject')} {project.index} //</span>
@@ -94,7 +97,7 @@ export default function CaseStudyModal({ project, isOpen, onClose }) {
         </div>
 
         {/* Tabs */}
-        <div className="px-3 sm:px-6 py-2 border-b border-white/[0.08] bg-[#0A0C10] flex items-center gap-1.5 sm:gap-2 overflow-x-auto">
+        <div className="case-modal-tabs px-2 sm:px-6 py-2 border-b border-white/[0.08] bg-[#0A0C10] flex items-center gap-1 sm:gap-2 overflow-hidden">
           {[
             { id: 'overview', label: t('tabOverview') },
             { id: 'architecture', label: t('tabArchitecture') },
@@ -105,7 +108,7 @@ export default function CaseStudyModal({ project, isOpen, onClose }) {
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`px-2.5 sm:px-3 py-1.5 rounded-md text-[11px] sm:text-xs font-mono-code transition-all whitespace-nowrap ${
+              className={`px-1.5 sm:px-3 py-1.5 rounded-md text-[10px] sm:text-xs font-mono-code transition-all whitespace-nowrap ${
                 activeTab === tab.id
                   ? 'bg-[#1E2330] text-[#CEFF00] font-semibold border border-white/10'
                   : 'text-[#9BA3B4] hover:text-white hover:bg-white/5'
@@ -117,11 +120,11 @@ export default function CaseStudyModal({ project, isOpen, onClose }) {
         </div>
 
         {/* Body */}
-        <div className="p-3.5 sm:p-6 overflow-y-auto space-y-5 sm:space-y-6 flex-1 text-xs sm:text-sm text-[#F3F5F9]">
+        <div className="case-modal-body p-3 sm:p-6 overflow-hidden min-h-0 space-y-4 sm:space-y-6 flex-1 text-xs sm:text-sm text-[#F3F5F9]">
           
           {/* Tab: Overview */}
           {activeTab === 'overview' && (
-            <div key="overview" className="space-y-6 animate-smooth-in">
+            <div key="overview" className="space-y-3.5 sm:space-y-6 animate-smooth-in">
               <div>
                 <h3 className="font-mono-code text-xs uppercase tracking-wider text-[#CEFF00] mb-2">
                   {t('executiveSummary')}
@@ -131,7 +134,7 @@ export default function CaseStudyModal({ project, isOpen, onClose }) {
                 </p>
               </div>
 
-              <div className="p-4 rounded-xl bg-[#0A0C10] border border-white/10 space-y-2">
+              <div className="p-3 sm:p-4 rounded-xl bg-[#0A0C10] border border-white/10 space-y-1.5 sm:space-y-2">
                 <h3 className="font-mono-code text-xs uppercase tracking-wider text-white flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 text-[#CEFF00]" />
                   {t('problemMotivation')}
@@ -151,9 +154,9 @@ export default function CaseStudyModal({ project, isOpen, onClose }) {
               </div>
 
               {/* Metrics */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+              <div className="grid grid-cols-3 gap-2 sm:gap-3 pt-1 sm:pt-2">
                 {caseStudy.metrics?.map((m, idx) => (
-                  <div key={idx} className="p-3 rounded-lg bg-[#161A23] border border-white/[0.08]">
+                  <div key={idx} className="p-2 sm:p-3 rounded-lg bg-[#161A23] border border-white/[0.08] min-w-0">
                     <span className="text-[11px] font-mono-code text-[#8E96A7] block">{m.label}</span>
                     <span className="text-white font-bold text-sm block mt-0.5">{m.value}</span>
                   </div>
@@ -164,14 +167,14 @@ export default function CaseStudyModal({ project, isOpen, onClose }) {
 
           {/* Tab: Architecture */}
           {activeTab === 'architecture' && (
-            <div key="architecture" className="space-y-6 animate-smooth-in">
+            <div key="architecture" className="space-y-3.5 sm:space-y-6 animate-smooth-in">
               <div>
                 <h3 className="font-mono-code text-xs uppercase tracking-wider text-[#CEFF00] mb-3">
                   {t('techChoices')}
                 </h3>
-                <div className="space-y-3">
+                <div className="case-modal-tech space-y-3">
                   {caseStudy.techDecisions?.map((item, idx) => (
-                    <div key={idx} className="p-4 rounded-xl bg-[#0A0C10] border border-white/10 space-y-1">
+                    <div key={idx} className="p-3 sm:p-4 rounded-xl bg-[#0A0C10] border border-white/10 space-y-1">
                       <div className="flex items-center gap-2 text-white font-semibold text-sm">
                         <Cpu className="w-4 h-4 text-[#CEFF00]" />
                         <span>{item.tech}</span>
@@ -188,7 +191,7 @@ export default function CaseStudyModal({ project, isOpen, onClose }) {
                 <h3 className="font-mono-code text-xs uppercase tracking-wider text-[#CEFF00] mb-2">
                   {t('featureHighlights')}
                 </h3>
-                <ul className="space-y-2">
+                <ul className="case-modal-highlights space-y-2">
                   {project.highlights?.map((h, idx) => (
                     <li key={idx} className="flex items-start gap-2.5 text-xs text-[#9BA3B4]">
                       <CheckCircle2 className="w-4 h-4 text-[#10B981] shrink-0 mt-0.5" />
@@ -207,7 +210,7 @@ export default function CaseStudyModal({ project, isOpen, onClose }) {
                 {t('roadblocks')}
               </h3>
               {caseStudy.challenges?.map((item, idx) => (
-                <div key={idx} className="p-4 rounded-xl bg-[#0A0C10] border border-white/10 space-y-2">
+                <div key={idx} className="p-3 sm:p-4 rounded-xl bg-[#0A0C10] border border-white/10 space-y-1.5 sm:space-y-2">
                   <div className="flex items-center gap-2 text-sm font-semibold text-white">
                     <span className="w-5 h-5 rounded-full bg-red-500/10 border border-red-500/30 text-red-400 font-mono-code text-xs flex items-center justify-center">!</span>
                     <span>{t('challenge')} {item.challenge}</span>
@@ -225,8 +228,8 @@ export default function CaseStudyModal({ project, isOpen, onClose }) {
 
           {/* Tab: Status */}
           {activeTab === 'status' && (
-            <div key="status" className="space-y-6 animate-smooth-in">
-              <div className="p-4 rounded-xl bg-[#161A23] border border-white/10 flex items-start gap-3">
+            <div key="status" className="space-y-3.5 sm:space-y-6 animate-smooth-in">
+              <div className="p-3 sm:p-4 rounded-xl bg-[#161A23] border border-white/10 flex items-start gap-3">
                 <ShieldCheck className="w-5 h-5 text-[#10B981] shrink-0 mt-0.5" />
                 <div>
                   <h4 className="text-sm font-bold text-white mb-1">
@@ -276,7 +279,7 @@ export default function CaseStudyModal({ project, isOpen, onClose }) {
         </div>
 
         {/* Footer */}
-        <div className="p-3 sm:p-4 border-t border-white/10 bg-[#161A23] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs font-mono-code text-[#9BA3B4]">
+        <div className="case-modal-foot p-2.5 sm:p-4 border-t border-white/10 bg-[#161A23] flex flex-row items-center justify-between gap-3 text-xs font-mono-code text-[#9BA3B4]">
           <span className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-[#10B981] shrink-0"></span>
             <span className="truncate">{project.status}</span>
@@ -284,7 +287,7 @@ export default function CaseStudyModal({ project, isOpen, onClose }) {
           <button
             type="button"
             onClick={handleClose}
-            className="w-full sm:w-auto px-4 py-2 rounded-md bg-[#0A0C10] border border-white/10 text-white hover:text-[#CEFF00] hover:border-[#CEFF00]/40 transition-colors text-center cursor-pointer"
+            className="shrink-0 px-3 sm:px-4 py-1.5 sm:py-2 rounded-md bg-[#0A0C10] border border-white/10 text-white hover:text-[#CEFF00] hover:border-[#CEFF00]/40 transition-colors text-center cursor-pointer"
           >
             {t('closeWindow')}
           </button>
