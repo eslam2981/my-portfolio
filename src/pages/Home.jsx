@@ -67,6 +67,17 @@ function useScrollReveal() {
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => {
+          if (e.target.hasAttribute('data-reveal-once')) {
+            // Interactive cards (the Principles accordion) reveal once
+            // on scroll, then the entrance engine lets go for good:
+            // opening one grows it past the threshold, and re-arming
+            // would fade the open card out from under the reader.
+            if (e.isIntersecting) {
+              e.target.classList.add('is-in');
+              io.unobserve(e.target);
+            }
+            return;
+          }
           // toggle, not once: leaving the viewport re-arms the entrance
           // so scrolling back up animates too
           e.target.classList.toggle('is-in', e.isIntersecting);

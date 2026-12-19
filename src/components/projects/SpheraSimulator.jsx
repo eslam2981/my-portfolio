@@ -131,7 +131,7 @@ export default function SpheraSimulator() {
               value={newCommentText}
               onChange={(e) => setNewCommentText(e.target.value)}
               placeholder={t('commentPlaceholder')}
-              className="flex-1 px-3 py-1.5 rounded-lg bg-[#0A0C10] border border-white/10 text-xs text-white placeholder-[#8E96A7] focus:outline-none focus:border-[#CEFF00]"
+              className="flex-1 min-w-0 px-3 py-1.5 rounded-lg bg-[#0A0C10] border border-white/10 text-base sm:text-xs text-white placeholder-[#8E96A7] focus:outline-none focus:border-[#CEFF00]"
             />
             <button
               type="submit"

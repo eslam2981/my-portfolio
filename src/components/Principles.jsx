@@ -48,9 +48,13 @@ export default function Principles() {
             const isExpanded = expandedIndex === idx;
 
             return (
+              /* The scroll entrance lives on this static wrapper, never on
+                 the card itself: opening a card re-renders it with a new
+                 className, which would wipe the engine's is-in class and
+                 fade the open card out. Open/close stays the card's own. */
+              <div key={p.number} data-reveal-once className="reveal">
               <div
-                key={p.number}
-                className={`reveal p-3.5 sm:p-8 rounded-2xl border cursor-pointer ${
+                className={`p-3.5 sm:p-8 rounded-2xl border cursor-pointer ${
                   isExpanded
                     ? 'bg-[#121620] border-[#CEFF00]/40 shadow-[0_0_30px_rgba(206,255,0,0.08)]'
                     : 'bg-[#10131A] border-white/10 hover:border-white/20'
@@ -102,6 +106,7 @@ export default function Principles() {
                     </div>
                   </div>
                 </div>
+              </div>
               </div>
             );
           })}

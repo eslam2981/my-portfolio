@@ -22,6 +22,9 @@
     background-color: #0A0C10;
     color: #F3F5F9;
     overflow-x: hidden;
+    /* clip (not hidden) as the last line of defence: it never creates a
+       scroll container, so nothing can pan the page sideways on iOS */
+    overflow-x: clip;
     max-width: 100vw;
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
@@ -29,6 +32,7 @@
 
   body {
     overflow-x: hidden;
+    overflow-x: clip;
     max-width: 100vw;
     width: 100%;
     margin: 0;
@@ -42,6 +46,15 @@
   button, a, .whitespace-nowrap {
     word-break: normal;
     overflow-wrap: normal;
+  }
+
+  /* iOS Safari auto-zooms the page when a focused field's font is
+     under 16px, which shoves the layout sideways. Every field on
+     phones is at least 16px; desktop keeps its designed sizes. */
+  @media (max-width: 767px) {
+    input, textarea, select {
+      font-size: 16px !important;
+    }
   }
 
   img, svg, video, canvas, audio, iframe, embed, object {
@@ -240,25 +253,47 @@ html[data-scroll-dir='up'] .reveal,
 html[data-scroll-dir='up'] section h2 {
   --rdir: -1;
 }
-/* side entries are logical: "start" is left in LTR, right in RTL */
-html.reveal-ready [data-reveal-variant='start'] { --rx: -44px; --ry: 10px; }
-html.reveal-ready [data-reveal-variant='end'] { --rx: 44px; --ry: 10px; }
-html[dir='rtl'].reveal-ready [data-reveal-variant='start'] { --rx: 44px; }
-html[dir='rtl'].reveal-ready [data-reveal-variant='end'] { --rx: -44px; }
-html.reveal-ready [data-reveal-variant='rise'] { --rx: 0px; --ry: 34px; }
+/* Side entries are logical: "start" is left in LTR, right in RTL.
+   The sideways travel is capped at the section container's inline
+   padding (px-3 / sm:px-6 / lg:px-8 / xl:px-10), so a full-width
+   card in its hidden state lands exactly on the viewport edge and
+   never past it — the entrance can never widen the page. */
+html.reveal-ready [data-reveal-variant='start'] { --rx: -12px; --ry: 10px; }
+html.reveal-ready [data-reveal-variant='end'] { --rx: 12px; --ry: 10px; }
+html[dir='rtl'].reveal-ready [data-reveal-variant='start'] { --rx: 12px; }
+html[dir='rtl'].reveal-ready [data-reveal-variant='end'] { --rx: -12px; }
+html.reveal-ready [data-reveal-variant='rise'] { --rx: 0px; --ry: 22px; }
 html.reveal-ready [data-reveal-variant='scale'] { --rx: 0px; --ry: 18px; --rs: 0.965; }
+@media (min-width: 640px) {
+  html.reveal-ready [data-reveal-variant='start'] { --rx: -24px; }
+  html.reveal-ready [data-reveal-variant='end'] { --rx: 24px; }
+  html[dir='rtl'].reveal-ready [data-reveal-variant='start'] { --rx: 24px; }
+  html[dir='rtl'].reveal-ready [data-reveal-variant='end'] { --rx: -24px; }
+  html.reveal-ready [data-reveal-variant='rise'] { --ry: 34px; }
+}
+@media (min-width: 1024px) {
+  html.reveal-ready [data-reveal-variant='start'] { --rx: -32px; }
+  html.reveal-ready [data-reveal-variant='end'] { --rx: 32px; }
+  html[dir='rtl'].reveal-ready [data-reveal-variant='start'] { --rx: 32px; }
+  html[dir='rtl'].reveal-ready [data-reveal-variant='end'] { --rx: -32px; }
+}
+@media (min-width: 1280px) {
+  html.reveal-ready [data-reveal-variant='start'] { --rx: -40px; }
+  html.reveal-ready [data-reveal-variant='end'] { --rx: 40px; }
+  html[dir='rtl'].reveal-ready [data-reveal-variant='start'] { --rx: 40px; }
+  html[dir='rtl'].reveal-ready [data-reveal-variant='end'] { --rx: -40px; }
+}
 html.reveal-ready .reveal.is-in,
 html.reveal-ready section h2.is-in {
   opacity: 1;
   transform: none;
 }
-@media (max-width: 640px) {
-  /* gentler travel on phones: same language, smaller steps */
-  html.reveal-ready [data-reveal-variant='start'] { --rx: -22px; }
-  html.reveal-ready [data-reveal-variant='end'] { --rx: 22px; }
-  html[dir='rtl'].reveal-ready [data-reveal-variant='start'] { --rx: 22px; }
-  html[dir='rtl'].reveal-ready [data-reveal-variant='end'] { --rx: -22px; }
-  html.reveal-ready [data-reveal-variant='rise'] { --ry: 22px; }
+/* A heading inside a revealing header rides its parent's entrance;
+   giving it its own offset too would double the sideways travel */
+html.reveal-ready .reveal h2 {
+  opacity: 1;
+  transform: none;
+  transition: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .reveal,

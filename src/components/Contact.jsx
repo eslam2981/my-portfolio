@@ -282,7 +282,7 @@ export default function Contact() {
                     aria-invalid={!!errors.name}
                     aria-describedby={errors.name ? 'name-error' : undefined}
                     placeholder={t('namePlaceholder')}
-                    className={`w-full px-4 py-2.5 rounded-xl bg-[#0A0C10] border text-xs sm:text-sm text-white placeholder-[#8E96A7] focus:outline-none focus:border-[#CEFF00] transition-colors ${
+                    className={`w-full px-4 py-2.5 rounded-xl bg-[#0A0C10] border text-base sm:text-sm text-white placeholder-[#8E96A7] focus:outline-none focus:border-[#CEFF00] transition-colors ${
                       errors.name ? 'border-red-500/80' : 'border-white/10'
                     }`}
                   />
@@ -310,7 +310,7 @@ export default function Contact() {
                     aria-invalid={!!errors.email}
                     aria-describedby={errors.email ? 'email-error' : undefined}
                     placeholder="sarah@example.com"
-                    className={`w-full px-4 py-2.5 rounded-xl bg-[#0A0C10] border text-xs sm:text-sm text-white placeholder-[#8E96A7] focus:outline-none focus:border-[#CEFF00] transition-colors ${
+                    className={`w-full px-4 py-2.5 rounded-xl bg-[#0A0C10] border text-base sm:text-sm text-white placeholder-[#8E96A7] focus:outline-none focus:border-[#CEFF00] transition-colors ${
                       errors.email ? 'border-red-500/80' : 'border-white/10'
                     }`}
                   />
@@ -334,7 +334,7 @@ export default function Contact() {
                   value={formData.subject}
                   onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
                   placeholder={t('subjectPlaceholder')}
-                  className="w-full px-4 py-2.5 rounded-xl bg-[#0A0C10] border border-white/10 text-xs sm:text-sm text-white placeholder-[#8E96A7] focus:outline-none focus:border-[#CEFF00] transition-colors"
+                  className="w-full px-4 py-2.5 rounded-xl bg-[#0A0C10] border border-white/10 text-base sm:text-sm text-white placeholder-[#8E96A7] focus:outline-none focus:border-[#CEFF00] transition-colors"
                 />
               </div>
 
@@ -359,7 +359,7 @@ export default function Contact() {
                   aria-invalid={!!errors.message}
                   aria-describedby={errors.message ? 'message-error' : undefined}
                   placeholder={t('messagePlaceholder')}
-                  className={`w-full px-4 py-2.5 rounded-xl bg-[#0A0C10] border text-xs sm:text-sm text-white placeholder-[#8E96A7] focus:outline-none focus:border-[#CEFF00] transition-colors resize-y ${
+                  className={`w-full px-4 py-2.5 rounded-xl bg-[#0A0C10] border text-base sm:text-sm text-white placeholder-[#8E96A7] focus:outline-none focus:border-[#CEFF00] transition-colors resize-y ${
                     errors.message ? 'border-red-500/80' : 'border-white/10'
                   }`}
                 />

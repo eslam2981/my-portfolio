@@ -79,7 +79,7 @@ export default function Hero() {
             </p>
 
             {/* Location & time */}
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] sm:text-xs font-mono-code text-[#9BA3B4] py-2.5 border-y border-white/[0.06]">
+            <div className="flex w-fit max-w-full flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] sm:text-xs font-mono-code text-[#9BA3B4] px-3.5 py-2.5 rounded-full border border-white/[0.08] bg-white/[0.02]">
               <div className="flex items-center gap-1.5">
                 <Globe className="w-3.5 h-3.5 text-[#CEFF00] shrink-0" aria-hidden="true" />
                 <span>{t('alexandriaEgypt')}</span>
