@@ -115,7 +115,7 @@ export const copy = {
     closeNav: 'إغلاق التنقل', availableRoles: 'متاح لوظائف تطوير الواجهات', replayOpening: 'إعادة تشغيل المقدمة', contactMe: 'تواصل معي',
     switchLanguage: 'التبديل إلى الإنجليزية', languageName: 'EN',
     heroAria: 'المقدمة', frontendEngineer: 'مطوّر واجهات أمامية', creativeFrontend: 'مطوّر واجهات أمامية',
-    reactDsa: '⁦React 19⁩ · هياكل بيانات', reactProblem: '⁦React 19⁩ · حل مسائل',
+    reactDsa: '⁦React 19⁩ · هياكل بيانات', reactProblem: '⁦React 19⁩',
     headlineOne: 'واجهات مبنية بعناية.', headlineTwo: 'كود نظيف يسهل تطويره.',
     heroMobile: 'أنا {name}، مطوّر واجهات أمامية. أعمل بـ ⁦React 19⁩ و⁦TypeScript⁩ و⁦TanStack⁩ ⁦Query⁩.',
     heroDesktop: 'أنا {name}، مطوّر واجهات أمامية وطالب في كلية الحوسبة وعلوم البيانات بجامعة الإسكندرية. أبني بـ ⁦React 19⁩ و⁦TypeScript⁩ و⁦TanStack⁩ ⁦Query⁩، وحللت أكثر من 200 مسألة خوارزميات على ⁦Codeforces⁩ و⁦LeetCode⁩.',

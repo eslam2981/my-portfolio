@@ -4,6 +4,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import type { Object3D } from 'three';
 import { RobotController, type RobotControllerOptions } from './robotController';
 import { tuneMaterials } from './materials';
+import { enhanceArms } from './arms';
 
 export const DEFAULT_ROBOT_URL = '/models/eslam-robot.glb';
 
@@ -47,7 +48,7 @@ export function useRobot(url: string, options: RobotControllerOptions & { physic
   const gltf = use(loadRobot(url));
   const root = useMemo<Object3D>(() => {
     const r = gltf.scene.clone(true);
-    tuneMaterials(r, options.physicalMaterials ?? true);
+    enhanceArms(r, tuneMaterials(r, options.physicalMaterials ?? true));
     return r;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gltf.scene]);
