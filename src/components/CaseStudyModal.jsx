@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { X, CheckCircle2, AlertCircle, Cpu, ShieldCheck } from 'lucide-react';
 import { GithubIcon } from './Icons';
-import { useEscapeKey } from '../hooks';
+import { useEscapeKey, useDialogFocus } from '../hooks';
 import { useLanguage } from '../i18n/useLanguage';
 
 export default function CaseStudyModal({ project, isOpen, onClose }) {
@@ -21,6 +21,9 @@ export default function CaseStudyModal({ project, isOpen, onClose }) {
 
   // Close on Escape
   useEscapeKey(handleClose, isOpen && !isClosing);
+
+  // Focus trap + inert background + focus return to the trigger
+  const dialogRef = useDialogFocus(isOpen);
 
   // Prevent background scroll
   useEffect(() => {
@@ -47,6 +50,8 @@ export default function CaseStudyModal({ project, isOpen, onClose }) {
           ? 'opacity-0 backdrop-blur-none bg-[#0A0C10]/0 pointer-events-none'
           : 'opacity-100 backdrop-blur-md bg-[#0A0C10]/85'
       }`}
+      ref={dialogRef}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-labelledby="case-study-title"

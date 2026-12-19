@@ -181,7 +181,7 @@ function OverlayRobot(p: InnerProps) {
     let twistA: number | null = null;
     let downAt = 0, downX = 0, downY = 0, moved = false;
     const down = (e: PointerEvent) => {
-      if (!p.drag) return;
+      if (!p.drag || brain.currentZone !== 'hero') return;
       e.preventDefault();
       hit.setPointerCapture(e.pointerId);
       if (e.pointerType === 'touch') touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -328,7 +328,8 @@ function OverlayRobot(p: InnerProps) {
     const hit = p.hitRef.current;
     if (hit) {
       const b = brain.robotBox;
-      const display = out.visible && p.drag ? 'block' : 'none';
+      // Dragging is gated to the hero: below it the hit box never intercepts input.
+      const display = out.visible && p.drag && brain.currentZone === 'hero' ? 'block' : 'none';
       if (hitSize.current.display !== display) {
         hitSize.current.display = display;
         hit.style.display = display;
@@ -449,7 +450,7 @@ export default function RobotOverlay(props: RobotOverlayProps) {
       : 'opacity 360ms ease-out, transform 360ms cubic-bezier(0.16, 1, 0.3, 1)',
   };
   if (can3D === null) return null;
-  if (!can3D || reduced) {
+  if (!can3D || reduced || vp.w < 768) {
     // static fallback (weak devices, data saver, prefers-reduced-motion): the still image sits in the hero's
     // visible home slot and scrolls with the page (never floats over other sections)
     return <StaticRobotReady src={props.fallbackUrl ?? '/images/eslam-robot-fallback.png'} onReady={props.onReady} />;

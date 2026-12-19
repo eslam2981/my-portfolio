@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Menu, X, ArrowUpRight, Sparkles, Globe } from 'lucide-react';
 import { useLanguage } from '../i18n/useLanguage';
-import { useScrollSpy, useEscapeKey } from '../hooks';
+import { useScrollSpy, useEscapeKey, useDialogFocus } from '../hooks';
 
 export default function Header({ onReplayIntro }) {
   const { t, data: portfolioData, toggleLanguage } = useLanguage();
@@ -35,6 +35,9 @@ export default function Header({ onReplayIntro }) {
 
   // Close on Escape
   useEscapeKey(handleCloseMobileMenu, mobileMenuOpen && !isClosingMobileMenu);
+
+  // Focus trap + inert background + focus return to the menu button
+  const mobileDialogRef = useDialogFocus(mobileMenuOpen);
 
   // Prevent background scroll
   useEffect(() => {
@@ -194,6 +197,8 @@ export default function Header({ onReplayIntro }) {
       {/* Mobile drawer */}
       {(mobileMenuOpen || isClosingMobileMenu) && (
         <div
+          ref={mobileDialogRef}
+          tabIndex={-1}
           id="mobile-nav-dialog"
           role="dialog"
           aria-modal="true"

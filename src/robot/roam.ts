@@ -843,11 +843,15 @@ export class RoamBrain {
   /* ------------------------------------------------------------------ user input */
   hitTest(x: number, y: number) {
     const s = this.env.size();
-    return this.visible && Math.abs(x - this.pos.x) < s * 0.36 && y > this.pos.y - s * 0.62 && y < this.pos.y + s * 0.42;
+    return this.visible && Math.abs(x - this.pos.x) < s * 0.28 && y > this.pos.y - s * 0.58 && y < this.pos.y + s * 0.38;
   }
   get robotBox() {
     const s = this.env.size();
-    return { x: this.pos.x - s * 0.36, y: this.pos.y - s * 0.62, w: s * 0.72, h: s * 1.04, visible: this.visible };
+    return { x: this.pos.x - s * 0.28, y: this.pos.y - s * 0.58, w: s * 0.56, h: s * 0.96, visible: this.visible };
+  }
+  /** Name of the zone the robot currently lives in ('hero', 'contact', …). */
+  get currentZone() {
+    return this.zoneName;
   }
   setAnchors(a: Anchors) {
     this.anchors = a;
