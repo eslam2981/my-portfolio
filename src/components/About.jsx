@@ -1,5 +1,6 @@
 import { Award, CheckCircle, GraduationCap, Code2, Trophy } from 'lucide-react';
 import { useLanguage } from '../i18n/useLanguage';
+import ScrollScrubText from './ScrollScrubText';
 import portrait from '../assets/eslam-portrait.jpg?format=webp&w=800&quality=82';
 
 export default function About() {
@@ -42,9 +43,10 @@ export default function About() {
           
           {/* Bio */}
           <div className="lg:col-span-7 reveal space-y-5 sm:space-y-6 text-[#9BA3B4] leading-relaxed text-sm sm:text-base">
-            <p className="font-display-title text-base sm:text-2xl text-white font-semibold leading-snug break-words">
-              "{portfolioData.about.lead}"
-            </p>
+            <ScrollScrubText
+              text={`"${portfolioData.about.lead}"`}
+              className="font-display-title text-base sm:text-2xl text-white font-semibold leading-snug break-words"
+            />
 
             {portfolioData.about.paragraphs.map((p, idx) => (
               <p key={idx} className="text-xs sm:text-base">
