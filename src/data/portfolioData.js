@@ -222,7 +222,7 @@ export const portfolioData = {
       id: "lens-studio", index: "05", name: "Lens Studio (Adasa Blog)", year: "2026", badge: "Photography blog",
       tagline: "An Arabic photography blog, right-to-left, with search and filters",
       category: "Frontend web app",
-      technologies: ["React 18", "Vite", "Tailwind CSS", "React Router DOM"],
+      technologies: ["React 19", "Vite", "Tailwind CSS", "React Router DOM"],
       status: "Live on Vercel", statusType: "live",
       description: "An Arabic photography blog in React and Tailwind CSS: dark theme, full right-to-left layout, search, category filters, grid or list view, pagination, a page for every article, and a custom 404.",
       highlights: ["Arabic throughout, right-to-left, dark theme", "Search and category filters, grid or list view", "Pagination and a route for every article"],

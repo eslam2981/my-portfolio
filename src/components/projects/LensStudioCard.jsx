@@ -29,7 +29,7 @@ export default function LensStudioCard({ onOpenCaseStudy, image }) {
         </p>
 
         <div className="flex flex-wrap gap-2 pt-1">
-          {['React 18', 'Vite', 'Tailwind CSS', 'React Router DOM', 'Vercel'].map(t => (
+          {['React 19', 'Vite', 'Tailwind CSS', 'React Router DOM', 'Vercel'].map(t => (
             <span key={t} className="px-2.5 py-1 rounded bg-[#0A0C10] text-[11px] font-mono-code text-[#9BA3B4] border border-white/[0.08]">
               {t}
             </span>
