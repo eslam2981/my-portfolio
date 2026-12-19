@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowDown, ArrowUpRight, CheckCircle2, Clock, Globe, Download } from 'lucide-react';
-import { portfolioData } from '../data/portfolioData';
+import { useLanguage } from '../i18n/useLanguage';
 import RobotTalk from './RobotTalk';
 import RobotHome from '../robot/RobotHome';
 import HeroFloor from './HeroFloor';
@@ -18,6 +18,7 @@ function useCairoTime() {
 }
 
 export default function Hero() {
+  const { t, data: portfolioData } = useLanguage();
   const cairoTime = useCairoTime();
 
   return (
@@ -25,7 +26,7 @@ export default function Hero() {
       id="hero"
       data-robot-zone="hero"
       className="relative min-h-screen pt-24 sm:pt-28 pb-14 sm:pb-20 flex flex-col justify-center bg-tech-grid bg-radial-gradient overflow-hidden"
-      aria-label="Introduction and Signature Showcase"
+      aria-label={t('heroAria')}
     >
       {/* Ambient glow */}
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-[#CEFF00]/[0.035] blur-[140px] pointer-events-none rounded-full" aria-hidden="true" />
@@ -37,18 +38,18 @@ export default function Hero() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-8 xl:gap-12 items-center">
           
           {/* Bio & details */}
-          <div className="lg:col-span-7 flex flex-col gap-5 sm:gap-6 text-left">
+          <div className="lg:col-span-7 flex flex-col gap-5 sm:gap-6 text-start">
             
             {/* Role badge */}
             <div className="inline-flex items-center gap-1.5 sm:gap-2 self-start px-2.5 sm:px-3 py-1.5 rounded-full bg-[#161A23] border border-white/10 text-[10px] sm:text-xs font-mono-code text-[#CEFF00] max-w-full">
               <span className="w-1.5 h-1.5 rounded-full bg-[#CEFF00] animate-pulse shrink-0"></span>
-              <span className="text-[#F3F5F9] font-medium sm:hidden">Frontend Engineer</span>
+              <span className="text-[#F3F5F9] font-medium sm:hidden">{t('frontendEngineer')}</span>
               <span className="text-[#8E96A7] sm:hidden">•</span>
-              <span className="text-[#CEFF00] sm:hidden">React 19 & DSA</span>
+              <span className="text-[#CEFF00] sm:hidden">{t('reactDsa')}</span>
               
-              <span className="text-[#F3F5F9] font-medium hidden sm:inline">Creative Frontend Engineer</span>
+              <span className="text-[#F3F5F9] font-medium hidden sm:inline">{t('creativeFrontend')}</span>
               <span className="text-[#8E96A7] hidden sm:inline">//</span>
-              <span className="hidden sm:inline">React 19 & Algorithmic Problem Solver</span>
+              <span className="hidden sm:inline">{t('reactProblem')}</span>
             </div>
 
             {/* Phones: reserved resting slot for the robot, above the headline */}
@@ -58,35 +59,31 @@ export default function Hero() {
 
             {/* Headline */}
             <h1 className="font-display-title text-[22px] min-[360px]:text-[26px] sm:text-5xl lg:text-5xl xl:text-6xl font-extrabold tracking-tight text-white leading-[1.2] sm:leading-[1.12] max-w-2xl xl:max-w-3xl break-words">
-              <span data-robot-target data-robot-effect="decode">Thoughtful interfaces.</span> <br />
-              <span className="text-[#CEFF00]" data-robot-target data-robot-effect="ripple">Precise engineering.</span>
+              <span data-robot-target data-robot-effect="decode">{t('headlineOne')}</span> <br />
+              <span className="text-[#CEFF00]" data-robot-target data-robot-effect="ripple">{t('headlineTwo')}</span>
             </h1>
 
             {/* Description */}
             <p className="text-xs sm:text-base lg:text-lg text-[#9BA3B4] max-w-xl xl:max-w-2xl font-normal leading-relaxed">
-              <span className="sm:hidden">
-                Hi, I'm <strong className="text-white font-semibold" data-robot-target data-robot-effect="underline">{portfolioData.developer.name}</strong>. Frontend Engineer working in <span className="text-white">React 19</span>, <span className="text-white">TypeScript</span> and <span className="text-white">TanStack Query</span>.
-              </span>
-              <span className="hidden sm:inline">
-                Hi, I'm <strong className="text-white font-semibold" data-robot-target data-robot-effect="underline">{portfolioData.developer.name}</strong>. Computing & Data Science student at Alexandria University and Frontend Engineer specializing in <span className="text-white">React 19</span>, <span className="text-white">TypeScript</span>, and <span className="text-white">TanStack Query</span>, with 200+ algorithmic problems solved on Codeforces & LeetCode.
-              </span>
+              <span className="sm:hidden">{t('heroMobile', { name: portfolioData.developer.name })}</span>
+              <span className="hidden sm:inline">{t('heroDesktop', { name: portfolioData.developer.name })}</span>
             </p>
 
             {/* Location & time */}
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] sm:text-xs font-mono-code text-[#9BA3B4] py-2.5 border-y border-white/[0.06]">
               <div className="flex items-center gap-1.5">
                 <Globe className="w-3.5 h-3.5 text-[#CEFF00] shrink-0" aria-hidden="true" />
-                <span>Alexandria, Egypt</span>
+                <span>{t('alexandriaEgypt')}</span>
               </div>
               <span className="text-[#8E96A7] hidden sm:inline">•</span>
               <div className="flex items-center gap-1.5">
                 <Clock className="w-3.5 h-3.5 text-[#9BA3B4] shrink-0" aria-hidden="true" />
-                <span>Local Time: <span className="text-white font-semibold">{cairoTime} <span className="text-[#8E96A7] font-normal">Cairo</span></span></span>
+                <span>{t('localTime')} <span className="text-white font-semibold" dir="ltr">{cairoTime}</span> <span className="text-[#8E96A7] font-normal">{t('cairo')}</span></span>
               </div>
               <span className="text-[#8E96A7] hidden sm:inline">•</span>
               <div className="flex items-center gap-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 text-[#10B981] shrink-0" aria-hidden="true" />
-                <span className="text-[#F3F5F9]">Open to Roles & Internships</span>
+                <span className="text-[#F3F5F9]">{t('openRoles')}</span>
               </div>
             </div>
 
@@ -98,7 +95,7 @@ export default function Hero() {
                 data-robot-effect="pulse"
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#CEFF00] text-[#0A0C10] font-bold text-sm tracking-wide transition-all hover:bg-[#d8ff33] hover:shadow-[0_0_30px_rgba(206,255,0,0.4)] active:scale-[0.98] w-full sm:w-auto"
               >
-                <span>Explore Live Projects</span>
+                <span>{t('exploreProjects')}</span>
                 <ArrowDown className="w-4 h-4 shrink-0" aria-hidden="true" />
               </a>
 
@@ -108,25 +105,25 @@ export default function Hero() {
                 data-robot-effect="push"
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#161A23] border border-white/10 text-white font-semibold text-sm hover:bg-[#1E2330] hover:border-white/20 transition-all active:scale-[0.98] w-full sm:w-auto"
               >
-                <span>Contact Me</span>
-                <ArrowUpRight className="w-4 h-4 text-[#9BA3B4] shrink-0" aria-hidden="true" />
+                <span>{t('contactMe')}</span>
+                <ArrowUpRight className="w-4 h-4 text-[#9BA3B4] shrink-0 rtl:-scale-x-100" aria-hidden="true" />
               </a>
 
               <a
                 href="/Eslam_Gamil_Ebrahim_CV.pdf"
                 download="Eslam_Gamil_Ebrahim_CV.pdf"
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-transparent border border-white/10 text-[#F3F5F9] font-semibold text-sm hover:border-[#CEFF00]/50 hover:text-[#CEFF00] transition-all active:scale-[0.98] w-full sm:w-auto"
-                aria-label="Download CV (PDF)"
+                aria-label={t('downloadCvAria')}
               >
                 <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>Download CV</span>
+                <span>{t('downloadCv')}</span>
               </a>
             </div>
 
             {/* Tech stack */}
             <div className="pt-2">
               <span className="text-xs font-mono-code uppercase tracking-wider text-[#8E96A7] block mb-2.5">
-                Main Tech Stack:
+                {t('mainStack')}
               </span>
               <div className="flex flex-wrap gap-1.5 sm:gap-2">
                 {[
@@ -165,7 +162,7 @@ export default function Hero() {
 
         {/* Scroll indicator */}
         <div className="mt-16 sm:mt-20 flex flex-col items-center justify-center gap-2 text-xs font-mono-code text-[#8E96A7]">
-          <span className="uppercase tracking-widest text-[10px]">Scroll Down</span>
+          <span className="uppercase tracking-widest text-[10px]">{t('scrollDown')}</span>
           <div className="w-5 h-8 rounded-full border border-white/20 flex items-start justify-center p-1">
             <span className="w-1 h-2 rounded-full bg-[#CEFF00] animate-bounce"></span>
           </div>

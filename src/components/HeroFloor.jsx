@@ -13,11 +13,11 @@ export default function HeroFloor() {
       {/* horizon edge: one faint hairline across the full width */}
       <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/[0.14] to-transparent" />
       {/* soft cool sheen on the floor, centred under the robot's home slot */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_55%_90%_at_50%_100%,rgba(148,163,184,0.10),transparent_70%)] md:bg-[radial-gradient(ellipse_42%_90%_at_74%_100%,rgba(148,163,184,0.10),transparent_70%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_55%_90%_at_50%_100%,rgba(148,163,184,0.10),transparent_70%)] md:bg-[radial-gradient(ellipse_42%_90%_at_74%_100%,rgba(148,163,184,0.10),transparent_70%)] rtl:md:bg-[radial-gradient(ellipse_42%_90%_at_26%_100%,rgba(148,163,184,0.10),transparent_70%)]" />
       {/* reflection: a soft vertical streak under the robot, fading down */}
-      <div className="absolute left-1/2 bottom-0 h-[85%] w-[160px] -translate-x-1/2 bg-gradient-to-b from-white/[0.05] to-transparent blur-xl md:left-[74%] md:w-[240px]" />
+      <div className="absolute left-1/2 bottom-0 h-[85%] w-[160px] -translate-x-1/2 bg-gradient-to-b from-white/[0.05] to-transparent blur-xl md:left-[74%] rtl:md:left-[26%] md:w-[240px]" />
       {/* contact shadow under the robot */}
-      <div className="absolute left-1/2 bottom-[5%] h-[30px] w-[200px] -translate-x-1/2 rounded-[100%] bg-black/60 blur-xl md:left-[74%] md:w-[300px]" />
+      <div className="absolute left-1/2 bottom-[5%] h-[30px] w-[200px] -translate-x-1/2 rounded-[100%] bg-black/60 blur-xl md:left-[74%] rtl:md:left-[26%] md:w-[300px]" />
     </div>
   );
 }

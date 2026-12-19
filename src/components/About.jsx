@@ -1,43 +1,44 @@
 import { Award, CheckCircle, GraduationCap, Code2, Trophy } from 'lucide-react';
-import { portfolioData } from '../data/portfolioData';
+import { useLanguage } from '../i18n/useLanguage';
 import portrait from '../assets/eslam-portrait.jpg?format=webp&w=800&quality=82';
 
 export default function About() {
+  const { t, data: portfolioData } = useLanguage();
   const { education, achievements } = portfolioData.developer;
 
   return (
-    <section id="about" className="py-16 sm:py-28 relative bg-[#0A0C10] border-t border-white/[0.08]" aria-label="About and Background">
+    <section id="about" className="py-16 sm:py-28 relative bg-[#0A0C10] border-t border-white/[0.08]" aria-label={t('aboutAria')}>
       <div className="max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1536px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10">
         
         {/* Header */}
-        <div className="reveal flex flex-col lg:flex-row lg:items-end justify-between mb-12 sm:mb-16 gap-4 sm:gap-6 text-left">
+        <div className="reveal flex flex-col lg:flex-row lg:items-end justify-between mb-12 sm:mb-16 gap-4 sm:gap-6 text-start">
           <div className="max-w-2xl xl:max-w-3xl">
             <div className="flex flex-wrap items-center gap-2 font-mono-code text-[11px] sm:text-xs text-[#CEFF00] mb-2 uppercase tracking-widest">
-              <span>04 // About</span>
+              <span>{t('aboutKicker')}</span>
               <span className="text-[#8E96A7]">—</span>
-              <span className="text-[#9BA3B4]">Computer Science & Practical Training</span>
+              <span className="text-[#9BA3B4]">{t('aboutSub')}</span>
             </div>
             <h2 className="font-display-title text-2xl xs:text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight mb-3">
-              Engineering with scientific depth.
+              {t('aboutTitle')}
             </h2>
             <p className="text-xs sm:text-sm md:text-base text-[#9BA3B4] font-normal leading-relaxed">
-              Bridging rigorous computer science theory with practical frontend engineering and certified industry tracks.
+              {t('aboutIntro')}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 lg:self-end shrink-0">
             <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#161A23] border border-white/10 text-[11px] sm:text-xs font-mono-code text-[#CEFF00]">
               <GraduationCap className="w-3.5 h-3.5 shrink-0" />
-              <span className="break-words">Alexandria University</span>
+              <span className="break-words">{t('alexUni')}</span>
             </div>
             <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#161A23] border border-white/10 text-[11px] sm:text-xs font-mono-code text-blue-400">
               <Trophy className="w-3.5 h-3.5 shrink-0" />
-              <span className="break-words">CS & Data Science</span>
+              <span className="break-words">{t('csData')}</span>
             </div>
           </div>
         </div>
 
         {/* Content split */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start text-left">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start text-start">
           
           {/* Bio */}
           <div className="lg:col-span-7 reveal space-y-5 sm:space-y-6 text-[#9BA3B4] leading-relaxed text-sm sm:text-base">
@@ -56,14 +57,14 @@ export default function About() {
               <div className="flex flex-col xs:flex-row xs:items-center justify-between pb-2 border-b border-white/[0.06] gap-1.5">
                 <span className="font-mono-code text-[11px] sm:text-xs uppercase tracking-wider text-[#CEFF00] flex items-center gap-1.5">
                   <Code2 className="w-4 h-4 shrink-0" />
-                  <span>Competitive Programming</span>
+                  <span>{t('competitive')}</span>
                 </span>
                 <span className="text-[11px] sm:text-xs font-mono-code text-[#10B981] font-semibold shrink-0">
-                  200+ Solved
+                  {t('solved')}
                 </span>
               </div>
               <p className="text-xs text-[#9BA3B4] leading-relaxed">
-                Active problem solver on <strong>Codeforces</strong> and <strong>LeetCode</strong> with proven fluency in data structures (Linked Lists, Binary Trees, Graphs) and algorithmic analysis (time/space complexity).
+                {t('competitiveText')}
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs font-mono-code text-[#F3F5F9] pt-1">
                 {achievements.focusAreas.map((area, idx) => (
@@ -82,7 +83,7 @@ export default function About() {
               <div className="relative aspect-[4/5] rounded-2xl overflow-hidden bg-[#0A0C10] ring-1 ring-[#CEFF00]/20">
                 <img
                   src={portfolioData.developer.photo ?? portrait}
-                  alt="Eslam Gamil Ebrahim"
+                  alt={t('portraitAlt')}
                   width="960"
                   height="1200"
                   className="w-full h-full object-cover object-top [filter:saturate(0.95)_brightness(0.97)]"
@@ -91,11 +92,11 @@ export default function About() {
                 {/* sinks the bright sky into the page without touching his face */}
                 <div className="absolute inset-0 pointer-events-none shadow-[inset_0_0_70px_rgba(10,12,16,0.55)]" aria-hidden="true" />
                 <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0A0C10]/85 to-transparent pointer-events-none" aria-hidden="true" />
-                <span className="absolute left-3 bottom-3 font-mono-code text-[10px] text-[#9BA3B4]">Alexandria, EG</span>
+                <span className="absolute start-3 bottom-3 font-mono-code text-[10px] text-[#9BA3B4]">{t('alexEg')}</span>
               </div>
               <div className="flex items-center justify-between gap-2 px-1.5 pt-2.5 pb-1">
-                <span className="font-mono-code text-[10px] uppercase tracking-widest text-[#CEFF00] truncate">Eslam Gamil Ebrahim</span>
-                <span className="font-mono-code text-[10px] text-[#8E96A7] shrink-0">Frontend Engineer</span>
+                <span className="font-mono-code text-[10px] uppercase tracking-widest text-[#CEFF00] truncate">{portfolioData.developer.name}</span>
+                <span className="font-mono-code text-[10px] text-[#8E96A7] shrink-0">{t('frontendEngineerShort')}</span>
               </div>
             </div>
           </div>
@@ -126,22 +127,22 @@ export default function About() {
 
               <div className="space-y-2 mb-4">
                 <div className="flex items-center justify-between text-xs font-mono-code">
-                  <span className="text-[#8E96A7]">Timeline:</span>
+                  <span className="text-[#8E96A7]">{t('timeline')}</span>
                   <span className="text-white font-medium">{education.timeline}</span>
                 </div>
                 <div className="flex items-center justify-between text-xs font-mono-code">
-                  <span className="text-[#8E96A7]">Academic Standing:</span>
-                  <span className="text-[#CEFF00] font-bold">GPA: {education.gpa}</span>
+                  <span className="text-[#8E96A7]">{t('academicStanding')}</span>
+                  <span className="text-[#CEFF00] font-bold">{t('gpa')} {education.gpa}</span>
                 </div>
                 <div className="flex items-center justify-between text-xs font-mono-code">
-                  <span className="text-[#8E96A7]">Department:</span>
+                  <span className="text-[#8E96A7]">{t('department')}</span>
                   <span className="text-[#F3F5F9]">{education.department}</span>
                 </div>
               </div>
 
               <div className="p-3 rounded-xl bg-[#0A0C10] border border-white/[0.06] text-xs font-mono-code text-[#9BA3B4]">
-                <span className="text-white font-medium block mb-1">Academic Core:</span>
-                OOP, Data Structures, Algorithms, Discrete Mathematics, Java & C++ Systems.
+                <span className="text-white font-medium block mb-1">{t('academicCore')}</span>
+                {t('academicCoreText')}
               </div>
             </div>
 
@@ -153,10 +154,10 @@ export default function About() {
                 </div>
                 <div>
                   <h4 className="font-display-title text-sm font-bold text-white">
-                    Professional Development Tracks
+                    {t('devTracks')}
                   </h4>
                   <span className="font-mono-code text-[11px] text-[#8E96A7]">
-                    National & Academy Programs
+                    {t('nationalPrograms')}
                   </span>
                 </div>
               </div>
@@ -165,14 +166,14 @@ export default function About() {
               <div className="p-3.5 rounded-xl bg-[#0A0C10] border border-white/[0.06] space-y-1">
                 <div className="flex flex-wrap items-center justify-between gap-1.5">
                   <span className="text-xs font-bold text-white font-mono-code">
-                    Digital Egypt Pioneers Initiative (DEPI)
+                    {t('depi')}
                   </span>
                   <span className="text-[10px] font-mono-code px-2 py-0.5 rounded bg-blue-500/10 text-blue-300 whitespace-nowrap shrink-0">
                     2025
                   </span>
                 </div>
                 <p className="text-[11px] text-[#9BA3B4] leading-relaxed">
-                  Ministry of Communications & Information Technology (MCIT) intensive React track, modern JS, scalable architecture, and UI/UX best practices.
+                  {t('depiText')}
                 </p>
               </div>
 
@@ -180,14 +181,14 @@ export default function About() {
               <div className="p-3.5 rounded-xl bg-[#0A0C10] border border-white/[0.06] space-y-1">
                 <div className="flex flex-wrap items-center justify-between gap-1.5">
                   <span className="text-xs font-bold text-white font-mono-code">
-                    Route Academy Front-End Track
+                    {t('routeTrack')}
                   </span>
                   <span className="text-[10px] font-mono-code px-2 py-0.5 rounded bg-[#CEFF00]/10 text-[#CEFF00] whitespace-nowrap shrink-0">
-                    React Focus
+                    {t('reactFocus')}
                   </span>
                 </div>
                 <p className="text-[11px] text-[#9BA3B4] leading-relaxed">
-                  Hands-on frontend development with a focus on React, component-driven design, TypeScript, and state management.
+                  {t('routeText')}
                 </p>
               </div>
 
