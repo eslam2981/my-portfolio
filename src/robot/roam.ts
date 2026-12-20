@@ -465,7 +465,12 @@ export class RoamBrain {
   private scheduleBeat(k = 1) {
     const [a, b] = this.o.roamInterval;
     // uneven rhythm: sometimes quick, sometimes a long thoughtful pause
-    const stretch = Math.random() < 0.18 ? rand(1.8, 3.2) : rand(0.55, 1.7);
+    // phones roam on the same lively rhythm as desktop — the old lite
+    // weights (wander off, home/play dominant, long pauses, return-to-slot
+    // after every visit) left the mobile robot parked until grabbed
+    const stretch = this.o.lite
+      ? (Math.random() < 0.08 ? rand(1.4, 2.0) : rand(0.45, 1.1))
+      : (Math.random() < 0.18 ? rand(1.8, 3.2) : rand(0.55, 1.7));
     this.nextBeat = this.time + rand(a, b) * k * stretch;
   }
   private beat() {
@@ -479,10 +484,10 @@ export class RoamBrain {
     const w = () => rand(0.55, 1.6);
     const choice = pick<'visit' | 'move' | 'wander' | 'zigzag' | 'home' | 'play'>([
       ['visit', tg.length ? 0.42 * w() : 0],
-      ['move', this.o.lite ? 0.1 * w() : 0.26 * w()],
-      ['wander', this.o.lite ? 0 : 0.2 * w()],
-      ['zigzag', (this.o.lite ? 0.05 : 0.1) * w()],
-      ['home', atHome ? 0 : this.o.lite ? (this.visitsSinceHome >= 2 ? 0.5 : 0.22) : 0.07 * w()],
+      ['move', 0.26 * w()],
+      ['wander', 0.2 * w()],
+      ['zigzag', 0.1 * w()],
+      ['home', atHome ? 0 : 0.07 * w()],
       ['play', 0.16 * w()],
     ]);
     if (choice === 'visit') {
@@ -493,7 +498,7 @@ export class RoamBrain {
       const p = this.freeSpot(rand(0.15, 0.45));
       this.spot = this.pxToFrac(p.x, p.y);
       // sometimes via a random waypoint, so the route itself varies
-      if (!this.o.lite && Math.random() < 0.4) {
+      if (Math.random() < 0.4) {
         const mid = this.freeSpot(0.1);
         return this.fly(mid.x, mid.y, {
           onDone: () => this.later(rand(0.15, 0.9), () =>
@@ -809,13 +814,9 @@ export class RoamBrain {
       this.yawFace = 0;
       const p = this.clampPx(x, y);
       this.spot = this.pxToFrac(p.x, p.y);
-      // leave the text area right away (never block reading for long);
-      // phones return near the slot with a random offset, desktop goes
-      // to a fresh free spot — not back where it came from
-      const slot = this.fracToPx(this.homes.get(this.zoneName) ?? this.defaultHome());
-      const free = this.o.lite
-        ? this.clampPx(slot.x + rand(-0.16, 0.16) * s, slot.y + rand(-0.1, 0.1) * s)
-        : this.freeSpot(rand(0.05, 0.3));
+      // leave the text area right away (never block reading for long) and
+      // settle at a fresh free spot — not back where it came from
+      const free = this.freeSpot(rand(0.05, 0.3));
       this.fly(free.x, free.y, {
         T: rand(0.75, 1.25),
         flip: Math.random() < 0.35 ? pick<Flip>([['barrel', 1.4], ['front', 1], ['spin', 0.6]]) : 'none',
@@ -1173,7 +1174,7 @@ export class RoamBrain {
 
   /* ------------------------------------------------------------------ main step */
   update(dt: number, W: number, H: number): RoamOutput {
-    dt = clamp(dt, 1e-4, 1 / 20);
+    dt = clamp(dt, 1e-4, 1 / 10); // brain clock tracks real time even on slow frames, or beats crawl
     this.time += dt;
     this.W = W;
     this.H = H;
@@ -1202,7 +1203,7 @@ export class RoamBrain {
       this.visible = true;
       this.state = 'idle';
       this.startedAt = this.time;
-      this.nextBeat = this.time + 4.2;
+      this.nextBeat = this.time + (this.o.lite ? 1.6 : 4.2);
     }
 
     // zone change → fly away / enter
