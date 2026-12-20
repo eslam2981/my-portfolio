@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Copy, Check, Send, ArrowUpRight, X, Loader2, AlertCircle } from 'lucide-react';
 import { GithubIcon, LinkedinIcon } from './Icons';
 import { useLanguage } from '../i18n/useLanguage';
@@ -9,6 +9,8 @@ export default function Contact() {
   const { contact, status } = portfolioData.developer;
 
   const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
+  const copyTimers = useRef([]);
   const [isToastClosing, setIsToastClosing] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
@@ -22,7 +24,7 @@ export default function Contact() {
   const [sendState, setSendState] = useState('idle');
   const [honey, setHoney] = useState('');
 
-  // Auto-hide success message after 4.5s
+  // Auto-hide success message after 6s
   useEffect(() => {
     if (!submitted) return;
     const timer = setTimeout(() => {
@@ -31,17 +33,30 @@ export default function Contact() {
     return () => clearTimeout(timer);
   }, [submitted]);
 
-  const handleCopyEmail = () => {
-    navigator.clipboard.writeText(contact.email);
-    setCopied(true);
-    setIsToastClosing(false);
-    setTimeout(() => {
-      setIsToastClosing(true);
-      setTimeout(() => {
-        setCopied(false);
-        setIsToastClosing(false);
-      }, 220);
-    }, 2200);
+  useEffect(() => () => {
+    copyTimers.current.forEach((timer) => clearTimeout(timer));
+  }, []);
+
+  const handleCopyEmail = async () => {
+    copyTimers.current.forEach((timer) => clearTimeout(timer));
+    copyTimers.current = [];
+    try {
+      await navigator.clipboard.writeText(contact.email);
+      setCopyFailed(false);
+      setCopied(true);
+      setIsToastClosing(false);
+      copyTimers.current.push(setTimeout(() => {
+        setIsToastClosing(true);
+        copyTimers.current.push(setTimeout(() => {
+          setCopied(false);
+          setIsToastClosing(false);
+        }, 220));
+      }, 2200));
+    } catch {
+      setCopied(false);
+      setCopyFailed(true);
+      copyTimers.current.push(setTimeout(() => setCopyFailed(false), 4000));
+    }
   };
 
   const validate = () => {
@@ -56,7 +71,7 @@ export default function Contact() {
       errs.message = 'messageError';
     }
     setErrors(errs);
-    return Object.keys(errs).length === 0;
+    return errs;
   };
 
   const buildMailto = () => {
@@ -70,7 +85,12 @@ export default function Contact() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (sendState === 'sending') return;
-    if (!validate()) return;
+    const validationErrors = validate();
+    if (Object.keys(validationErrors).length > 0) {
+      const firstInvalid = ['name', 'email', 'message'].find((field) => validationErrors[field]);
+      document.getElementById(`contact-${firstInvalid}`)?.focus();
+      return;
+    }
 
     // Honeypot: real visitors never see or fill this field
     if (honey) {
@@ -170,12 +190,12 @@ export default function Contact() {
                   >
                     {copied ? (
                       <>
-                        <Check className="w-3.5 h-3.5 text-green-400" />
+                        <Check className="w-3.5 h-3.5 text-green-400" aria-hidden="true" />
                         <span className="text-green-400 font-bold">{t('copied')}</span>
                       </>
                     ) : (
                       <>
-                        <Copy className="w-3.5 h-3.5" />
+                        <Copy className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>{t('copy')}</span>
                       </>
                     )}
@@ -195,8 +215,13 @@ export default function Contact() {
                   </div>
                 </div>
 
+                {copyFailed && (
+                  <p role="alert" className="text-[11px] font-mono-code text-red-400">
+                    {t('copyFailed')} <span dir="ltr">{contact.email}</span>
+                  </p>
+                )}
                 <div className="flex items-start gap-2 text-[11px] font-mono-code text-[#10B981]">
-                  <Check className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                  <Check className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
                   <span dir="ltr" className="break-all text-start">{contact.email}</span>
                 </div>
               </div>
@@ -215,10 +240,10 @@ export default function Contact() {
                     className="flex items-center justify-between p-2.5 sm:p-3 rounded-xl bg-[#0A0C10] border border-white/10 text-xs font-mono-code text-white hover:border-[#CEFF00] hover:text-[#CEFF00] transition-colors gap-2"
                   >
                     <span className="flex items-center gap-2 min-w-0">
-                      <GithubIcon className="w-4 h-4 text-[#CEFF00] shrink-0" />
+                      <GithubIcon className="w-4 h-4 text-[#CEFF00] shrink-0" aria-hidden="true" />
                       <span className="truncate text-[11px] sm:text-xs">GitHub (@eslam2981)</span>
                     </span>
-                    <ArrowUpRight className="w-4 h-4 text-[#8E96A7] shrink-0 rtl:-scale-x-100" />
+                    <ArrowUpRight className="w-4 h-4 text-[#8E96A7] shrink-0 rtl:-scale-x-100" aria-hidden="true" />
                   </a>
 
                   <a
@@ -228,10 +253,10 @@ export default function Contact() {
                     className="flex items-center justify-between p-2.5 sm:p-3 rounded-xl bg-[#0A0C10] border border-white/10 text-xs font-mono-code text-white hover:border-[#CEFF00] hover:text-[#CEFF00] transition-colors gap-2"
                   >
                     <span className="flex items-center gap-2 min-w-0">
-                      <LinkedinIcon className="w-4 h-4 text-blue-400 shrink-0" />
+                      <LinkedinIcon className="w-4 h-4 text-blue-400 shrink-0" aria-hidden="true" />
                       <span className="truncate text-[11px] sm:text-xs">LinkedIn (@eslam-gamil)</span>
                     </span>
-                    <ArrowUpRight className="w-4 h-4 text-[#8E96A7] shrink-0 rtl:-scale-x-100" />
+                    <ArrowUpRight className="w-4 h-4 text-[#8E96A7] shrink-0 rtl:-scale-x-100" aria-hidden="true" />
                   </a>
                 </div>
               </div>
@@ -239,7 +264,7 @@ export default function Contact() {
             </div>
 
             {/* desktop: the robot's resting spot at Contact, beside the form it points at */}
-            <RobotHome className="hidden lg:block h-[260px]" />
+            <RobotHome className="hidden lg:block h-[260px]" aria-hidden="true" />
           </div>
 
           {/* Contact form */}
@@ -280,6 +305,8 @@ export default function Contact() {
                     name="name"
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    required
+                    aria-required="true"
                     aria-invalid={!!errors.name}
                     aria-describedby={errors.name ? 'name-error' : undefined}
                     placeholder={t('namePlaceholder')}
@@ -288,7 +315,7 @@ export default function Contact() {
                     }`}
                   />
                   {errors.name && (
-                    <span id="name-error" className="text-[11px] font-mono-code text-red-400 mt-1 block">
+                    <span id="name-error" role="alert" className="text-[11px] font-mono-code text-red-400 mt-1 block">
                       {t(errors.name)}
                     </span>
                   )}
@@ -308,6 +335,8 @@ export default function Contact() {
                     name="email"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    required
+                    aria-required="true"
                     aria-invalid={!!errors.email}
                     aria-describedby={errors.email ? 'email-error' : undefined}
                     placeholder="sarah@example.com"
@@ -316,7 +345,7 @@ export default function Contact() {
                     }`}
                   />
                   {errors.email && (
-                    <span id="email-error" className="text-[11px] font-mono-code text-red-400 mt-1 block">
+                    <span id="email-error" role="alert" className="text-[11px] font-mono-code text-red-400 mt-1 block">
                       {t(errors.email)}
                     </span>
                   )}
@@ -357,6 +386,8 @@ export default function Contact() {
                   rows={4}
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                  required
+                  aria-required="true"
                   aria-invalid={!!errors.message}
                   aria-describedby={errors.message ? 'message-error' : undefined}
                   placeholder={t('messagePlaceholder')}
@@ -365,7 +396,7 @@ export default function Contact() {
                   }`}
                 />
                 {errors.message && (
-                  <span id="message-error" className="text-[11px] font-mono-code text-red-400 mt-1 block">
+                  <span id="message-error" role="alert" className="text-[11px] font-mono-code text-red-400 mt-1 block">
                     {t(errors.message)}
                   </span>
                 )}
@@ -381,9 +412,9 @@ export default function Contact() {
                   className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#CEFF00] text-[#0A0C10] font-bold text-xs tracking-wider uppercase transition-all hover:bg-[#d8ff33] hover:shadow-[0_0_25px_rgba(206,255,0,0.35)] active:scale-[0.98] disabled:opacity-70 disabled:cursor-wait"
                 >
                   {sendState === 'sending' ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
                   ) : (
-                    <Send className="w-4 h-4 rtl:-scale-x-100" />
+                    <Send className="w-4 h-4 rtl:-scale-x-100" aria-hidden="true" />
                   )}
                   <span>{sendState === 'sending' ? t('sending') : t('sendMessage')}</span>
                 </button>
@@ -396,7 +427,7 @@ export default function Contact() {
               {/* Error banner, with the email-app route as a backup */}
               {sendState === 'error' && (
                 <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-xs font-mono-code text-red-300 flex items-start gap-3" role="alert">
-                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
                   <p className="leading-relaxed">
                     {t('sendError')}{' '}
                     <a href={buildMailto()} className="underline text-white hover:text-[#CEFF00]">
@@ -411,7 +442,7 @@ export default function Contact() {
               <div
                 className="accordion-wrapper"
                 data-open={submitted ? 'true' : 'false'}
-                aria-hidden={!submitted}
+                inert={!submitted}
               >
                 <div className="accordion-inner">
                   <div className="pt-2">
@@ -425,7 +456,7 @@ export default function Contact() {
                         className="p-1 rounded-md text-green-300 hover:text-white hover:bg-green-500/20 transition-colors shrink-0 cursor-pointer"
                         aria-label={t('dismiss')}
                       >
-                        <X className="w-3.5 h-3.5" />
+                        <X className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
                     </div>
                   </div>
@@ -436,7 +467,7 @@ export default function Contact() {
           </div>
 
           {/* phones / tablets: the robot rests under the form and points up at it */}
-          <RobotHome className="h-44 lg:hidden" />
+          <RobotHome className="h-44 lg:hidden" aria-hidden="true" />
         </div>
 
       </div>
@@ -453,7 +484,7 @@ export default function Contact() {
           }`}
         >
           <div className="w-7 h-7 rounded-lg bg-[#CEFF00]/10 border border-[#CEFF00]/30 flex items-center justify-center text-[#CEFF00] shrink-0">
-            <Check className="w-4 h-4" />
+            <Check className="w-4 h-4" aria-hidden="true" />
           </div>
           <div>
             <span className="text-xs font-mono-code font-bold text-white block">{t('emailCopied')}</span>

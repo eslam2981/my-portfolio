@@ -2,6 +2,7 @@
 <html lang="en" class="scroll-smooth dark">
   <head>
     <meta charset="UTF-8" />
+    <meta name="theme-color" content="#0A0C10" />
     <script>
       // Apply the shared (/ar) or saved language before first paint (no direction flash).
       try {
@@ -22,11 +23,11 @@
         document.documentElement.dataset.theme = theme;
         document.documentElement.classList.toggle('dark', theme === 'dark');
         document.documentElement.style.colorScheme = theme;
+        document.querySelector('meta[name="theme-color"]').content = theme === 'light' ? '#F6F7F5' : '#0A0C10';
       } catch (e) { document.documentElement.dataset.theme = 'dark'; }
     </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/favicon.svg" />
-    <meta name="theme-color" content="#0A0C10" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     
     <title>Eslam Gamil — Frontend Developer</title>

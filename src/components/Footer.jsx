@@ -71,7 +71,7 @@ export default function Footer({ onReplayIntro }) {
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#161A23] border border-white/10 text-xs font-mono-code text-[#9BA3B4] hover:border-[#CEFF00] hover:text-[#CEFF00] transition-colors"
                   aria-label={t('replayIntro')}
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-[#CEFF00]" />
+                  <Sparkles className="w-3.5 h-3.5 text-[#CEFF00]" aria-hidden="true" />
                   <span>{t('replayIntroShort')}</span>
                 </button>
               )}
@@ -83,7 +83,7 @@ export default function Footer({ onReplayIntro }) {
                 aria-label={t('backTop')}
               >
                 <span>{t('backTop')}</span>
-                <ArrowUp className="w-3.5 h-3.5" />
+                <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
             </div>
           </div>

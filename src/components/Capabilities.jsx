@@ -47,6 +47,7 @@ export default function Capabilities() {
           <button
             type="button"
             onClick={() => setSelectedIndex(-1)}
+            aria-pressed={selectedIndex === -1}
             className={`px-3 py-1.5 rounded-full text-xs font-mono-code transition-all whitespace-nowrap ${
               selectedIndex === -1
                 ? 'bg-[#CEFF00] text-[#0A0C10] font-bold shadow-[0_0_15px_rgba(206,255,0,0.3)]'
@@ -61,6 +62,7 @@ export default function Capabilities() {
               key={cat.category}
               type="button"
               onClick={() => setSelectedIndex(catIndex)}
+              aria-pressed={selectedIndex === catIndex}
               className={`px-3 py-1.5 rounded-full text-xs font-mono-code transition-all whitespace-nowrap ${
                 selectedIndex === catIndex
                   ? 'bg-[#CEFF00] text-[#0A0C10] font-bold shadow-[0_0_15px_rgba(206,255,0,0.3)]'
@@ -84,7 +86,7 @@ export default function Capabilities() {
               <div>
                 <div className="flex items-center gap-3 mb-3">
                   <div className="p-2 rounded-lg bg-[#161A23] border border-white/10 shrink-0">
-                    <CategoryIcon className="w-4 h-4 text-[#CEFF00]" />
+                    <CategoryIcon className="w-4 h-4 text-[#CEFF00]" aria-hidden="true" />
                   </div>
                   <div>
                     <h3 className="font-display-title text-base sm:text-xl font-bold text-white">
@@ -112,7 +114,7 @@ export default function Capabilities() {
                           <div className="flex items-center gap-2 min-w-0 flex-1">
                             <CheckCircle2 className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 ${
                               isCore ? 'text-[#CEFF00]' : isDiploma ? 'text-blue-400' : 'text-purple-400'
-                            }`} />
+                            }`} aria-hidden="true" />
                             <span className="text-[11px] sm:text-xs font-bold text-white font-mono-code break-words">
                               {skill.name}
                             </span>

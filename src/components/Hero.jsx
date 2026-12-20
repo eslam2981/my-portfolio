@@ -63,7 +63,7 @@ export default function Hero() {
 
             {/* Phones: reserved resting slot for the robot, above the headline */}
             <div className="relative md:hidden -my-2 h-80">
-              <RobotHome className="absolute inset-0" />
+              <RobotHome className="absolute inset-0" aria-hidden="true" />
             </div>
 
             {/* Headline */}
@@ -163,7 +163,7 @@ export default function Hero() {
           {/* Desktop: the robot's resting slot (the 3D overlay itself is mounted once for the whole page) */}
           <div className="hidden md:flex lg:col-span-5 w-full max-w-full items-center justify-center">
             <div className="relative w-full max-w-[540px] h-[300px] lg:h-[620px]">
-              <RobotHome className="absolute inset-0" />
+              <RobotHome className="absolute inset-0" aria-hidden="true" />
             </div>
           </div>
 

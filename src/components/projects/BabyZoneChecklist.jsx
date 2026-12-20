@@ -29,7 +29,7 @@ export default function BabyZoneChecklist({ image }) {
       <div>
         <div className="flex items-center justify-between pb-4 border-b border-white/[0.08] mb-5 gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <Baby className="w-4 h-4 text-[#CEFF00] shrink-0" />
+            <Baby className="w-4 h-4 text-[#CEFF00] shrink-0" aria-hidden="true" />
             <span className="font-mono-code text-xs text-white font-semibold truncate">
               <span className="hidden sm:inline">{t('interactive')}</span>{t('hospitalBag')}
             </span>
@@ -43,7 +43,14 @@ export default function BabyZoneChecklist({ image }) {
 
         <div className="space-y-4">
           {/* Progress bar */}
-          <div className="w-full h-2 rounded-full bg-[#0A0C10] border border-white/[0.08] overflow-hidden">
+          <div
+            className="w-full h-2 rounded-full bg-[#0A0C10] border border-white/[0.08] overflow-hidden"
+            role="progressbar"
+            aria-label={t('parentChecklist')}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={progressPercent}
+          >
             <div
               className="h-full bg-gradient-to-r from-blue-400 to-[#CEFF00] transition-all duration-300"
               style={{ width: `${progressPercent}%` }}
@@ -62,6 +69,7 @@ export default function BabyZoneChecklist({ image }) {
                 key={item.id}
                 type="button"
                 onClick={() => toggleChecklistItem(item.id)}
+                aria-pressed={item.checked}
                 className={`w-full p-2.5 sm:p-3 rounded-xl border text-start text-xs font-mono-code flex items-center justify-between gap-2 transition-all ${
                   item.checked
                     ? 'bg-green-500/10 border-green-500/30 text-white'
@@ -72,7 +80,7 @@ export default function BabyZoneChecklist({ image }) {
                   <div className={`w-4 h-4 rounded border flex items-center justify-center transition-colors shrink-0 ${
                     item.checked ? 'bg-[#CEFF00] border-[#CEFF00] text-[#0A0C10]' : 'border-white/20 bg-[#0A0C10]'
                   }`}>
-                    {item.checked && <Check className="w-3 h-3 stroke-[3]" />}
+                    {item.checked && <Check className="w-3 h-3 stroke-[3]" aria-hidden="true" />}
                   </div>
                   <span className={item.checked ? 'line-through text-[#9BA3B4] break-words text-[11px] sm:text-xs' : 'text-white break-words text-[11px] sm:text-xs'}>
                     {t(item.nameKey)}
@@ -88,7 +96,7 @@ export default function BabyZoneChecklist({ image }) {
           <div className="p-2.5 sm:p-3 rounded-xl bg-[#0A0C10] border border-white/[0.06] flex items-center justify-between text-[11px] sm:text-xs font-mono-code text-[#9BA3B4]">
             <span>{t('orderTracker')}</span>
             <span className="text-white flex items-center gap-1.5">
-              <Package className="w-3.5 h-3.5 text-[#CEFF00]" />
+              <Package className="w-3.5 h-3.5 text-[#CEFF00]" aria-hidden="true" />
               <span>{t('outDelivery')}</span>
             </span>
           </div>
@@ -104,7 +112,7 @@ export default function BabyZoneChecklist({ image }) {
           className="text-[#CEFF00] hover:underline flex items-center gap-1 shrink-0 max-w-[140px] sm:max-w-none"
         >
           <span className="truncate">baby-zone-store.vercel.app</span>
-          <ExternalLink className="w-3 h-3 shrink-0" />
+          <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
         </a>
       </div>
     </div>

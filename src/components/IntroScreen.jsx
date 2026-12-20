@@ -76,7 +76,7 @@ export default function IntroScreen({ isOpen, onComplete }) {
           <span className="hidden sm:inline px-1.5 py-0.5 rounded bg-black/40 text-[10px] text-[#8E96A7] group-hover:text-[#CEFF00]">
             ESC
           </span>
-          <ArrowRight className="w-3.5 h-3.5 rtl:-scale-x-100 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 transition-transform" />
+          <ArrowRight className="w-3.5 h-3.5 rtl:-scale-x-100 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 transition-transform" aria-hidden="true" />
         </button>
       </div>
 
@@ -85,7 +85,7 @@ export default function IntroScreen({ isOpen, onComplete }) {
         
         {/* Terminal tag */}
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#10131A] border border-[#CEFF00]/30 text-[10px] sm:text-xs font-mono-code text-[#CEFF00] shadow-[0_0_20px_rgba(206,255,0,0.15)] max-w-full">
-          <Terminal className="w-3.5 h-3.5 animate-pulse shrink-0" />
+          <Terminal className="w-3.5 h-3.5 animate-pulse shrink-0" aria-hidden="true" />
           <span className="truncate"><span className="hidden xs:inline">{t('systemInit')}</span>{portfolioData.developer.name}</span>
         </div>
 
@@ -111,7 +111,7 @@ export default function IntroScreen({ isOpen, onComplete }) {
 
           <div className="flex items-start gap-3 sm:gap-4 text-start">
             <div className="p-2.5 sm:p-3 rounded-xl bg-[#161A23] border border-white/10 text-[#CEFF00] shrink-0">
-              <StepIcon className="w-4 h-4 sm:w-5 sm:h-5" />
+              <StepIcon className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
             </div>
             <div className="min-w-0">
               <h2 className="text-sm sm:text-base font-bold text-white mb-1 truncate">

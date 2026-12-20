@@ -5,7 +5,6 @@ export default function ProjectShot({ src, alt, href, domain, className = '', ra
       href={href}
       target="_blank"
       rel="noreferrer"
-      aria-label={alt}
       className={`group block rounded-2xl overflow-hidden border border-white/10 bg-[#0A0C10] transition-colors hover:border-[#CEFF00]/40 ${className}`}
     >
       <div className="flex items-center gap-1.5 px-3 py-2 border-b border-white/[0.06] bg-[#0D1017]">

@@ -57,7 +57,7 @@ export default function Projects() {
           </div>
         </div>
 
-        {/* Project 02: Sphera Social */}
+        {/* Project 01: Sphera Social */}
         <div className="reveal mb-14 sm:mb-20 rounded-3xl bg-[#10131A] border border-white/10 p-3.5 sm:p-8 lg:p-10 shadow-2xl relative overflow-hidden text-start">
           
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
@@ -92,19 +92,19 @@ export default function Projects() {
               {/* Highlights */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono-code text-[#9BA3B4]">
                 <div className="p-2.5 rounded-lg bg-[#0A0C10] border border-white/[0.06] flex items-center gap-2">
-                  <Check className="w-3.5 h-3.5 text-[#CEFF00] shrink-0" />
+                  <Check className="w-3.5 h-3.5 text-[#CEFF00] shrink-0" aria-hidden="true" />
                   <span className="break-words">{t('spheraH1')}</span>
                 </div>
                 <div className="p-2.5 rounded-lg bg-[#0A0C10] border border-white/[0.06] flex items-center gap-2">
-                  <Check className="w-3.5 h-3.5 text-[#CEFF00] shrink-0" />
+                  <Check className="w-3.5 h-3.5 text-[#CEFF00] shrink-0" aria-hidden="true" />
                   <span className="break-words">{t('spheraH2')}</span>
                 </div>
                 <div className="p-2.5 rounded-lg bg-[#0A0C10] border border-white/[0.06] flex items-center gap-2">
-                  <Check className="w-3.5 h-3.5 text-[#CEFF00] shrink-0" />
+                  <Check className="w-3.5 h-3.5 text-[#CEFF00] shrink-0" aria-hidden="true" />
                   <span className="break-words">{t('spheraH3')}</span>
                 </div>
                 <div className="p-2.5 rounded-lg bg-[#0A0C10] border border-white/[0.06] flex items-center gap-2">
-                  <Check className="w-3.5 h-3.5 text-[#CEFF00] shrink-0" />
+                  <Check className="w-3.5 h-3.5 text-[#CEFF00] shrink-0" aria-hidden="true" />
                   <span className="break-words">{t('spheraH4')}</span>
                 </div>
               </div>
@@ -126,7 +126,7 @@ export default function Projects() {
                   rel="noreferrer"
                   className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#CEFF00] text-[#0A0C10] font-bold text-xs tracking-wider uppercase transition-all hover:bg-[#d8ff33] hover:shadow-[0_0_25px_rgba(206,255,0,0.35)] whitespace-nowrap"
                 >
-                  <ExternalLink className="w-4 h-4 shrink-0" />
+                  <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>{t('launchApp')}</span>
                 </a>
 
@@ -136,7 +136,7 @@ export default function Projects() {
                     onClick={() => setSelectedCaseStudyId(spheraProject.id)}
                     className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2.5 rounded-xl bg-[#161A23] border border-white/10 text-xs font-mono-code text-white hover:border-[#CEFF00] hover:text-[#CEFF00] transition-colors cursor-pointer whitespace-nowrap"
                   >
-                    <BookOpen className="w-4 h-4 text-[#CEFF00] shrink-0" />
+                    <BookOpen className="w-4 h-4 text-[#CEFF00] shrink-0" aria-hidden="true" />
                     <span>{t('caseStudy')}</span>
                   </button>
 
@@ -146,7 +146,7 @@ export default function Projects() {
                     rel="noreferrer"
                     className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2.5 rounded-xl bg-[#0A0C10] border border-white/10 text-xs font-mono-code text-[#9BA3B4] hover:text-white hover:border-white/20 transition-colors whitespace-nowrap"
                   >
-                    <GithubIcon className="w-4 h-4 shrink-0" />
+                    <GithubIcon className="w-4 h-4 shrink-0" aria-hidden="true" />
                     <span>{t('githubRepo')}</span>
                   </a>
                 </div>
@@ -164,7 +164,7 @@ export default function Projects() {
 
         </div>
 
-        {/* Project 02: FreshCart */}
+        {/* FreshCart */}
         <div className="reveal mb-14 sm:mb-20 rounded-3xl bg-[#10131A] border border-white/10 p-3.5 sm:p-8 lg:p-10 shadow-2xl relative overflow-hidden text-start">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             <div className="lg:col-span-6 flex flex-col gap-4 sm:gap-5">
@@ -180,7 +180,7 @@ export default function Projects() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono-code text-[#9BA3B4]">
                 {freshCartProject.highlights.map(h => (
                   <div key={h} className="p-2.5 rounded-lg bg-[#0A0C10] border border-white/[0.06] flex items-center gap-2">
-                    <Check className="w-3.5 h-3.5 text-[#CEFF00] shrink-0" />
+                    <Check className="w-3.5 h-3.5 text-[#CEFF00] shrink-0" aria-hidden="true" />
                     <span className="break-words">{h}</span>
                   </div>
                 ))}
@@ -192,16 +192,16 @@ export default function Projects() {
               </div>
               <div className="flex flex-col gap-3 pt-4 border-t border-white/[0.08] mt-2">
                 <a href="https://fresh-cart-zone.vercel.app" target="_blank" rel="noreferrer" className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#CEFF00] text-[#0A0C10] font-bold text-xs tracking-wider uppercase transition-all hover:bg-[#d8ff33] whitespace-nowrap">
-                  <ExternalLink className="w-4 h-4 shrink-0" />
+                  <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>{t('launchApp')}</span>
                 </a>
                 <div className="grid grid-cols-2 gap-2.5">
                   <button type="button" onClick={() => setSelectedCaseStudyId(freshCartProject.id)} className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2.5 rounded-xl bg-[#161A23] border border-white/10 text-xs font-mono-code text-white hover:border-[#CEFF00] hover:text-[#CEFF00] transition-colors cursor-pointer whitespace-nowrap">
-                    <BookOpen className="w-4 h-4 text-[#CEFF00] shrink-0" />
+                    <BookOpen className="w-4 h-4 text-[#CEFF00] shrink-0" aria-hidden="true" />
                     <span>{t('caseStudy')}</span>
                   </button>
                   <a href="https://github.com/eslam2981/FreshCart-E-Commerce-App" target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2.5 rounded-xl bg-[#0A0C10] border border-white/10 text-xs font-mono-code text-[#9BA3B4] hover:text-white hover:border-white/20 transition-colors whitespace-nowrap">
-                    <GithubIcon className="w-4 h-4 shrink-0" />
+                    <GithubIcon className="w-4 h-4 shrink-0" aria-hidden="true" />
                     <span>{t('githubRepo')}</span>
                   </a>
                 </div>
@@ -268,7 +268,7 @@ export default function Projects() {
                 rel="noreferrer"
                 className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#CEFF00] text-[#0A0C10] font-bold text-xs font-mono-code hover:bg-[#d8ff33] transition-colors whitespace-nowrap"
               >
-                <ExternalLink className="w-4 h-4 shrink-0" />
+                <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>{t('visitStore')}</span>
               </a>
 
@@ -278,7 +278,7 @@ export default function Projects() {
                   onClick={() => setSelectedCaseStudyId(babyZoneProject.id)}
                   className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2.5 rounded-xl bg-[#161A23] border border-white/10 text-white font-semibold text-xs font-mono-code hover:border-[#CEFF00] hover:text-[#CEFF00] transition-colors cursor-pointer whitespace-nowrap"
                 >
-                  <BookOpen className="w-4 h-4 text-[#CEFF00] shrink-0" />
+                  <BookOpen className="w-4 h-4 text-[#CEFF00] shrink-0" aria-hidden="true" />
                   <span>{t('caseStudy')}</span>
                 </button>
 

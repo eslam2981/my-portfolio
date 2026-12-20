@@ -41,10 +41,13 @@ export function LanguageProvider({ children }) {
     const root = document.documentElement;
     root.lang = language;
     root.dir = language === 'ar' ? 'rtl' : 'ltr';
-    document.title = copy[language].metaTitle;
-    document
-      .querySelector('meta[name="description"]')
-      ?.setAttribute('content', copy[language].metaDescription);
+    const isKnownRoute = ['/', '/ar', '/en'].includes(window.location.pathname);
+    if (isKnownRoute) {
+      document.title = copy[language].metaTitle;
+      document
+        .querySelector('meta[name="description"]')
+        ?.setAttribute('content', copy[language].metaDescription);
+    }
     try {
       window.localStorage.setItem(STORAGE_KEY, language);
     } catch {

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { Menu, X, ArrowUpRight, Sparkles, Globe, Sun, Moon } from 'lucide-react';
 import { currentTheme, toggleTheme } from '../theme/theme';
 import { useLanguage } from '../i18n/useLanguage';
@@ -20,6 +20,7 @@ export default function Header({ onReplayIntro }) {
     ? <Sun className="w-4 h-4 text-[#CEFF00]" aria-hidden="true" />
     : <Moon className="w-4 h-4 text-[#CEFF00]" aria-hidden="true" />;
   const [isClosingMobileMenu, setIsClosingMobileMenu] = useState(false);
+  const closeTimer = useRef(null);
 
   const navLinks = useMemo(() => [
     { label: t('work'), href: '#work', id: 'work' },
@@ -40,7 +41,7 @@ export default function Header({ onReplayIntro }) {
   const handleCloseMobileMenu = useCallback(() => {
     if (isClosingMobileMenu) return;
     setIsClosingMobileMenu(true);
-    setTimeout(() => {
+    closeTimer.current = setTimeout(() => {
       setIsClosingMobileMenu(false);
       setMobileMenuOpen(false);
     }, 220);
@@ -52,17 +53,8 @@ export default function Header({ onReplayIntro }) {
   // Focus trap + inert background + focus return to the menu button
   const mobileDialogRef = useDialogFocus(mobileMenuOpen);
 
-  // Prevent background scroll
-  useEffect(() => {
-    if (mobileMenuOpen || isClosingMobileMenu) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = 'unset';
-    }
-    return () => {
-      document.body.style.overflow = 'unset';
-    };
-  }, [mobileMenuOpen, isClosingMobileMenu]);
+  // Scroll locking is owned solely by useDialogFocus.
+  useEffect(() => () => clearTimeout(closeTimer.current), []);
 
   return (
     <>
@@ -214,10 +206,10 @@ export default function Header({ onReplayIntro }) {
             >
               <div className="relative w-5 h-5 flex items-center justify-center">
                 <span className={`absolute transition-all duration-300 ease-out transform ${mobileMenuOpen ? 'rotate-0 opacity-100 scale-100' : 'rotate-90 opacity-0 scale-75'}`}>
-                  <X className="w-5 h-5" />
+                  <X className="w-5 h-5" aria-hidden="true" />
                 </span>
                 <span className={`absolute transition-all duration-300 ease-out transform ${mobileMenuOpen ? '-rotate-90 opacity-0 scale-75' : 'rotate-0 opacity-100 scale-100'}`}>
-                  <Menu className="w-5 h-5" />
+                  <Menu className="w-5 h-5" aria-hidden="true" />
                 </span>
               </div>
             </button>
@@ -257,7 +249,7 @@ export default function Header({ onReplayIntro }) {
                   className="p-1.5 sm:p-2 rounded-lg bg-[#161A23] text-[#9BA3B4] hover:text-white transition-colors cursor-pointer shrink-0"
                   aria-label={t('closeNav')}
                 >
-                  <X className="w-5 h-5 sm:w-6 sm:h-6" />
+                  <X className="w-5 h-5 sm:w-6 sm:h-6" aria-hidden="true" />
                 </button>
               </div>
 
@@ -274,7 +266,7 @@ export default function Header({ onReplayIntro }) {
                       <span className="font-mono-code text-xs text-[#8E96A7]">0{idx + 1} //</span>
                       {link.label}
                     </span>
-                    <ArrowUpRight className="w-4 h-4 text-[#9BA3B4] rtl:-scale-x-100" />
+                    <ArrowUpRight className="w-4 h-4 text-[#9BA3B4] rtl:-scale-x-100" aria-hidden="true" />
                   </a>
                 ))}
               </nav>
@@ -297,7 +289,7 @@ export default function Header({ onReplayIntro }) {
                   }}
                   className="w-full py-2 sm:py-2.5 rounded-xl bg-[#161A23] border border-white/10 hover:border-[#CEFF00]/40 text-xs font-mono-code text-[#F3F5F9] hover:text-[#CEFF00] flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-[#CEFF00]" />
+                  <Sparkles className="w-3.5 h-3.5 text-[#CEFF00]" aria-hidden="true" />
                   <span>{t('replayOpening')}</span>
                 </button>
               )}

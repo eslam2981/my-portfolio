@@ -10,7 +10,7 @@ const FOCUSABLE =
  * - focus moves into the dialog (first focusable element, else the container)
  * - Tab / Shift+Tab are trapped inside, wrapping at both ends
  * - everything outside the dialog is made inert (and aria-hidden)
- * - body scroll is locked
+ * - body and documentElement scroll are locked
  * On close (or unmount) inert/scroll are restored and focus returns to the
  * element that opened the dialog. Escape handling stays with the caller.
  *
@@ -46,8 +46,10 @@ export function useDialogFocus(open) {
       node = parent;
     }
 
-    const prevOverflow = document.body.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
 
     const focusables = () =>
       Array.from(dialog.querySelectorAll(FOCUSABLE)).filter(
@@ -87,7 +89,10 @@ export function useDialogFocus(open) {
         if (ariaHidden === null) el.removeAttribute('aria-hidden');
         else el.setAttribute('aria-hidden', ariaHidden);
       }
-      document.body.style.overflow = prevOverflow;
+      if (prevBodyOverflow) document.body.style.overflow = prevBodyOverflow;
+      else document.body.style.removeProperty('overflow');
+      if (prevHtmlOverflow) document.documentElement.style.overflow = prevHtmlOverflow;
+      else document.documentElement.style.removeProperty('overflow');
       if (trigger && typeof trigger.focus === 'function' && document.contains(trigger)) {
         trigger.focus({ preventScroll: true });
       }

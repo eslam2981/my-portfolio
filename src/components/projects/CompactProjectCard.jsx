@@ -58,9 +58,9 @@ export default function CompactProjectCard({
         )}
 
         <div className="flex flex-wrap gap-2 pt-1">
-          {technologies.map(t => (
-            <span key={t} className="px-2.5 py-1 rounded bg-[#0A0C10] text-[11px] font-mono-code text-[#9BA3B4] border border-white/[0.08]">
-              {t}
+          {technologies.map((tech) => (
+            <span key={tech} className="px-2.5 py-1 rounded bg-[#0A0C10] text-[11px] font-mono-code text-[#9BA3B4] border border-white/[0.08]">
+              {tech}
             </span>
           ))}
         </div>
@@ -71,7 +71,7 @@ export default function CompactProjectCard({
           onClick={onOpenCaseStudy}
           className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2.5 rounded-xl bg-[#161A23] border border-white/10 text-white font-semibold text-xs font-mono-code hover:border-[#CEFF00] hover:text-[#CEFF00] transition-colors whitespace-nowrap cursor-pointer"
         >
-          <BookOpen className="w-4 h-4 text-[#CEFF00] shrink-0" />
+          <BookOpen className="w-4 h-4 text-[#CEFF00] shrink-0" aria-hidden="true" />
           <span>{t('caseStudy')}</span>
         </button>
 
@@ -84,7 +84,7 @@ export default function CompactProjectCard({
           rel="noreferrer"
           className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2.5 rounded-xl bg-[#0A0C10] border border-white/10 text-xs font-mono-code text-[#9BA3B4] hover:text-white transition-colors whitespace-nowrap"
         >
-          <GithubIcon className="w-4 h-4 shrink-0" />
+          <GithubIcon className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>{t('githubRepo')}</span>
         </a>
         </div>

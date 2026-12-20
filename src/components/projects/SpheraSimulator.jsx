@@ -57,7 +57,7 @@ export default function SpheraSimulator() {
           title="sphera-social-amber.vercel.app"
         >
           <span>sphera-social-amber.vercel.app</span>
-          <ExternalLink className="w-3 h-3 shrink-0" />
+          <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
         </a>
       </div>
 
@@ -90,18 +90,20 @@ export default function SpheraSimulator() {
           <button
             type="button"
             onClick={handleSpheraLike}
+            aria-pressed={spheraLiked}
+            aria-label={t('likePost')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border transition-all ${
               spheraLiked
                 ? 'bg-red-500/10 border-red-500/40 text-red-400 font-bold'
                 : 'bg-[#0A0C10] border-white/10 text-[#9BA3B4] hover:text-white'
             }`}
           >
-            <Heart className={`w-3.5 h-3.5 ${spheraLiked ? 'fill-red-400 text-red-400' : ''}`} />
+            <Heart className={`w-3.5 h-3.5 ${spheraLiked ? 'fill-red-400 text-red-400' : ''}`} aria-hidden="true" />
             <span>{spheraLikes}</span>
           </button>
 
           <div className="flex items-center gap-1.5 text-[#9BA3B4]">
-            <MessageSquare className="w-3.5 h-3.5" />
+            <MessageSquare className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{spheraComments.length} {t('comments')}</span>
           </div>
         </div>
@@ -130,14 +132,16 @@ export default function SpheraSimulator() {
               type="text"
               value={newCommentText}
               onChange={(e) => setNewCommentText(e.target.value)}
+              aria-label={t('commentPlaceholder')}
               placeholder={t('commentPlaceholder')}
               className="flex-1 min-w-0 px-3 py-1.5 rounded-lg bg-[#0A0C10] border border-white/10 text-base sm:text-xs text-white placeholder-[#8E96A7] focus:outline-none focus:border-[#CEFF00]"
             />
             <button
               type="submit"
+              aria-label={t('sendComment')}
               className="px-3 py-1.5 rounded-lg bg-[#CEFF00] text-[#0A0C10] font-bold text-xs font-mono-code hover:bg-[#d8ff33]"
             >
-              <Send className="w-3.5 h-3.5 rtl:-scale-x-100" />
+              <Send className="w-3.5 h-3.5 rtl:-scale-x-100" aria-hidden="true" />
             </button>
           </form>
         </div>

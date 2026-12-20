@@ -23,6 +23,7 @@ export const arabicData = {
       {
         institution: 'مبادرة رواد مصر الرقمية (⁦DEPI⁩)',
         track: 'مسار تطوير الواجهات الأمامية بـ ⁦React⁩ (2025)',
+        year: '2025',
         description: 'تدريب مكثف في ⁦React⁩ و⁦JavaScript⁩ ومعايير الويب الحديثة وأساسيات واجهة وتجربة المستخدم.',
       },
       {

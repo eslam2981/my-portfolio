@@ -5,7 +5,7 @@ import portrait from '../assets/eslam-portrait.jpg?format=webp&w=800&quality=82'
 
 export default function About() {
   const { t, data: portfolioData } = useLanguage();
-  const { education, achievements } = portfolioData.developer;
+  const { education, achievements, certifications } = portfolioData.developer;
 
   return (
     <section id="about" className="py-16 sm:py-28 relative bg-[#0A0C10] border-t border-white/[0.08]" aria-label={t('aboutAria')}>
@@ -28,11 +28,11 @@ export default function About() {
           </div>
           <div className="flex flex-wrap items-center gap-2 lg:self-end shrink-0">
             <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#161A23] border border-white/10 text-[11px] sm:text-xs font-mono-code text-[#CEFF00]">
-              <GraduationCap className="w-3.5 h-3.5 shrink-0" />
+              <GraduationCap className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span className="break-words">{t('alexUni')}</span>
             </div>
             <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#161A23] border border-white/10 text-[11px] sm:text-xs font-mono-code text-blue-400">
-              <Trophy className="w-3.5 h-3.5 shrink-0" />
+              <Trophy className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span className="break-words">{t('csData')}</span>
             </div>
           </div>
@@ -58,7 +58,7 @@ export default function About() {
             <div className="p-3.5 sm:p-5 rounded-2xl bg-[#10131A] border border-white/10 space-y-3 pt-3.5 sm:pt-4">
               <div className="flex flex-col xs:flex-row xs:items-center justify-between pb-2 border-b border-white/[0.06] gap-1.5">
                 <span className="font-mono-code text-[11px] sm:text-xs uppercase tracking-wider text-[#CEFF00] flex items-center gap-1.5">
-                  <Code2 className="w-4 h-4 shrink-0" />
+                  <Code2 className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>{t('competitive')}</span>
                 </span>
                 <span className="text-[11px] sm:text-xs font-mono-code text-[#10B981] font-semibold shrink-0">
@@ -71,7 +71,7 @@ export default function About() {
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs font-mono-code text-[#F3F5F9] pt-1">
                 {achievements.focusAreas.map((area, idx) => (
                   <div key={idx} className="p-2 rounded-lg bg-[#0A0C10] border border-white/[0.04] flex items-center gap-1.5">
-                    <CheckCircle className="w-3 h-3 text-[#CEFF00] shrink-0" />
+                    <CheckCircle className="w-3 h-3 text-[#CEFF00] shrink-0" aria-hidden="true" />
                     <span className="text-[11px] break-words">{area}</span>
                   </div>
                 ))}
@@ -114,7 +114,7 @@ export default function About() {
               <div className="flex items-center justify-between pb-4 border-b border-white/[0.08] mb-4">
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#CEFF00]/10 border border-[#CEFF00]/30 text-[#CEFF00] flex items-center justify-center shrink-0">
-                    <GraduationCap className="w-4 h-4 sm:w-5 sm:h-5" />
+                    <GraduationCap className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
                   </div>
                   <div className="min-w-0">
                     <h3 className="font-display-title text-sm sm:text-base font-bold text-white break-words">
@@ -152,7 +152,7 @@ export default function About() {
             <div className="reveal rounded-3xl bg-[#10131A] border border-white/10 p-6 sm:p-7 shadow-xl space-y-4">
               <div className="flex items-center gap-3 pb-3 border-b border-white/[0.08]">
                 <div className="w-9 h-9 rounded-xl bg-blue-500/10 border border-blue-500/30 text-blue-400 flex items-center justify-center">
-                  <Award className="w-4 h-4" />
+                  <Award className="w-4 h-4" aria-hidden="true" />
                 </div>
                 <div>
                   <h4 className="font-display-title text-sm font-bold text-white">
@@ -171,7 +171,7 @@ export default function About() {
                     {t('depi')}
                   </span>
                   <span className="text-[10px] font-mono-code px-2 py-0.5 rounded bg-blue-500/10 text-blue-300 whitespace-nowrap shrink-0">
-                    2025
+                    {certifications[0].year}
                   </span>
                 </div>
                 <p className="text-[11px] text-[#9BA3B4] leading-relaxed">

@@ -21,6 +21,7 @@ export const portfolioData = {
       {
         institution: "Digital Egypt Pioneers Initiative (DEPI)",
         track: "React Frontend Track (2025)",
+        year: "2025",
         description: "Intensive training in React and JavaScript, modern web standards, and UI/UX basics."
       },
       {

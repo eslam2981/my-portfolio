@@ -9,22 +9,31 @@ import { imagetools } from 'vite-imagetools'
  * Social preview image (1200×630). It is kept in the repo as base64 text (brand/og-image.jpg.b64)
  * and written to /og.jpg at build time, so the commit stays text-only.
  */
-function ogImage() {
-  const file = new URL('./brand/og-image.jpg.b64', import.meta.url)
+function base64Asset(name, source, route, contentType, fileName) {
+  const file = new URL(source, import.meta.url)
   const bytes = () => Buffer.from(readFileSync(file, 'utf8').replace(/\s+/g, ''), 'base64')
   return {
-    name: 'og-image',
+    name,
     configureServer(server) {
-      server.middlewares.use('/og.jpg', (_req, res) => {
-        res.setHeader('Content-Type', 'image/jpeg')
+      server.middlewares.use(route, (_req, res) => {
+        res.setHeader('Content-Type', contentType)
         res.end(bytes())
       })
     },
     generateBundle() {
-      this.emitFile({ type: 'asset', fileName: 'og.jpg', source: bytes() })
+      this.emitFile({ type: 'asset', fileName, source: bytes() })
     },
   }
 }
+
+const ogImage = () => base64Asset('og-image', './brand/og-image.jpg.b64', '/og.jpg', 'image/jpeg', 'og.jpg')
+const appleTouchIcon = () => base64Asset(
+  'apple-touch-icon',
+  './brand/apple-touch-icon.png.b64',
+  '/apple-touch-icon.png',
+  'image/png',
+  'apple-touch-icon.png',
+)
 
 /**
  * Static per-language entry pages for search indexing. The SPA is one
@@ -128,6 +137,7 @@ export default defineConfig({
     react(),
     imagetools(),
     ogImage(),
+    appleTouchIcon(),
     localePages(),
   ],
 })

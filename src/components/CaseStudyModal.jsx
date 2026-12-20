@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { X, CheckCircle2, AlertCircle, Cpu, ShieldCheck } from 'lucide-react';
 import { GithubIcon } from './Icons';
 import { useEscapeKey, useDialogFocus } from '../hooks';
@@ -6,14 +6,18 @@ import { useLanguage } from '../i18n/useLanguage';
 
 export default function CaseStudyModal({ project, isOpen, onClose }) {
   const { t } = useLanguage();
-  const [activeTab, setActiveTab] = useState('overview');
+  const [tabState, setTabState] = useState({ key: null, tab: 'overview' });
+  const tabKey = isOpen ? project?.id : null;
+  const activeTab = tabState.key === tabKey ? tabState.tab : 'overview';
+  const setActiveTab = (tab) => setTabState({ key: tabKey, tab });
   const [isClosing, setIsClosing] = useState(false);
+  const closeTimer = useRef(null);
 
   // Animate out before closing
   const handleClose = useCallback(() => {
     if (isClosing) return;
     setIsClosing(true);
-    setTimeout(() => {
+    closeTimer.current = setTimeout(() => {
       setIsClosing(false);
       onClose();
     }, 220);
@@ -25,20 +29,8 @@ export default function CaseStudyModal({ project, isOpen, onClose }) {
   // Focus trap + inert background + focus return to the trigger
   const dialogRef = useDialogFocus(isOpen);
 
-  // Prevent background scroll
-  useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-      document.documentElement.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = 'unset';
-      document.documentElement.style.overflow = 'unset';
-    }
-    return () => {
-      document.body.style.overflow = 'unset';
-      document.documentElement.style.overflow = 'unset';
-    };
-  }, [isOpen]);
+  // Scroll locking is owned solely by useDialogFocus.
+  useEffect(() => () => clearTimeout(closeTimer.current), []);
 
   // Closed state check
   if (!isOpen && !isClosing) return null;
@@ -92,7 +84,7 @@ export default function CaseStudyModal({ project, isOpen, onClose }) {
             className="p-1.5 sm:p-2 rounded-lg bg-[#0A0C10] border border-white/10 text-[#9BA3B4] hover:text-white hover:border-[#CEFF00]/50 transition-colors shrink-0"
             aria-label={t('closeCase')}
           >
-            <X className="w-4 h-4 sm:w-5 sm:h-5" />
+            <X className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
           </button>
         </div>
 
@@ -136,7 +128,7 @@ export default function CaseStudyModal({ project, isOpen, onClose }) {
 
               <div className="p-3 sm:p-4 rounded-xl bg-[#0A0C10] border border-white/10 space-y-1.5 sm:space-y-2">
                 <h3 className="font-mono-code text-xs uppercase tracking-wider text-white flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 text-[#CEFF00]" />
+                  <AlertCircle className="w-4 h-4 text-[#CEFF00]" aria-hidden="true" />
                   {t('problemMotivation')}
                 </h3>
                 <p className="text-sm text-[#9BA3B4] leading-relaxed">
@@ -176,7 +168,7 @@ export default function CaseStudyModal({ project, isOpen, onClose }) {
                   {caseStudy.techDecisions?.map((item, idx) => (
                     <div key={idx} className="p-3 sm:p-4 rounded-xl bg-[#0A0C10] border border-white/10 space-y-1">
                       <div className="flex items-center gap-2 text-white font-semibold text-sm">
-                        <Cpu className="w-4 h-4 text-[#CEFF00]" />
+                        <Cpu className="w-4 h-4 text-[#CEFF00]" aria-hidden="true" />
                         <span>{item.tech}</span>
                       </div>
                       <p className="text-xs text-[#9BA3B4] leading-relaxed">
@@ -194,7 +186,7 @@ export default function CaseStudyModal({ project, isOpen, onClose }) {
                 <ul className="case-modal-highlights space-y-2">
                   {project.highlights?.map((h, idx) => (
                     <li key={idx} className="flex items-start gap-2.5 text-xs text-[#9BA3B4]">
-                      <CheckCircle2 className="w-4 h-4 text-[#10B981] shrink-0 mt-0.5" />
+                      <CheckCircle2 className="w-4 h-4 text-[#10B981] shrink-0 mt-0.5" aria-hidden="true" />
                       <span>{h}</span>
                     </li>
                   ))}
@@ -230,7 +222,7 @@ export default function CaseStudyModal({ project, isOpen, onClose }) {
           {activeTab === 'status' && (
             <div key="status" className="space-y-3.5 sm:space-y-6 animate-smooth-in">
               <div className="p-3 sm:p-4 rounded-xl bg-[#161A23] border border-white/10 flex items-start gap-3">
-                <ShieldCheck className="w-5 h-5 text-[#10B981] shrink-0 mt-0.5" />
+                <ShieldCheck className="w-5 h-5 text-[#10B981] shrink-0 mt-0.5" aria-hidden="true" />
                 <div>
                   <h4 className="text-sm font-bold text-white mb-1">
                     {t('verification')}
@@ -264,7 +256,7 @@ export default function CaseStudyModal({ project, isOpen, onClose }) {
                     rel="noreferrer"
                     className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0A0C10] border border-white/10 text-xs font-mono-code text-white hover:border-[#CEFF00] hover:text-[#CEFF00] transition-colors"
                   >
-                    <GithubIcon className="w-4 h-4 text-[#CEFF00]" />
+                    <GithubIcon className="w-4 h-4 text-[#CEFF00]" aria-hidden="true" />
                     <span>{t('viewRepo')}</span>
                   </a>
                   )}
