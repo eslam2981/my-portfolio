@@ -77,16 +77,26 @@ export function toggleTheme() {
   // time the curtain front reaches its centre — nothing recolours
   // before the front arrives, and the short transition finishes just
   // after it passes. Text included, not just whole sections.
+  // Only elements carrying their own theme-dependent colour/background/
+  // border need syncing; everything else inherits the animated colour
+  // from its parent. Far fewer transitions = a steady frame rate.
   const blocks = document.querySelectorAll(
-    'header, main section, footer, header *, main section *, footer *',
+    'header, main section, footer, [class*="text-"], [class*="bg-"], [class*="border"], ' +
+      '[class*="shadow"], .hero-studio-wall, .hero-floor-plane, .hero-floor-reflection, .hero-floor-shadow, svg *',
   );
+  const synced = [];
   blocks.forEach((el) => {
     const r = el.getBoundingClientRect();
-    if (r.bottom < 0 || r.top > vh) return; // off-screen: flip unseen
+    if (r.bottom < 0 || r.top > vh) return; // off-screen: flip unseen, no transition cost
     const centre = Math.max(0, Math.min(1, (r.top + r.height / 2) / vh));
     const eTarget = rising ? 1 - centre : centre;
     const delay = inverseSmoothstep(eTarget) * (WAVE_MS / 1000);
     el.style.setProperty('--theme-delay', `${delay.toFixed(3)}s`);
+    // Only visible elements carry a transition at all — the rest of the
+    // page flips unseen with zero paint cost. This is what keeps the
+    // curtain at a steady frame rate on phones.
+    el.classList.add('theme-sync');
+    synced.push(el);
   });
   // The page background itself flips only at the very end; until then
   // the clipped backdrop layer below paints the destination colour
@@ -117,9 +127,11 @@ export function toggleTheme() {
       ? `translate3d(0, ${(front * 100).toFixed(2)}vh, 0)`
       : `translate3d(0, ${(front * 100 - 46).toFixed(2)}vh, 0)`;
     band.style.opacity = p > 0.85 ? String(1 - (p - 0.85) / 0.15) : '1';
-    backdrop.style.clipPath = rising
-      ? `inset(${(front * 100).toFixed(2)}% 0 0 0)`
-      : `inset(0 0 ${((1 - front) * 100).toFixed(2)}% 0)`;
+    // Transform only (GPU-composited): the backdrop's edge tracks the
+    // front exactly, no clip-path repaint of a full-screen layer.
+    backdrop.style.transform = rising
+      ? `translate3d(0, ${(front * 100).toFixed(2)}vh, 0)`
+      : `translate3d(0, ${(front * 100 - 100).toFixed(2)}vh, 0)`;
     window.dispatchEvent(
       new CustomEvent('portfolio-theme-wave', {
         detail: { from, to, progress: eased, front, rising },
@@ -134,7 +146,10 @@ export function toggleTheme() {
       window.setTimeout(() => {
         backdrop.remove();
         root.classList.remove('theme-anim');
-        blocks.forEach((el) => el.style.removeProperty('--theme-delay'));
+        synced.forEach((el) => {
+          el.style.removeProperty('--theme-delay');
+          el.classList.remove('theme-sync');
+        });
         document.body.style.removeProperty('--theme-delay');
         waving = false;
       }, 180);
