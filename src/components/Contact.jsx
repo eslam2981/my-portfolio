@@ -3,6 +3,7 @@ import { Copy, Check, Send, ArrowUpRight, X, Loader2, AlertCircle } from 'lucide
 import { GithubIcon, LinkedinIcon } from './Icons';
 import { useLanguage } from '../i18n/useLanguage';
 import RobotHome from '../robot/RobotHome';
+import { validateContactForm } from './contactValidation';
 
 export default function Contact() {
   const { t, data: portfolioData } = useLanguage();
@@ -18,6 +19,7 @@ export default function Contact() {
     subject: '',
     message: ''
   });
+  /** @type {[Record<string, string>, import('react').Dispatch<import('react').SetStateAction<Record<string, string>>>]} */
   const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
   // 'idle' | 'sending' | 'error'
@@ -60,16 +62,7 @@ export default function Contact() {
   };
 
   const validate = () => {
-    const errs = {};
-    if (!formData.name.trim()) errs.name = 'nameError';
-    if (!formData.email.trim()) {
-      errs.email = 'emailRequired';
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      errs.email = 'emailInvalid';
-    }
-    if (!formData.message.trim() || formData.message.length < 10) {
-      errs.message = 'messageError';
-    }
+    const errs = validateContactForm(formData);
     setErrors(errs);
     return errs;
   };

@@ -13,7 +13,7 @@ import { arabicData } from './arabicData';
 function mergeOverride(base, override) {
   if (override === undefined) return base;
   if (Array.isArray(base) && Array.isArray(override)) {
-    return base.map((item, index) => mergeOverride(item, override[index]));
+    return /** @type {T} */ (base.map((item, index) => mergeOverride(item, override[index])));
   }
   if (
     base !== null && override !== null &&
@@ -26,7 +26,7 @@ function mergeOverride(base, override) {
     }
     return merged;
   }
-  return override;
+  return /** @type {T} */ (override);
 }
 
 /**

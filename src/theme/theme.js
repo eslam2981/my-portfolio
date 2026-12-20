@@ -158,7 +158,7 @@ function buildDestinationClone(to) {
     + ' backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }';
   shadow.appendChild(freeze);
   const cloneScroll = document.createElement('div');
-  const clone = source.cloneNode(true);
+  const clone = /** @type {HTMLElement} */ (source.cloneNode(true));
   clone.removeAttribute('id');
   clone.querySelectorAll('script, canvas, iframe, video, dialog, [data-robot-overlay], .theme-curtain-edge, [role="dialog"]')
     .forEach((el) => el.remove());
@@ -178,14 +178,16 @@ function buildDestinationClone(to) {
     section.replaceWith(spacer);
   });
   const poster = clone.querySelector('img.robot-poster');
-  if (poster) poster.src = posterForTheme(to);
+  if (poster) /** @type {HTMLImageElement} */ (poster).src = posterForTheme(to);
   const originals = source.querySelectorAll('input, textarea, select');
   const copies = clone.querySelectorAll('input, textarea, select');
   copies.forEach((copy, i) => {
     const original = originals[i];
     if (!original) return;
-    copy.value = original.value;
-    if ('checked' in copy) copy.checked = original.checked;
+    const copyEl = /** @type {HTMLInputElement} */ (copy);
+    const originalEl = /** @type {HTMLInputElement} */ (original);
+    copyEl.value = originalEl.value;
+    if ('checked' in copyEl) copyEl.checked = originalEl.checked;
   });
   cloneScroll.appendChild(clone);
   cloneRoot.appendChild(cloneScroll);
@@ -380,7 +382,7 @@ export function toggleTheme() {
     const edge = Math.max(0, Math.min(1, (rising ? r.bottom : r.top) / vh));
     const eTarget = rising ? 1 - edge : edge;
     const delay = inverseSmoothstep(eTarget) * (WAVE_MS / 1000);
-    el.style.setProperty('--theme-delay', `${delay.toFixed(3)}s`);
+    /** @type {HTMLElement} */ (el).style.setProperty('--theme-delay', `${delay.toFixed(3)}s`);
     // Only visible elements carry a transition at all — the rest of the
     // page flips unseen with zero paint cost. This is what keeps the
     // curtain at a steady frame rate on phones.

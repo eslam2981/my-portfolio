@@ -24,7 +24,7 @@ export function useDialogFocus(open) {
     const dialog = dialogRef.current;
     if (!dialog) return undefined;
 
-    const trigger = document.activeElement;
+    const trigger = /** @type {HTMLElement | null} */ (document.activeElement);
 
     // Make everything outside the dialog inert: walk up to <body>,
     // inerting every sibling subtree that does not contain the dialog.

@@ -6,6 +6,7 @@ import Footer from './components/Footer';
 import Home from './pages/Home';
 import NotFound from './pages/NotFound';
 import { LanguageProvider } from './i18n/LanguageProvider';
+import ErrorBoundary from './components/ErrorBoundary';
 
 const INTRO_SEEN_KEY = 'portfolio_intro_seen_at';
 const INTRO_REPLAY_AFTER_MS = 30 * 24 * 60 * 60 * 1000;
@@ -61,6 +62,7 @@ export default function App() {
 
         <Header onReplayIntro={handleReplayIntro} />
         
+        <ErrorBoundary>
         <Routes>
           <Route path="/" element={<Home />} />
           {/* Shareable language links: /ar and /en open the same home page */}
@@ -68,6 +70,7 @@ export default function App() {
           <Route path="/en" element={<Home />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
+        </ErrorBoundary>
 
         <Footer onReplayIntro={handleReplayIntro} />
       </div>

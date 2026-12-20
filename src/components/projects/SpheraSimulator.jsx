@@ -9,6 +9,7 @@ export default function SpheraSimulator({ project }) {
   const demoDomain = demoUrl.replace(/^https?:\/\//, '').replace(/\/$/, '');
   const [spheraLikes, setSpheraLikes] = useState(128);
   const [spheraLiked, setSpheraLiked] = useState(false);
+  /** @type {[Array<{id:string,user?:string,userKey?:string,text?:string,textKey?:string,timeKey:string}>, import('react').Dispatch<import('react').SetStateAction<Array<{id:string,user?:string,userKey?:string,text?:string,textKey?:string,timeKey:string}>>>]} */
   const [spheraComments, setSpheraComments] = useState([
     { id: 'c1', user: 'Karim Ahmed', textKey: 'comment1', timeKey: 'comment1Time' },
     { id: 'c2', user: 'Nour El-Din', textKey: 'comment2', timeKey: 'comment2Time' }
