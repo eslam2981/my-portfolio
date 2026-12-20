@@ -56,16 +56,19 @@ uniform vec3 uColor; uniform float uOpacity; uniform float uTime; uniform float 
 varying vec3 vLocal; varying vec3 vN; varying vec3 vV;
 ${NOISE}
 void main(){
-  float along = clamp(vLocal.z, 0.0, 1.0);             // 0 at the eye, 1 at the target
+  float along = clamp(vLocal.z, 0.0, 1.0);             // 0 at the eye, 0.8 at the target, 1 past it
   float facing = abs(dot(normalize(vN), normalize(vV)));
   float soft = pow(facing, 2.2);                        // feathered silhouette, no polygon edge
-  // Original longitudinal profile, with only the end moved to the
-  // scan point so the restored beam visibly reaches the lit text.
-  float lenF = smoothstep(0.0, 0.10, along) * (1.0 - smoothstep(0.985, 1.0, along));
+  // The cone geometry runs 25% past the scan point (see update()) and
+  // the light dissolves across that overshoot, so the beam reaches the
+  // lit text at full strength yet never ends in a visible cone base:
+  // by the geometric rim the alpha is effectively zero.
+  float dissolve = pow(1.0 - smoothstep(0.78, 1.0, along), 1.6);
+  float lenF = smoothstep(0.0, 0.10, along) * dissolve;
   float n = fbm(vec3(vLocal.xy * 3.0, along * 2.5 - uTime * 0.9));
   float haze = 0.10 + 0.16 * n;
   float d = (along - uSweep) / 0.035;
-  float band = exp(-d * d) * 1.15 * uSweepOn;
+  float band = exp(-d * d) * 1.15 * uSweepOn * (1.0 - smoothstep(0.80, 0.97, along));
   float core = exp(-pow(length(vLocal.xy) * 2.2, 2.0)) * 0.12;   // brighter axis
   float a = uOpacity * soft * lenF * (haze + band + core);
   gl_FragColor = vec4(uColor * a + dither(), a);
@@ -130,6 +133,7 @@ export class ScanBeam {
       toneMapped: false,
     });
     this.dust = new Points(dg, this.dmat);
+    this.dust.scale.setScalar(0.8); // dust spans eye->target; the cone overshoots past it
     this.dust.frustumCulled = false;
     this.dust.raycast = () => {};
     this.dust.renderOrder = 12;
@@ -143,7 +147,10 @@ export class ScanBeam {
     const len = Math.max(1e-3, from.distanceTo(to));
     this.group.position.copy(from);
     this.group.lookAt(to); // +Z toward the target... Object3D.lookAt points +Z for non-cameras
-    this.group.scale.set(radius, radius, len);
+    // Overshoot the target by 25% so the shader can dissolve the beam
+    // past the lit text instead of ending on the cone's base rim; the
+    // radius is scaled to match, keeping the width at the target exact.
+    this.group.scale.set(radius * 1.25, radius * 1.25, len * 1.25);
     // Deep, clearly visible lime on light (additive neon washes out
     // there); bright lime on dark exactly as before.
     const beamLight = new Color('#5c7a00');
@@ -151,7 +158,7 @@ export class ScanBeam {
     this.dmat.uniforms.uColor.value.copy(this.baseColor).multiplyScalar(1.6).lerp(beamLight, FX_THEME);
     this.mat.uniforms.uOpacity.value = Math.min(1, opacity * (1 + 0.7 * FX_THEME));
     this.mat.uniforms.uTime.value = time;
-    this.mat.uniforms.uSweep.value = sweep;
+    this.mat.uniforms.uSweep.value = sweep * 0.8; // sweep 1 = the target, at along = 0.8
     this.dmat.uniforms.uOpacity.value = Math.min(1, opacity * (1 + 0.7 * FX_THEME));
     this.dmat.uniforms.uTime.value = time;
     this.dmat.uniforms.uSweep.value = sweep;
