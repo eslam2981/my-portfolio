@@ -355,6 +355,22 @@ html.lang-switch-in footer {
     transform 0.36s cubic-bezier(0.16, 1, 0.3, 1);
   animation: langEnter 0.36s cubic-bezier(0.16, 1, 0.3, 1);
 }
+/* The studio backdrop itself stays put while content turns: counter the
+   <main> translation exactly, so no page-background strip or two-tone
+   seam can open beside the robot in either direction or theme. */
+html.lang-switch-out .hero-studio {
+  transform: translateX(calc(var(--lang-shift, -26px) * -1));
+  transition: transform 0.19s cubic-bezier(0.4, 0, 0.7, 0.4);
+}
+html.lang-switch-in .hero-studio {
+  transform: none;
+  transition: transform 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: langStudioEnter 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes langStudioEnter {
+  from { transform: translateX(var(--lang-shift, -26px)); }
+  to { transform: none; }
+}
 @keyframes langEnter {
   from {
     opacity: 0;
@@ -371,7 +387,9 @@ html.lang-switch-in footer {
   html.lang-switch-out footer,
   html.lang-switch-in header,
   html.lang-switch-in main,
-  html.lang-switch-in footer {
+  html.lang-switch-in footer,
+  html.lang-switch-out .hero-studio,
+  html.lang-switch-in .hero-studio {
     transition: none;
     animation: none;
     opacity: 1;
@@ -397,15 +415,15 @@ html.lang-switch-in footer {
   width: auto;
   background:
     /* key light behind the robot's side (right in LTR): broad + core */
-    radial-gradient(ellipse 54% 62% at 78% 38%, rgba(148, 163, 184, 0.22), transparent 72%),
-    radial-gradient(ellipse 30% 40% at 78% 36%, rgba(203, 213, 225, 0.13), transparent 70%),
-    radial-gradient(ellipse 34% 46% at 84% 42%, rgba(206, 255, 0, 0.045), transparent 72%),
+    radial-gradient(ellipse 54% 62% at 78% 38%, rgba(148, 163, 184, 0.207) 0%, rgba(148, 163, 184, 0.153) 28%, rgba(148, 163, 184, 0.089) 52%, rgba(148, 163, 184, 0.037) 74%, rgba(148, 163, 184, 0.010) 90%, rgba(148, 163, 184, 0.000) 100%),
+    radial-gradient(ellipse 30% 40% at 78% 36%, rgba(203, 213, 225, 0.122) 0%, rgba(203, 213, 225, 0.090) 28%, rgba(203, 213, 225, 0.053) 52%, rgba(203, 213, 225, 0.022) 74%, rgba(203, 213, 225, 0.006) 90%, rgba(203, 213, 225, 0.000) 100%),
+    radial-gradient(ellipse 34% 46% at 84% 42%, rgba(206, 255, 0, 0.042) 0%, rgba(206, 255, 0, 0.031) 28%, rgba(206, 255, 0, 0.018) 52%, rgba(206, 255, 0, 0.008) 74%, rgba(206, 255, 0, 0.002) 90%, rgba(206, 255, 0, 0.000) 100%),
     /* light pooling low on the cove, same side as the robot */
-    radial-gradient(ellipse 62% 34% at 72% 74%, rgba(148, 163, 184, 0.13), transparent 76%),
+    radial-gradient(ellipse 62% 34% at 72% 74%, rgba(148, 163, 184, 0.122) 0%, rgba(148, 163, 184, 0.090) 28%, rgba(148, 163, 184, 0.053) 52%, rgba(148, 163, 184, 0.022) 74%, rgba(148, 163, 184, 0.006) 90%, rgba(148, 163, 184, 0.000) 100%),
     /* soft top light, like a studio softbox overhead */
-    radial-gradient(ellipse 70% 40% at 50% -6%, rgba(255, 255, 255, 0.055), transparent 70%),
+    radial-gradient(ellipse 70% 40% at 50% -6%, rgba(255, 255, 255, 0.052) 0%, rgba(255, 255, 255, 0.038) 28%, rgba(255, 255, 255, 0.022) 52%, rgba(255, 255, 255, 0.009) 74%, rgba(255, 255, 255, 0.003) 90%, rgba(255, 255, 255, 0.000) 100%),
     /* side falloff into the studio dark */
-    linear-gradient(to right, rgba(0, 0, 0, 0.5), transparent 22%, transparent 78%, rgba(0, 0, 0, 0.5)),
+    linear-gradient(to right, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.22) 9%, rgba(0, 0, 0, 0.08) 22%, rgba(0, 0, 0, 0.015) 38%, transparent 50%, rgba(0, 0, 0, 0.015) 62%, rgba(0, 0, 0, 0.08) 78%, rgba(0, 0, 0, 0.22) 91%, rgba(0, 0, 0, 0.42) 100%),
     /* the cyclorama body: dark wall easing through a long curved cove
        (lightest around 68%) into a deep floor that darkens toward the
        viewer — every stop blends into the next, nothing ever lines up
@@ -417,12 +435,12 @@ html.lang-switch-in footer {
 }
 html[dir='rtl'] .hero-studio-wall {
   background:
-    radial-gradient(ellipse 54% 62% at 22% 38%, rgba(148, 163, 184, 0.22), transparent 72%),
-    radial-gradient(ellipse 30% 40% at 22% 36%, rgba(203, 213, 225, 0.13), transparent 70%),
-    radial-gradient(ellipse 34% 46% at 16% 42%, rgba(206, 255, 0, 0.045), transparent 72%),
-    radial-gradient(ellipse 62% 34% at 28% 74%, rgba(148, 163, 184, 0.13), transparent 76%),
-    radial-gradient(ellipse 70% 40% at 50% -6%, rgba(255, 255, 255, 0.055), transparent 70%),
-    linear-gradient(to right, rgba(0, 0, 0, 0.5), transparent 22%, transparent 78%, rgba(0, 0, 0, 0.5)),
+    radial-gradient(ellipse 54% 62% at 22% 38%, rgba(148, 163, 184, 0.207) 0%, rgba(148, 163, 184, 0.153) 28%, rgba(148, 163, 184, 0.089) 52%, rgba(148, 163, 184, 0.037) 74%, rgba(148, 163, 184, 0.010) 90%, rgba(148, 163, 184, 0.000) 100%),
+    radial-gradient(ellipse 30% 40% at 22% 36%, rgba(203, 213, 225, 0.122) 0%, rgba(203, 213, 225, 0.090) 28%, rgba(203, 213, 225, 0.053) 52%, rgba(203, 213, 225, 0.022) 74%, rgba(203, 213, 225, 0.006) 90%, rgba(203, 213, 225, 0.000) 100%),
+    radial-gradient(ellipse 34% 46% at 16% 42%, rgba(206, 255, 0, 0.042) 0%, rgba(206, 255, 0, 0.031) 28%, rgba(206, 255, 0, 0.018) 52%, rgba(206, 255, 0, 0.008) 74%, rgba(206, 255, 0, 0.002) 90%, rgba(206, 255, 0, 0.000) 100%),
+    radial-gradient(ellipse 62% 34% at 28% 74%, rgba(148, 163, 184, 0.122) 0%, rgba(148, 163, 184, 0.090) 28%, rgba(148, 163, 184, 0.053) 52%, rgba(148, 163, 184, 0.022) 74%, rgba(148, 163, 184, 0.006) 90%, rgba(148, 163, 184, 0.000) 100%),
+    radial-gradient(ellipse 70% 40% at 50% -6%, rgba(255, 255, 255, 0.052) 0%, rgba(255, 255, 255, 0.038) 28%, rgba(255, 255, 255, 0.022) 52%, rgba(255, 255, 255, 0.009) 74%, rgba(255, 255, 255, 0.003) 90%, rgba(255, 255, 255, 0.000) 100%),
+    linear-gradient(to right, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.22) 9%, rgba(0, 0, 0, 0.08) 22%, rgba(0, 0, 0, 0.015) 38%, transparent 50%, rgba(0, 0, 0, 0.015) 62%, rgba(0, 0, 0, 0.08) 78%, rgba(0, 0, 0, 0.22) 91%, rgba(0, 0, 0, 0.42) 100%),
     linear-gradient(to bottom,
       #090B0F 0%, #0A0D12 30%, #0C0F16 46%, #0F131C 56%,
       #131926 64%, #151C29 69%, #141B28 74%, #121824 82%,
@@ -439,12 +457,12 @@ html[dir='rtl'] .hero-studio-wall {
   .hero-studio-wall,
   html[dir='rtl'] .hero-studio-wall {
     background:
-      radial-gradient(ellipse 360px 430px at 50% 300px, rgba(148, 163, 184, 0.24), transparent 72%),
-      radial-gradient(ellipse 210px 270px at 50% 292px, rgba(203, 213, 225, 0.14), transparent 70%),
-      radial-gradient(ellipse 240px 300px at 58% 320px, rgba(206, 255, 0, 0.045), transparent 72%),
-      radial-gradient(ellipse 380px 200px at 50% 478px, rgba(148, 163, 184, 0.12), transparent 76%),
-      radial-gradient(ellipse 90% 300px at 50% -40px, rgba(255, 255, 255, 0.055), transparent 70%),
-      linear-gradient(to right, rgba(0, 0, 0, 0.5), transparent 22%, transparent 78%, rgba(0, 0, 0, 0.5)),
+      radial-gradient(ellipse 360px 430px at 50% 300px, rgba(148, 163, 184, 0.226) 0%, rgba(148, 163, 184, 0.167) 28%, rgba(148, 163, 184, 0.097) 52%, rgba(148, 163, 184, 0.041) 74%, rgba(148, 163, 184, 0.011) 90%, rgba(148, 163, 184, 0.000) 100%),
+      radial-gradient(ellipse 210px 270px at 50% 292px, rgba(203, 213, 225, 0.132) 0%, rgba(203, 213, 225, 0.097) 28%, rgba(203, 213, 225, 0.057) 52%, rgba(203, 213, 225, 0.024) 74%, rgba(203, 213, 225, 0.007) 90%, rgba(203, 213, 225, 0.000) 100%),
+      radial-gradient(ellipse 240px 300px at 58% 320px, rgba(206, 255, 0, 0.042) 0%, rgba(206, 255, 0, 0.031) 28%, rgba(206, 255, 0, 0.018) 52%, rgba(206, 255, 0, 0.008) 74%, rgba(206, 255, 0, 0.002) 90%, rgba(206, 255, 0, 0.000) 100%),
+      radial-gradient(ellipse 380px 200px at 50% 478px, rgba(148, 163, 184, 0.113) 0%, rgba(148, 163, 184, 0.083) 28%, rgba(148, 163, 184, 0.049) 52%, rgba(148, 163, 184, 0.020) 74%, rgba(148, 163, 184, 0.006) 90%, rgba(148, 163, 184, 0.000) 100%),
+      radial-gradient(ellipse 90% 300px at 50% -40px, rgba(255, 255, 255, 0.052) 0%, rgba(255, 255, 255, 0.038) 28%, rgba(255, 255, 255, 0.022) 52%, rgba(255, 255, 255, 0.009) 74%, rgba(255, 255, 255, 0.003) 90%, rgba(255, 255, 255, 0.000) 100%),
+      linear-gradient(to right, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.22) 9%, rgba(0, 0, 0, 0.08) 22%, rgba(0, 0, 0, 0.015) 38%, transparent 50%, rgba(0, 0, 0, 0.015) 62%, rgba(0, 0, 0, 0.08) 78%, rgba(0, 0, 0, 0.22) 91%, rgba(0, 0, 0, 0.42) 100%),
       linear-gradient(to bottom,
         #090B0F 0%, #0A0D12 30%, #0C0F16 46%, #0F131C 56%,
         #131926 64%, #151C29 69%, #141B28 74%, #121824 82%,
@@ -452,12 +470,12 @@ html[dir='rtl'] .hero-studio-wall {
   }
   html[dir='rtl'] .hero-studio-wall {
     background:
-      radial-gradient(ellipse 360px 430px at 50% 300px, rgba(148, 163, 184, 0.24), transparent 72%),
-      radial-gradient(ellipse 210px 270px at 50% 292px, rgba(203, 213, 225, 0.14), transparent 70%),
-      radial-gradient(ellipse 240px 300px at 42% 320px, rgba(206, 255, 0, 0.045), transparent 72%),
-      radial-gradient(ellipse 380px 200px at 50% 478px, rgba(148, 163, 184, 0.12), transparent 76%),
-      radial-gradient(ellipse 90% 300px at 50% -40px, rgba(255, 255, 255, 0.055), transparent 70%),
-      linear-gradient(to right, rgba(0, 0, 0, 0.5), transparent 22%, transparent 78%, rgba(0, 0, 0, 0.5)),
+      radial-gradient(ellipse 360px 430px at 50% 300px, rgba(148, 163, 184, 0.226) 0%, rgba(148, 163, 184, 0.167) 28%, rgba(148, 163, 184, 0.097) 52%, rgba(148, 163, 184, 0.041) 74%, rgba(148, 163, 184, 0.011) 90%, rgba(148, 163, 184, 0.000) 100%),
+      radial-gradient(ellipse 210px 270px at 50% 292px, rgba(203, 213, 225, 0.132) 0%, rgba(203, 213, 225, 0.097) 28%, rgba(203, 213, 225, 0.057) 52%, rgba(203, 213, 225, 0.024) 74%, rgba(203, 213, 225, 0.007) 90%, rgba(203, 213, 225, 0.000) 100%),
+      radial-gradient(ellipse 240px 300px at 42% 320px, rgba(206, 255, 0, 0.042) 0%, rgba(206, 255, 0, 0.031) 28%, rgba(206, 255, 0, 0.018) 52%, rgba(206, 255, 0, 0.008) 74%, rgba(206, 255, 0, 0.002) 90%, rgba(206, 255, 0, 0.000) 100%),
+      radial-gradient(ellipse 380px 200px at 50% 478px, rgba(148, 163, 184, 0.113) 0%, rgba(148, 163, 184, 0.083) 28%, rgba(148, 163, 184, 0.049) 52%, rgba(148, 163, 184, 0.020) 74%, rgba(148, 163, 184, 0.006) 90%, rgba(148, 163, 184, 0.000) 100%),
+      radial-gradient(ellipse 90% 300px at 50% -40px, rgba(255, 255, 255, 0.052) 0%, rgba(255, 255, 255, 0.038) 28%, rgba(255, 255, 255, 0.022) 52%, rgba(255, 255, 255, 0.009) 74%, rgba(255, 255, 255, 0.003) 90%, rgba(255, 255, 255, 0.000) 100%),
+      linear-gradient(to right, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.22) 9%, rgba(0, 0, 0, 0.08) 22%, rgba(0, 0, 0, 0.015) 38%, transparent 50%, rgba(0, 0, 0, 0.015) 62%, rgba(0, 0, 0, 0.08) 78%, rgba(0, 0, 0, 0.22) 91%, rgba(0, 0, 0, 0.42) 100%),
       linear-gradient(to bottom,
         #090B0F 0%, #0A0D12 30%, #0C0F16 46%, #0F131C 56%,
         #131926 64%, #151C29 69%, #141B28 74%, #121824 82%,
@@ -471,21 +489,21 @@ html[dir='rtl'] .hero-studio-wall {
   transform: perspective(760px) rotateX(64deg);
   transform-origin: 50% 100%;
   background:
-    radial-gradient(ellipse 44% 58% at 66% 34%, rgba(203, 213, 225, 0.14), transparent 74%),
-    radial-gradient(ellipse 70% 80% at 50% 88%, rgba(148, 163, 184, 0.16), transparent 72%),
+    radial-gradient(ellipse 44% 58% at 66% 34%, rgba(203, 213, 225, 0.132) 0%, rgba(203, 213, 225, 0.097) 28%, rgba(203, 213, 225, 0.057) 52%, rgba(203, 213, 225, 0.024) 74%, rgba(203, 213, 225, 0.007) 90%, rgba(203, 213, 225, 0.000) 100%),
+    radial-gradient(ellipse 70% 80% at 50% 88%, rgba(148, 163, 184, 0.150) 0%, rgba(148, 163, 184, 0.111) 28%, rgba(148, 163, 184, 0.065) 52%, rgba(148, 163, 184, 0.027) 74%, rgba(148, 163, 184, 0.008) 90%, rgba(148, 163, 184, 0.000) 100%),
     linear-gradient(to top, rgba(148, 163, 184, 0.13), transparent 78%);
   -webkit-mask-image: linear-gradient(to top, black 30%, rgba(0, 0, 0, 0.55) 62%, transparent 97%);
   mask-image: linear-gradient(to top, black 30%, rgba(0, 0, 0, 0.55) 62%, transparent 97%);
 }
 .hero-floor-reflection {
   transform: translate3d(50vw, 0, 0) translateX(-50%) scaleX(1.1);
-  background: radial-gradient(ellipse 50% 88% at 50% 100%, rgba(206, 255, 0, 0.18), rgba(255, 255, 255, 0.07) 42%, transparent 78%);
+  background: radial-gradient(ellipse 50% 88% at 50% 100%, rgba(206, 255, 0, 0.18), rgba(255, 255, 255, 0.07) 42%, rgba(255, 255, 255, 0.025) 68%, transparent 100%);
   opacity: 0.85;
   will-change: transform, opacity;
 }
 .hero-floor-shadow {
   transform: translate3d(50vw, 0, 0) translateX(-50%) scaleX(1.1);
-  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.78), rgba(0, 0, 0, 0.38) 46%, rgba(0, 0, 0, 0) 72%);
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.78), rgba(0, 0, 0, 0.38) 42%, rgba(0, 0, 0, 0.16) 68%, rgba(0, 0, 0, 0.04) 88%, rgba(0, 0, 0, 0) 100%);
   opacity: 0.85;
   will-change: transform, opacity;
 }
@@ -701,12 +719,12 @@ html[data-theme='light'] [class*='shadow-[0_10px'] { box-shadow: 0 14px 36px rgb
    robot's side (mirrored in RTL, anchored to the slot on phones). */
 html[data-theme='light'] .hero-studio-wall {
   background:
-    radial-gradient(ellipse 54% 62% at 78% 38%, rgba(255, 255, 255, 0.85), transparent 72%),
-    radial-gradient(ellipse 30% 40% at 78% 36%, rgba(255, 255, 255, 0.7), transparent 70%),
-    radial-gradient(ellipse 34% 46% at 84% 42%, rgba(140, 175, 0, 0.1), transparent 72%),
-    radial-gradient(ellipse 62% 34% at 72% 74%, rgba(255, 255, 255, 0.55), transparent 76%),
-    radial-gradient(ellipse 70% 40% at 50% -6%, rgba(255, 255, 255, 0.8), transparent 70%),
-    linear-gradient(to right, rgba(122, 133, 120, 0.16), transparent 22%, transparent 78%, rgba(122, 133, 120, 0.16)),
+    radial-gradient(ellipse 54% 62% at 78% 38%, rgba(255, 255, 255, 0.799) 0%, rgba(255, 255, 255, 0.591) 28%, rgba(255, 255, 255, 0.344) 52%, rgba(255, 255, 255, 0.144) 74%, rgba(255, 255, 255, 0.040) 90%, rgba(255, 255, 255, 0.000) 100%),
+    radial-gradient(ellipse 30% 40% at 78% 36%, rgba(255, 255, 255, 0.658) 0%, rgba(255, 255, 255, 0.487) 28%, rgba(255, 255, 255, 0.283) 52%, rgba(255, 255, 255, 0.118) 74%, rgba(255, 255, 255, 0.033) 90%, rgba(255, 255, 255, 0.000) 100%),
+    radial-gradient(ellipse 34% 46% at 84% 42%, rgba(140, 175, 0, 0.094) 0%, rgba(140, 175, 0, 0.070) 28%, rgba(140, 175, 0, 0.040) 52%, rgba(140, 175, 0, 0.017) 74%, rgba(140, 175, 0, 0.005) 90%, rgba(140, 175, 0, 0.000) 100%),
+    radial-gradient(ellipse 62% 34% at 72% 74%, rgba(255, 255, 255, 0.517) 0%, rgba(255, 255, 255, 0.383) 28%, rgba(255, 255, 255, 0.222) 52%, rgba(255, 255, 255, 0.093) 74%, rgba(255, 255, 255, 0.026) 90%, rgba(255, 255, 255, 0.000) 100%),
+    radial-gradient(ellipse 70% 40% at 50% -6%, rgba(255, 255, 255, 0.752) 0%, rgba(255, 255, 255, 0.556) 28%, rgba(255, 255, 255, 0.323) 52%, rgba(255, 255, 255, 0.135) 74%, rgba(255, 255, 255, 0.038) 90%, rgba(255, 255, 255, 0.000) 100%),
+    linear-gradient(to right, rgba(122, 133, 120, 0.11) 0%, rgba(122, 133, 120, 0.055) 10%, rgba(122, 133, 120, 0.018) 25%, rgba(122, 133, 120, 0.004) 40%, transparent 50%, rgba(122, 133, 120, 0.004) 60%, rgba(122, 133, 120, 0.018) 75%, rgba(122, 133, 120, 0.055) 90%, rgba(122, 133, 120, 0.11) 100%),
     linear-gradient(to bottom,
       #E8ECF1 0%, #EBEEF3 30%, #EEF1F5 46%, #F1F4F7 56%,
       #F5F7F9 64%, #F8F9FA 69%, #F4F6F8 74%, #EFF2F5 82%,
@@ -714,12 +732,12 @@ html[data-theme='light'] .hero-studio-wall {
 }
 html[data-theme='light'][dir='rtl'] .hero-studio-wall {
   background:
-    radial-gradient(ellipse 54% 62% at 22% 38%, rgba(255, 255, 255, 0.85), transparent 72%),
-    radial-gradient(ellipse 30% 40% at 22% 36%, rgba(255, 255, 255, 0.7), transparent 70%),
-    radial-gradient(ellipse 34% 46% at 16% 42%, rgba(140, 175, 0, 0.1), transparent 72%),
-    radial-gradient(ellipse 62% 34% at 28% 74%, rgba(255, 255, 255, 0.55), transparent 76%),
-    radial-gradient(ellipse 70% 40% at 50% -6%, rgba(255, 255, 255, 0.8), transparent 70%),
-    linear-gradient(to right, rgba(122, 133, 120, 0.16), transparent 22%, transparent 78%, rgba(122, 133, 120, 0.16)),
+    radial-gradient(ellipse 54% 62% at 22% 38%, rgba(255, 255, 255, 0.799) 0%, rgba(255, 255, 255, 0.591) 28%, rgba(255, 255, 255, 0.344) 52%, rgba(255, 255, 255, 0.144) 74%, rgba(255, 255, 255, 0.040) 90%, rgba(255, 255, 255, 0.000) 100%),
+    radial-gradient(ellipse 30% 40% at 22% 36%, rgba(255, 255, 255, 0.658) 0%, rgba(255, 255, 255, 0.487) 28%, rgba(255, 255, 255, 0.283) 52%, rgba(255, 255, 255, 0.118) 74%, rgba(255, 255, 255, 0.033) 90%, rgba(255, 255, 255, 0.000) 100%),
+    radial-gradient(ellipse 34% 46% at 16% 42%, rgba(140, 175, 0, 0.094) 0%, rgba(140, 175, 0, 0.070) 28%, rgba(140, 175, 0, 0.040) 52%, rgba(140, 175, 0, 0.017) 74%, rgba(140, 175, 0, 0.005) 90%, rgba(140, 175, 0, 0.000) 100%),
+    radial-gradient(ellipse 62% 34% at 28% 74%, rgba(255, 255, 255, 0.517) 0%, rgba(255, 255, 255, 0.383) 28%, rgba(255, 255, 255, 0.222) 52%, rgba(255, 255, 255, 0.093) 74%, rgba(255, 255, 255, 0.026) 90%, rgba(255, 255, 255, 0.000) 100%),
+    radial-gradient(ellipse 70% 40% at 50% -6%, rgba(255, 255, 255, 0.752) 0%, rgba(255, 255, 255, 0.556) 28%, rgba(255, 255, 255, 0.323) 52%, rgba(255, 255, 255, 0.135) 74%, rgba(255, 255, 255, 0.038) 90%, rgba(255, 255, 255, 0.000) 100%),
+    linear-gradient(to right, rgba(122, 133, 120, 0.11) 0%, rgba(122, 133, 120, 0.055) 10%, rgba(122, 133, 120, 0.018) 25%, rgba(122, 133, 120, 0.004) 40%, transparent 50%, rgba(122, 133, 120, 0.004) 60%, rgba(122, 133, 120, 0.018) 75%, rgba(122, 133, 120, 0.055) 90%, rgba(122, 133, 120, 0.11) 100%),
     linear-gradient(to bottom,
       #E8ECF1 0%, #EBEEF3 30%, #EEF1F5 46%, #F1F4F7 56%,
       #F5F7F9 64%, #F8F9FA 69%, #F4F6F8 74%, #EFF2F5 82%,
@@ -729,12 +747,12 @@ html[data-theme='light'][dir='rtl'] .hero-studio-wall {
   html[data-theme='light'] .hero-studio-wall,
   html[data-theme='light'][dir='rtl'] .hero-studio-wall {
     background:
-      radial-gradient(ellipse 360px 430px at 50% 300px, rgba(255, 255, 255, 0.9), transparent 72%),
-      radial-gradient(ellipse 210px 270px at 50% 292px, rgba(255, 255, 255, 0.75), transparent 70%),
-      radial-gradient(ellipse 240px 300px at 58% 320px, rgba(140, 175, 0, 0.1), transparent 72%),
-      radial-gradient(ellipse 380px 200px at 50% 478px, rgba(255, 255, 255, 0.55), transparent 76%),
-      radial-gradient(ellipse 90% 300px at 50% -40px, rgba(255, 255, 255, 0.8), transparent 70%),
-      linear-gradient(to right, rgba(122, 133, 120, 0.16), transparent 22%, transparent 78%, rgba(122, 133, 120, 0.16)),
+      radial-gradient(ellipse 360px 430px at 50% 300px, rgba(255, 255, 255, 0.846) 0%, rgba(255, 255, 255, 0.626) 28%, rgba(255, 255, 255, 0.364) 52%, rgba(255, 255, 255, 0.152) 74%, rgba(255, 255, 255, 0.042) 90%, rgba(255, 255, 255, 0.000) 100%),
+      radial-gradient(ellipse 210px 270px at 50% 292px, rgba(255, 255, 255, 0.705) 0%, rgba(255, 255, 255, 0.522) 28%, rgba(255, 255, 255, 0.303) 52%, rgba(255, 255, 255, 0.127) 74%, rgba(255, 255, 255, 0.035) 90%, rgba(255, 255, 255, 0.000) 100%),
+      radial-gradient(ellipse 240px 300px at 58% 320px, rgba(140, 175, 0, 0.094) 0%, rgba(140, 175, 0, 0.070) 28%, rgba(140, 175, 0, 0.040) 52%, rgba(140, 175, 0, 0.017) 74%, rgba(140, 175, 0, 0.005) 90%, rgba(140, 175, 0, 0.000) 100%),
+      radial-gradient(ellipse 380px 200px at 50% 478px, rgba(255, 255, 255, 0.517) 0%, rgba(255, 255, 255, 0.383) 28%, rgba(255, 255, 255, 0.222) 52%, rgba(255, 255, 255, 0.093) 74%, rgba(255, 255, 255, 0.026) 90%, rgba(255, 255, 255, 0.000) 100%),
+      radial-gradient(ellipse 90% 300px at 50% -40px, rgba(255, 255, 255, 0.752) 0%, rgba(255, 255, 255, 0.556) 28%, rgba(255, 255, 255, 0.323) 52%, rgba(255, 255, 255, 0.135) 74%, rgba(255, 255, 255, 0.038) 90%, rgba(255, 255, 255, 0.000) 100%),
+      linear-gradient(to right, rgba(122, 133, 120, 0.11) 0%, rgba(122, 133, 120, 0.055) 10%, rgba(122, 133, 120, 0.018) 25%, rgba(122, 133, 120, 0.004) 40%, transparent 50%, rgba(122, 133, 120, 0.004) 60%, rgba(122, 133, 120, 0.018) 75%, rgba(122, 133, 120, 0.055) 90%, rgba(122, 133, 120, 0.11) 100%),
       linear-gradient(to bottom,
         #E8ECF1 0%, #EBEEF3 30%, #EEF1F5 46%, #F1F4F7 56%,
         #F5F7F9 64%, #F8F9FA 69%, #F4F6F8 74%, #EFF2F5 82%,
@@ -743,16 +761,16 @@ html[data-theme='light'][dir='rtl'] .hero-studio-wall {
 }
 html[data-theme='light'] .hero-floor-plane {
   background:
-    radial-gradient(ellipse 44% 58% at 66% 34%, rgba(255, 255, 255, 0.65), transparent 74%),
-    radial-gradient(ellipse 70% 80% at 50% 88%, rgba(122, 133, 120, 0.14), transparent 72%),
+    radial-gradient(ellipse 44% 58% at 66% 34%, rgba(255, 255, 255, 0.611) 0%, rgba(255, 255, 255, 0.452) 28%, rgba(255, 255, 255, 0.263) 52%, rgba(255, 255, 255, 0.110) 74%, rgba(255, 255, 255, 0.031) 90%, rgba(255, 255, 255, 0.000) 100%),
+    radial-gradient(ellipse 70% 80% at 50% 88%, rgba(122, 133, 120, 0.132) 0%, rgba(122, 133, 120, 0.097) 28%, rgba(122, 133, 120, 0.057) 52%, rgba(122, 133, 120, 0.024) 74%, rgba(122, 133, 120, 0.007) 90%, rgba(122, 133, 120, 0.000) 100%),
     linear-gradient(to top, rgba(122, 133, 120, 0.11), transparent 78%);
 }
 html[data-theme='light'] .hero-floor-reflection {
-  background: radial-gradient(ellipse 50% 88% at 50% 100%, rgba(122, 154, 0, 0.13), rgba(255, 255, 255, 0.22) 42%, transparent 78%);
+  background: radial-gradient(ellipse 50% 88% at 50% 100%, rgba(122, 154, 0, 0.13), rgba(255, 255, 255, 0.22) 42%, rgba(255, 255, 255, 0.08) 68%, transparent 100%);
   opacity: 0.65;
 }
 html[data-theme='light'] .hero-floor-shadow {
-  background: radial-gradient(ellipse at center, rgba(16, 21, 28, 0.32), rgba(16, 21, 28, 0.16) 46%, rgba(16, 21, 28, 0) 72%);
+  background: radial-gradient(ellipse at center, rgba(16, 21, 28, 0.32), rgba(16, 21, 28, 0.16) 42%, rgba(16, 21, 28, 0.07) 68%, rgba(16, 21, 28, 0.018) 88%, rgba(16, 21, 28, 0) 100%);
 }
 
 /* Theme switch curtain: into dark it rises from the bottom, into light
@@ -818,6 +836,29 @@ html.theme-anim .theme-sync {
     rgba(255, 255, 255, 0.85) 100%);
   box-shadow: 0 -10px 24px rgba(206, 255, 0, 0.22);
 }
+/* Fallback curtain edge (no View Transitions): same living luminous
+   front — feathered glow, specular segments drifting sideways, and a
+   gently undulating leading edge instead of a solid ruler line. */
+.theme-wave-band { overflow: visible; }
+.theme-wave-band::before {
+  content: '';
+  position: absolute;
+  left: -4vw;
+  right: -4vw;
+  height: 72px;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 200px 26px at 22% 50%, rgba(255, 255, 255, 0.45), transparent 70%),
+    radial-gradient(ellipse 260px 30px at 58% 50%, rgba(206, 255, 0, 0.4), transparent 72%),
+    linear-gradient(to bottom, transparent, rgba(206, 255, 0, 0.22) 42%, rgba(240, 255, 170, 0.9) 50%, rgba(206, 255, 0, 0.2) 58%, transparent);
+  background-size: 480px 100%, 580px 100%, 100% 100%;
+  background-repeat: repeat-x, repeat-x, no-repeat;
+  -webkit-mask-image: linear-gradient(to right, transparent, black 7%, black 93%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 7%, black 93%, transparent);
+  animation: theme-edge-shimmer 580ms linear both;
+}
+.theme-wave-band.falling::before { bottom: -36px; }
+.theme-wave-band.rising::before { top: -36px; }
 @media (prefers-reduced-motion: reduce) {
   .theme-wave-band { display: none; }
 }
@@ -825,9 +866,15 @@ html.theme-anim .theme-sync {
 /* Real clip split at the curtain front (View Transition): the old
    snapshot stays whole underneath, the new theme is clipped to the
    region the front has passed — mid-switch the screen is genuinely
-   divided, old theme ahead of the front, new theme behind it, robot
-   included. Same 580ms and directions as the curtain band; the lime
-   edge is a drop-shadow hugging the clip boundary. */
+   divided, old theme ahead of the front, new theme behind it. The
+   front itself is a living luminous edge, not a solid ruler: the
+   clip boundary undulates gently as it travels (same 580ms, same
+   directions, same easing), its lime glow feathers out through a
+   drop-shadow, and a soft specular band rides the front in a live
+   top-layer host (see theme.js) so the edge shimmers while it moves.
+   The robot canvas lives in that host too, above the snapshots, so
+   it keeps roaming through the switch and recolours in its shader
+   exactly as the front passes over it. */
 html.theme-vt-rising::view-transition-old(root),
 html.theme-vt-falling::view-transition-old(root) {
   animation: none;
@@ -839,22 +886,139 @@ html.theme-vt-falling::view-transition-new(root) {
   animation-duration: 580ms;
   animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1);
   animation-fill-mode: both;
+  will-change: clip-path;
 }
 html.theme-vt-rising::view-transition-new(root) {
   animation-name: theme-clip-rising;
-  filter: drop-shadow(0 -2px 7px rgba(206, 255, 0, 0.6));
+  filter: drop-shadow(0 -3px 14px rgba(206, 255, 0, 0.5)) drop-shadow(0 -1px 3px rgba(206, 255, 0, 0.65));
 }
 html.theme-vt-falling::view-transition-new(root) {
   animation-name: theme-clip-falling;
-  filter: drop-shadow(0 2px 7px rgba(206, 255, 0, 0.6));
+  filter: drop-shadow(0 3px 14px rgba(206, 255, 0, 0.5)) drop-shadow(0 1px 3px rgba(206, 255, 0, 0.65));
 }
 @keyframes theme-clip-rising {
-  from { clip-path: inset(100% 0 0 0); }
-  to { clip-path: inset(0 0 0 0); }
+  0% { clip-path: polygon(0% 102.00%, 5% 102.00%, 10% 102.00%, 15% 102.00%, 20% 102.00%, 25% 102.00%, 30% 102.00%, 35% 102.00%, 40% 102.00%, 45% 102.00%, 50% 102.00%, 55% 102.00%, 60% 102.00%, 65% 102.00%, 70% 102.00%, 75% 102.00%, 80% 102.00%, 85% 102.00%, 90% 102.00%, 95% 102.00%, 100% 102.00%, 100% 100.00%, 0% 100.00%); }
+  20% { clip-path: polygon(0% 80.64%, 5% 80.40%, 10% 80.00%, 15% 79.60%, 20% 79.36%, 25% 79.36%, 30% 79.60%, 35% 80.00%, 40% 80.40%, 45% 80.64%, 50% 80.64%, 55% 80.40%, 60% 80.00%, 65% 79.60%, 70% 79.36%, 75% 79.36%, 80% 79.60%, 85% 80.00%, 90% 80.40%, 95% 80.64%, 100% 80.64%, 100% 100.00%, 0% 100.00%); }
+  40% { clip-path: polygon(0% 59.36%, 5% 58.96%, 10% 58.96%, 15% 59.36%, 20% 60.00%, 25% 60.64%, 30% 61.04%, 35% 61.04%, 40% 60.64%, 45% 60.00%, 50% 59.36%, 55% 58.96%, 60% 58.96%, 65% 59.36%, 70% 60.00%, 75% 60.64%, 80% 61.04%, 85% 61.04%, 90% 60.64%, 95% 60.00%, 100% 59.36%, 100% 100.00%, 0% 100.00%); }
+  60% { clip-path: polygon(0% 39.36%, 5% 40.00%, 10% 40.64%, 15% 41.04%, 20% 41.04%, 25% 40.64%, 30% 40.00%, 35% 39.36%, 40% 38.96%, 45% 38.96%, 50% 39.36%, 55% 40.00%, 60% 40.64%, 65% 41.04%, 70% 41.04%, 75% 40.64%, 80% 40.00%, 85% 39.36%, 90% 38.96%, 95% 38.96%, 100% 39.36%, 100% 100.00%, 0% 100.00%); }
+  80% { clip-path: polygon(0% 20.64%, 5% 20.64%, 10% 20.40%, 15% 20.00%, 20% 19.60%, 25% 19.36%, 30% 19.36%, 35% 19.60%, 40% 20.00%, 45% 20.40%, 50% 20.64%, 55% 20.64%, 60% 20.40%, 65% 20.00%, 70% 19.60%, 75% 19.36%, 80% 19.36%, 85% 19.60%, 90% 20.00%, 95% 20.40%, 100% 20.64%, 100% 100.00%, 0% 100.00%); }
+  100% { clip-path: polygon(0% -2.00%, 5% -2.00%, 10% -2.00%, 15% -2.00%, 20% -2.00%, 25% -2.00%, 30% -2.00%, 35% -2.00%, 40% -2.00%, 45% -2.00%, 50% -2.00%, 55% -2.00%, 60% -2.00%, 65% -2.00%, 70% -2.00%, 75% -2.00%, 80% -2.00%, 85% -2.00%, 90% -2.00%, 95% -2.00%, 100% -2.00%, 100% 100.00%, 0% 100.00%); }
 }
 @keyframes theme-clip-falling {
-  from { clip-path: inset(0 0 100% 0); }
-  to { clip-path: inset(0 0 0 0); }
+  0% { clip-path: polygon(0% 0.00%, 100% 0.00%, 100% -2.00%, 95% -2.00%, 90% -2.00%, 85% -2.00%, 80% -2.00%, 75% -2.00%, 70% -2.00%, 65% -2.00%, 60% -2.00%, 55% -2.00%, 50% -2.00%, 45% -2.00%, 40% -2.00%, 35% -2.00%, 30% -2.00%, 25% -2.00%, 20% -2.00%, 15% -2.00%, 10% -2.00%, 5% -2.00%, 0% -2.00%); }
+  20% { clip-path: polygon(0% 0.00%, 100% 0.00%, 100% 20.64%, 95% 20.64%, 90% 20.40%, 85% 20.00%, 80% 19.60%, 75% 19.36%, 70% 19.36%, 65% 19.60%, 60% 20.00%, 55% 20.40%, 50% 20.64%, 45% 20.64%, 40% 20.40%, 35% 20.00%, 30% 19.60%, 25% 19.36%, 20% 19.36%, 15% 19.60%, 10% 20.00%, 5% 20.40%, 0% 20.64%); }
+  40% { clip-path: polygon(0% 0.00%, 100% 0.00%, 100% 39.36%, 95% 40.00%, 90% 40.64%, 85% 41.04%, 80% 41.04%, 75% 40.64%, 70% 40.00%, 65% 39.36%, 60% 38.96%, 55% 38.96%, 50% 39.36%, 45% 40.00%, 40% 40.64%, 35% 41.04%, 30% 41.04%, 25% 40.64%, 20% 40.00%, 15% 39.36%, 10% 38.96%, 5% 38.96%, 0% 39.36%); }
+  60% { clip-path: polygon(0% 0.00%, 100% 0.00%, 100% 59.36%, 95% 58.96%, 90% 58.96%, 85% 59.36%, 80% 60.00%, 75% 60.64%, 70% 61.04%, 65% 61.04%, 60% 60.64%, 55% 60.00%, 50% 59.36%, 45% 58.96%, 40% 58.96%, 35% 59.36%, 30% 60.00%, 25% 60.64%, 20% 61.04%, 15% 61.04%, 10% 60.64%, 5% 60.00%, 0% 59.36%); }
+  80% { clip-path: polygon(0% 0.00%, 100% 0.00%, 100% 80.64%, 95% 80.40%, 90% 80.00%, 85% 79.60%, 80% 79.36%, 75% 79.36%, 70% 79.60%, 65% 80.00%, 60% 80.40%, 55% 80.64%, 50% 80.64%, 45% 80.40%, 40% 80.00%, 35% 79.60%, 30% 79.36%, 25% 79.36%, 20% 79.60%, 15% 80.00%, 10% 80.40%, 5% 80.64%, 0% 80.64%); }
+  100% { clip-path: polygon(0% 0.00%, 100% 0.00%, 100% 102.00%, 95% 102.00%, 90% 102.00%, 85% 102.00%, 80% 102.00%, 75% 102.00%, 70% 102.00%, 65% 102.00%, 60% 102.00%, 55% 102.00%, 50% 102.00%, 45% 102.00%, 40% 102.00%, 35% 102.00%, 30% 102.00%, 25% 102.00%, 20% 102.00%, 15% 102.00%, 10% 102.00%, 5% 102.00%, 0% 102.00%); }
+}
+
+/* Live top-layer host for the switch: holds the animated curtain edge
+   and the robot overlay above the view-transition snapshots. It is a
+   modal dialog only for its top-layer placement; visually it is
+   nothing but a transparent full-viewport sheet. */
+dialog.theme-live-host {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+  pointer-events: none;
+}
+dialog.theme-live-host::backdrop { background: transparent; }
+/* Destination-theme clone curtain: a shadow-DOM copy of the page in
+   the new theme, clipped to the region the front has passed. It sits
+   above the page (header included) and below the live robot canvas,
+   so the robot keeps roaming over the split while it recolours. */
+.theme-clone-host {
+  position: fixed;
+  inset: 0;
+  z-index: 44;
+  overflow: hidden;
+  pointer-events: none;
+  will-change: clip-path;
+}
+/* The travelling edge: a feathered lime glow centred on the front,
+   with specular segments drifting sideways through it and a gentle
+   breathing of its thickness — light, not a painted bar. Transform
+   only; the strip is small, so it never costs a full-screen repaint. */
+.theme-curtain-edge {
+  position: fixed;
+  left: -4vw;
+  right: -4vw;
+  top: -36px;
+  height: 72px;
+  z-index: 60;
+  pointer-events: none;
+  will-change: transform, opacity;
+  -webkit-mask-image: linear-gradient(to right, transparent, black 7%, black 93%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 7%, black 93%, transparent);
+  background:
+    radial-gradient(ellipse 180px 30px at 18% 50%, rgba(255, 255, 255, 0.28), transparent 70%),
+    radial-gradient(ellipse 240px 34px at 52% 50%, rgba(206, 255, 0, 0.24), transparent 72%),
+    radial-gradient(ellipse 170px 28px at 84% 50%, rgba(255, 255, 255, 0.24), transparent 70%),
+    linear-gradient(to bottom,
+      transparent 0%,
+      rgba(206, 255, 0, 0.05) 30%,
+      rgba(206, 255, 0, 0.16) 44%,
+      rgba(240, 255, 170, 0.32) 49.4%,
+      rgba(206, 255, 0, 0.38) 50%,
+      rgba(240, 255, 170, 0.27) 50.6%,
+      rgba(206, 255, 0, 0.14) 56%,
+      rgba(206, 255, 0, 0.05) 70%,
+      transparent 100%);
+  background-size: 460px 100%, 560px 100%, 420px 100%, 100% 100%;
+  background-repeat: repeat-x, repeat-x, repeat-x, no-repeat;
+  animation: theme-edge-shimmer 580ms linear both;
+}
+.theme-curtain-edge::before,
+.theme-curtain-edge::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  border-radius: 999px;
+  filter: blur(0.6px);
+  background: linear-gradient(to right,
+    transparent 0%, rgba(206, 255, 0, 0.18) 18%, rgba(255, 255, 255, 0.62) 38%,
+    rgba(206, 255, 0, 0.24) 55%, rgba(255, 255, 255, 0.52) 74%,
+    rgba(206, 255, 0, 0.14) 90%, transparent 100%);
+  background-size: 340px 100%;
+  background-repeat: repeat-x;
+  animation: theme-edge-flow 580ms linear both;
+}
+.theme-curtain-edge::after {
+  height: 26px;
+  top: calc(50% - 13px);
+  opacity: 0.55;
+  background: linear-gradient(to bottom, transparent, rgba(206, 255, 0, 0.28), transparent);
+  background-size: 100% 100%;
+  animation: theme-edge-breathe 580ms ease-in-out both;
+}
+@keyframes theme-edge-shimmer {
+  from { background-position: 0 0, 0 0, 0 0, 0 0; }
+  to { background-position: 460px 0, -560px 0, 420px 0, 0 0; }
+}
+@keyframes theme-edge-flow {
+  from { background-position: 0 0; opacity: 0.65; }
+  35% { opacity: 1; }
+  to { background-position: 680px 0; opacity: 0.8; }
+}
+@keyframes theme-edge-breathe {
+  0% { transform: scaleY(0.55); opacity: 0.25; }
+  45% { transform: scaleY(1.25); opacity: 0.65; }
+  100% { transform: scaleY(0.8); opacity: 0.35; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-curtain-edge { display: none; }
 }
 
 /* The entrance poster already wears the theme (dark graphite render /

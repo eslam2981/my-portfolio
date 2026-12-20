@@ -52,8 +52,14 @@ export interface RobotOverlayProps {
   apiRef?: MutableRefObject<RobotOverlayApi | null>;
   /** Force the light mode (tap-to-move, no bloom, lower DPR). Default: auto on touch / small screens. */
   lite?: boolean;
-  /** Fired once the live 3D robot is on screen — or once the static fallback is mounted on weak devices. */
+  /** Fired once the live 3D robot is on screen. */
   onReady?: () => void;
+  /** Fired when this device will use the static poster instead of 3D. */
+  onStaticReady?: () => void;
+  /** Render the static fallback image here (default true). Set false when
+      an external placeholder already shows the same poster, so two copies
+      never stack and crossfade into a visible colour step. */
+  staticFallback?: boolean;
 }
 
 export interface RobotOverlayApi {
@@ -497,8 +503,11 @@ export default function RobotOverlay(props: RobotOverlayProps) {
   if (can3D === null) return null;
   if (!can3D || reduced) {
     // static fallback (weak devices, data saver, prefers-reduced-motion): the still image sits in the hero's
-    // visible home slot and scrolls with the page (never floats over other sections)
-    return <StaticRobotReady src={props.fallbackUrl ?? '/images/eslam-robot-fallback.png'} onReady={props.onReady} />;
+    // visible home slot and scrolls with the page (never floats over other sections).
+    // When an external placeholder already shows that exact poster, render
+    // nothing here — one poster only, never a stacked pair.
+    if (props.staticFallback === false) return <StaticReadySignal onReady={props.onStaticReady} />;
+    return <StaticRobotReady src={props.fallbackUrl ?? '/images/eslam-robot-fallback.png'} onReady={props.onStaticReady} />;
   }
   return (
     <div style={style} aria-hidden data-robot-overlay>
@@ -569,6 +578,12 @@ function StaticRobot({ src }: { src: string }) {
     <img className="robot-poster" src={src} alt="" draggable={false} style={{ display: 'block', position: 'absolute', left: box.left, top: box.top, width: box.width, height: box.height, pointerEvents: 'none' }} />,
     slot,
   );
+}
+
+/** Reports the static decision without rendering a second poster. */
+function StaticReadySignal({ onReady }: { onReady?: () => void }) {
+  useEffect(() => { onReady?.(); }, [onReady]);
+  return null;
 }
 
 /** Static fallback that also reports "live" — on weak devices it IS the final visual. */

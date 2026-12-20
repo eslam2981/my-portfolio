@@ -15,10 +15,11 @@
  * background, text, cards, robot — stays fully in the old theme.
  * Per-element transition delays could never guarantee that (anything
  * outside the synced set flipped instantly), so they are only the
- * fallback for browsers without View Transitions. The robot is set
- * to its destination appearance inside the transition callback, so
- * the clipped snapshot already wears the new theme and it stays
- * locked to it wherever it roams afterwards.
+ * fallback for browsers without View Transitions. The robot canvas
+ * itself is lifted into a live top-layer host
+ * above the snapshots, so it keeps roaming through the switch and
+ * its shader recolours it as the front passes; afterwards it stays
+ * locked to the new theme wherever it roams.
  * Reduced motion switches instantly with no wave at all.
  */
 
@@ -34,7 +35,15 @@ export function posterForTheme(theme) {
 }
 
 export function currentTheme() {
-  return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+  const applied = document.documentElement.dataset.theme;
+  if (applied === 'light' || applied === 'dark') return applied;
+  // Same rule as the pre-paint script in index.html, so the entrance
+  // poster can never disagree with the theme about to be applied.
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === 'light' || saved === 'dark') return saved;
+  } catch { /* storage unavailable */ }
+  return window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
 }
 
 function applyTheme(theme) {
@@ -59,6 +68,119 @@ function inverseSmoothstep(e) {
   return 0.5 - Math.sin(Math.asin(1 - 2 * x) / 3);
 }
 
+// cubic-bezier(0.42, 0, 0.58, 1) — the exact easing of the clip
+// keyframes in index.css, so the robot shader and the luminous edge
+// track the curtain front precisely rather than approximately.
+function curtainEase(x) {
+  const t = Math.max(0, Math.min(1, x));
+  let u = t;
+  for (let i = 0; i < 5; i += 1) {
+    const xu = 3 * (1 - u) * (1 - u) * u * 0.42 + 3 * (1 - u) * u * u * 0.58 + u * u * u;
+    const dx = 3 * (1 - u) * (1 - u) * 0.42 + 6 * (1 - u) * u * 0.16 + 3 * u * u * 0.42;
+    if (dx === 0) break;
+    u -= (xu - t) / dx;
+  }
+  return 3 * (1 - u) * u * u + u * u * u;
+}
+
+// --- Destination-theme clone curtain -------------------------------------
+// A View Transition snapshot would freeze the live robot for the whole
+// switch (its overlay paints above every top-layer element), so the
+// curtain is a live shadow-DOM clone of the page wearing the
+// destination theme, clipped to the region the front has passed. The
+// real page stays in the old theme underneath, the robot canvas and
+// the luminous edge ride above the clone, and everything is removed
+// the moment the front completes.
+let cloneStyles = null;
+function destinationStyles() {
+  if (cloneStyles) return cloneStyles;
+  let css = '';
+  for (const sheet of document.styleSheets) {
+    try {
+      for (const rule of sheet.cssRules) css += `${rule.cssText}\n`;
+    } catch { /* cross-origin sheet (fonts): families already loaded */ }
+  }
+  css = css
+    .replace(/::view-transition[^{]*\{[^}]*\}/g, '')
+    .replace(/:root(?=[\s.[:>,+~{])/g, ':host')
+    .replace(/\bhtml((?:\[[^\]]+\]|\.[\w-]+)+)/g, ':host($1)')
+    .replace(/\bhtml\b/g, ':host')
+    .replace(/(^|[\s,>+~])body((?:\[[^\]]+\]|\.[\w-]+)+)/g, '$1.theme-clone-root$2')
+    .replace(/(^|[\s,>+~])body(?=[\s.[:>,+~{])/g, '$1.theme-clone-root');
+  try {
+    cloneStyles = new CSSStyleSheet();
+    cloneStyles.replaceSync(css);
+  } catch {
+    cloneStyles = css;
+  }
+  return cloneStyles;
+}
+
+function buildDestinationClone(to) {
+  const source = document.getElementById('root');
+  if (!source) throw new Error('no root');
+  const rootEl = document.documentElement;
+  const host = document.createElement('div');
+  host.className = `theme-clone-host ${rootEl.className}`;
+  host.classList.toggle('dark', to === 'dark');
+  host.setAttribute('aria-hidden', 'true');
+  host.lang = rootEl.lang;
+  host.dir = rootEl.dir;
+  host.dataset.theme = to;
+  if (rootEl.dataset.scrollDir) host.dataset.scrollDir = rootEl.dataset.scrollDir;
+  const shadow = host.attachShadow({ mode: 'open' });
+  const styles = destinationStyles();
+  if (typeof styles === 'string') {
+    const style = document.createElement('style');
+    style.textContent = styles;
+    shadow.appendChild(style);
+  } else {
+    shadow.adoptedStyleSheets = [styles];
+  }
+  const cloneRoot = document.createElement('div');
+  cloneRoot.className = `theme-clone-root ${document.body.className}`;
+  cloneRoot.style.width = `${rootEl.clientWidth}px`;
+  cloneRoot.style.minHeight = `${rootEl.scrollHeight}px`;
+  const clone = source.cloneNode(true);
+  clone.removeAttribute('id');
+  clone.querySelectorAll('script, canvas, iframe, video, dialog, [data-robot-overlay], .theme-curtain-edge, [role="dialog"]')
+    .forEach((el) => el.remove());
+  clone.querySelectorAll('.fixed').forEach((el) => { if (el.tagName !== 'HEADER') el.remove(); });
+  const poster = clone.querySelector('img.robot-poster');
+  if (poster) poster.src = posterForTheme(to);
+  const originals = source.querySelectorAll('input, textarea, select');
+  const copies = clone.querySelectorAll('input, textarea, select');
+  copies.forEach((copy, i) => {
+    const original = originals[i];
+    if (!original) return;
+    copy.value = original.value;
+    if ('checked' in copy) copy.checked = original.checked;
+  });
+  cloneRoot.appendChild(clone);
+  shadow.appendChild(cloneRoot);
+  return { host, cloneRoot, header: clone.querySelector('header') };
+}
+
+function curtainClipKeyframes(rising) {
+  const frames = [];
+  for (let i = 0; i <= 20; i += 1) {
+    const p = i / 20;
+    const eased = curtainEase(p);
+    const front = rising ? 1 - eased : eased;
+    const amp = 0.0115 * Math.sin(Math.PI * p);
+    const pts = [];
+    for (let x = 0; x <= 100; x += 5) {
+      const y = (front + amp * Math.sin((x / 100) * Math.PI * 3 - p * Math.PI * 2)) * 100;
+      pts.push(`${x}% ${y.toFixed(2)}%`);
+    }
+    const clipPath = rising
+      ? `polygon(${pts.join(', ')}, 100% 100%, 0% 100%)`
+      : `polygon(0% 0%, 100% 0%, ${pts.reverse().join(', ')})`;
+    frames.push({ clipPath, offset: p });
+  }
+  return frames;
+}
+
 export function toggleTheme() {
   const from = currentTheme();
   const to = from === 'dark' ? 'light' : 'dark';
@@ -78,32 +200,80 @@ export function toggleTheme() {
   waving = true;
   const root = document.documentElement;
 
-  // Real clip split: the browser snapshots the old theme, we flip to
-  // the new one inside the callback, and CSS animates a clip-path on
-  // the new snapshot so it is visible only behind the curtain front.
-  // Mid-animation the screen is genuinely divided at the front —
-  // passed region new theme, unpassed region old theme, robot
-  // included (it is part of both snapshots).
-  if (typeof document.startViewTransition === 'function') {
-    root.classList.add(rising ? 'theme-vt-rising' : 'theme-vt-falling');
-    const vt = document.startViewTransition(() => {
-      applyTheme(to);
-      // Robot + poster to their destination appearance before the new
-      // snapshot is captured — the clipped reveal then recolours the
-      // robot exactly at the front, and it stays locked to the theme
-      // afterwards. Synchronous on purpose: a slow async callback
-      // makes the browser skip the transition entirely.
+  // Real clip split with a live robot: the destination-theme clone
+  // is clipped to the region the front has passed, the old theme
+  // stays underneath ahead of it, and the robot canvas (z-45) plus
+  // the luminous edge ride above the clone (z-44) so the robot keeps
+  // roaming and recolours in its shader as the front passes.
+  try {
+    const { host, cloneRoot, header } = buildDestinationClone(to);
+    const edge = document.createElement('div');
+    edge.className = `theme-curtain-edge ${rising ? 'rising' : 'falling'}`;
+    edge.setAttribute('aria-hidden', 'true');
+    edge.style.transform = `translate3d(0, ${rising ? 100 : 0}vh, 0)`;
+    document.body.append(host, edge);
+    const syncScroll = () => {
+      const y = window.scrollY || 0;
+      cloneRoot.style.transform = `translate3d(0, ${-y}px, 0)`;
+      if (header) header.style.transform = `translate3d(0, ${y}px, 0)`;
+    };
+    syncScroll();
+    window.addEventListener('scroll', syncScroll, { passive: true });
+    void host.offsetHeight;
+    window.dispatchEvent(
+      new CustomEvent('portfolio-theme-wave', {
+        detail: { from, to, progress: 0, front: rising ? 1 : 0, rising, clone: true },
+      }),
+    );
+    const startedAt = performance.now();
+    const clipAnim = host.animate(curtainClipKeyframes(rising), {
+      duration: WAVE_MS, easing: 'linear', fill: 'both',
+    });
+    edge.animate(
+      Array.from({ length: 21 }, (_, i) => {
+        const p = i / 20;
+        const eased = curtainEase(p);
+        const front = rising ? 1 - eased : eased;
+        return {
+          transform: `translate3d(0, ${(front * 100).toFixed(2)}vh, 0)`,
+          opacity: p > 0.88 ? 1 - (p - 0.88) / 0.12 : 1,
+          offset: p,
+        };
+      }),
+      { duration: WAVE_MS, easing: 'linear', fill: 'both' },
+    );
+    let raf = 0;
+    const clock = (now) => {
+      const p = Math.min(1, (now - startedAt) / WAVE_MS);
+      const eased = curtainEase(p);
       window.dispatchEvent(
         new CustomEvent('portfolio-theme-wave', {
-          detail: { from, to, progress: 1, front: rising ? 0 : 1, rising },
+          detail: { from, to, progress: eased, front: rising ? 1 - eased : eased, rising, clone: true },
         }),
       );
-    });
-    vt.finished.finally(() => {
-      root.classList.remove('theme-vt-rising', 'theme-vt-falling');
+      if (p < 1) raf = requestAnimationFrame(clock);
+    };
+    raf = requestAnimationFrame(clock);
+    clipAnim.finished.finally(() => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', syncScroll);
+      applyTheme(to);
+      // `snapshot` flushes the destination poster synchronously, so
+      // removing the clone cannot flash the old poster for a frame.
+      window.dispatchEvent(
+        new CustomEvent('portfolio-theme-wave', {
+          detail: { from, to, progress: 1, front: rising ? 0 : 1, rising, snapshot: true },
+        }),
+      );
+      host.remove();
+      edge.remove();
       waving = false;
     });
     return to;
+  } catch {
+    document.querySelector('.theme-clone-host')?.remove();
+    document.querySelector('.theme-curtain-edge')?.remove();
+    // Clone unavailable: fall through to the per-element curtain.
   }
 
   const vh = window.innerHeight || 1;
@@ -156,7 +326,7 @@ export function toggleTheme() {
   const start = performance.now();
   const tick = (now) => {
     const p = Math.min(1, (now - start) / WAVE_MS);
-    const eased = p * p * (3 - 2 * p);
+    const eased = curtainEase(p);
     // Front position as a fraction of viewport height from the top.
     const front = rising ? 1 - eased : eased;
     band.style.transform = rising

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { createPortal, flushSync } from 'react-dom';
 import { isLiteViewport, posterBox, ROBOT_CROSSFADE } from '../robot/posterLayout';
 import { currentTheme, posterForTheme } from '../theme/theme.js';
 
@@ -22,6 +22,8 @@ const Overlay = lazy(() => import('../robot/RobotOverlay'));
  * robot boots — same size, position and lighting, no entrance motion of its own —
  * and crossfades out with the exact same timing/easing as the live canvas fades in,
  * starting only after the first live frame is painted, so the swap is invisible.
+ * It is the ONLY poster ever shown: on weak devices it simply stays as the
+ * final visual (the overlay renders no second copy to stack over it).
  * The robot then wakes (intro_boot) once the fade has finished. Light mode
  * on phones and the static fallback (weak devices / reduced motion) are decided inside the package —
  * there the fallback image IS the final visual, so the placeholder simply hands over to it.
@@ -39,7 +41,16 @@ export default function RobotStage() {
     // Swap the poster only when the curtain front reaches the robot's
     // slot, never ahead of it (progress 1 covers reduced motion).
     const onWave = (e) => {
-      const { to, progress, front, rising } = e.detail;
+      const { to, progress, front, rising, snapshot, clone } = e.detail;
+      if (clone && !snapshot) return; // clone poster recolours at the front
+      if (snapshot) {
+        // Inside the View Transition callback: the new snapshot must
+        // already wear the destination poster, so the clip split
+        // recolours the still robot exactly at the front instead of
+        // revealing the old poster on the new background.
+        flushSync(() => setPosterUrl(posterForTheme(to)));
+        return;
+      }
       const slot = document.querySelector('[data-robot-home]');
       const r = slot?.getBoundingClientRect();
       const centre = r && r.height > 0
@@ -87,7 +98,7 @@ export default function RobotStage() {
               rises onto it, below the mobile menu / modals / intro (z-50). The canvas
               stays pointer-events-none except on the robot's own hit box, so nav links
               remain clickable whenever the robot is not over them. */}
-          <Overlay accent="#CEFF00" finish="titanium" zIndex={45} fallbackUrl={posterUrl} onReady={() => setLive(true)} />
+          <Overlay accent="#CEFF00" finish="titanium" zIndex={45} fallbackUrl={posterUrl} staticFallback={false} onReady={() => setLive(true)} onStaticReady={() => {}} />
         </Suspense>,
         document.body,
       )}
