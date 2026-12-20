@@ -75,10 +75,8 @@ export default function Header({ onReplayIntro }) {
       </a>
 
       <header
-        className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
-          isScrolled
-            ? 'bg-[#0A0C10]/95 lg:bg-[#0A0C10]/85 lg:backdrop-blur-md border-b border-white/[0.08] py-3.5 shadow-xl'
-            : 'bg-transparent py-5'
+        className={`site-header fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
+          isScrolled ? 'is-scrolled py-3.5' : 'py-5'
         }`}
         role="banner"
       >
