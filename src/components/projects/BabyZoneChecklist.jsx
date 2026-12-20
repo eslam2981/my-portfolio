@@ -26,18 +26,18 @@ export default function BabyZoneChecklist({ image, project }) {
   const progressPercent = Math.round((completedCount / checklistItems.length) * 100);
 
   return (
-    <div className="reveal lg:col-span-6 rounded-3xl bg-[#10131A] border border-white/10 p-4 sm:p-8 flex flex-col justify-between gap-4 shadow-xl">
+    <div className="reveal lg:col-span-6 rounded-3xl bg-surface-1 border border-line-strong p-4 sm:p-8 flex flex-col justify-between gap-4 shadow-card">
       {image && <ProjectShot src={image} alt={t('babyAlt')} href={demoUrl} domain={demoDomain} />}
       <div>
-        <div className="flex items-center justify-between pb-4 border-b border-white/[0.08] mb-5 gap-2">
+        <div className="flex items-center justify-between pb-4 border-b border-line mb-5 gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <Baby className="w-4 h-4 text-[#CEFF00] shrink-0" aria-hidden="true" />
-            <span className="font-mono-code text-xs text-white font-semibold truncate">
+            <Baby className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />
+            <span className="font-mono-code text-xs text-primary font-semibold truncate">
               <span className="hidden sm:inline">{t('interactive')}</span>{t('hospitalBag')}
             </span>
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            <span className="font-mono-code text-xs text-[#CEFF00] font-bold">
+            <span className="font-mono-code text-xs text-accent font-bold">
               {progressPercent}% {t('complete')}
             </span>
           </div>
@@ -46,7 +46,7 @@ export default function BabyZoneChecklist({ image, project }) {
         <div className="space-y-4">
           {/* Progress bar */}
           <div
-            className="w-full h-2 rounded-full bg-[#0A0C10] border border-white/[0.08] overflow-hidden"
+            className="w-full h-2 rounded-full bg-surface-0 border border-line overflow-hidden"
             role="progressbar"
             aria-label={t('parentChecklist')}
             aria-valuemin={0}
@@ -54,12 +54,12 @@ export default function BabyZoneChecklist({ image, project }) {
             aria-valuenow={progressPercent}
           >
             <div
-              className="h-full bg-gradient-to-r from-blue-400 to-[#CEFF00] transition-all duration-300"
+              className="h-full bg-gradient-to-r from-info-from to-accent-fill transition-all duration-300"
               style={{ width: `${progressPercent}%` }}
             />
           </div>
 
-          <div className="flex items-center justify-between text-xs font-mono-code text-[#9BA3B4]">
+          <div className="flex items-center justify-between text-xs font-mono-code text-secondary">
             <span>{t('parentChecklist')}</span>
             <span>{t('packed', { done: completedCount, total: checklistItems.length })}</span>
           </div>
@@ -74,44 +74,44 @@ export default function BabyZoneChecklist({ image, project }) {
                 aria-pressed={item.checked}
                 className={`w-full p-2.5 sm:p-3 rounded-xl border text-start text-xs font-mono-code flex items-center justify-between gap-2 transition-all ${
                   item.checked
-                    ? 'bg-green-500/10 border-green-500/30 text-white'
-                    : 'bg-[#161A23] border-white/10 text-[#9BA3B4] hover:border-white/20'
+                    ? 'bg-success-soft border-success-line text-primary'
+                    : 'bg-surface-2 border-line-strong text-secondary hover:border-line-bright'
                 }`}
               >
                 <div className="flex items-center gap-2 min-w-0">
                   <div className={`w-4 h-4 rounded border flex items-center justify-center transition-colors shrink-0 ${
-                    item.checked ? 'bg-[#CEFF00] border-[#CEFF00] text-[#0A0C10]' : 'border-white/20 bg-[#0A0C10]'
+                    item.checked ? 'bg-accent-fill border-accent-line text-on-accent' : 'border-line-bright bg-surface-0'
                   }`}>
                     {item.checked && <Check className="w-3 h-3 stroke-[3]" aria-hidden="true" />}
                   </div>
-                  <span className={item.checked ? 'line-through text-[#9BA3B4] break-words text-[11px] sm:text-xs' : 'text-white break-words text-[11px] sm:text-xs'}>
+                  <span className={item.checked ? 'line-through text-secondary break-words text-[11px] sm:text-xs' : 'text-primary break-words text-[11px] sm:text-xs'}>
                     {t(item.nameKey)}
                   </span>
                 </div>
-                <span className="text-[9px] sm:text-[10px] px-1.5 py-0.5 rounded bg-[#0A0C10] text-[#8E96A7] shrink-0">
+                <span className="text-[9px] sm:text-[10px] px-1.5 py-0.5 rounded bg-surface-0 text-muted shrink-0">
                   {t(item.categoryKey)}
                 </span>
               </button>
             ))}
           </div>
 
-          <div className="p-2.5 sm:p-3 rounded-xl bg-[#0A0C10] border border-white/[0.06] flex items-center justify-between text-[11px] sm:text-xs font-mono-code text-[#9BA3B4]">
+          <div className="p-2.5 sm:p-3 rounded-xl bg-surface-0 border border-line-soft flex items-center justify-between text-[11px] sm:text-xs font-mono-code text-secondary">
             <span>{t('orderTracker')}</span>
-            <span className="text-white flex items-center gap-1.5">
-              <Package className="w-3.5 h-3.5 text-[#CEFF00]" aria-hidden="true" />
+            <span className="text-primary flex items-center gap-1.5">
+              <Package className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
               <span>{t('outDelivery')}</span>
             </span>
           </div>
         </div>
       </div>
 
-      <div className="pt-4 border-t border-white/[0.08] mt-6 flex items-center justify-between text-xs font-mono-code text-[#8E96A7] gap-2">
+      <div className="pt-4 border-t border-line mt-6 flex items-center justify-between text-xs font-mono-code text-muted gap-2">
         <span className="truncate">{t('demonstrating')}</span>
         <a
           href={demoUrl}
           target="_blank"
           rel="noreferrer"
-          className="text-[#CEFF00] hover:underline flex items-center gap-1 shrink-0 max-w-[140px] sm:max-w-none"
+          className="text-accent hover:underline flex items-center gap-1 shrink-0 max-w-[140px] sm:max-w-none"
         >
           <span className="truncate">{demoDomain}</span>
           <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />

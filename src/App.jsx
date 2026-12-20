@@ -53,7 +53,7 @@ export default function App() {
   return (
     <LanguageProvider>
     <BrowserRouter>
-      <div className="min-h-screen bg-[#0A0C10] text-[#F3F5F9] font-sans selection:bg-[#CEFF00] selection:text-[#0A0C10]">
+      <div className="min-h-screen bg-surface-0 text-primary font-sans selection:bg-accent-fill selection:text-on-accent">
         {/* Opening intro screen */}
         <IntroScreen
           isOpen={showIntro}

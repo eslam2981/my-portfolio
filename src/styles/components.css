@@ -1,0 +1,303 @@
+/* Hero studio cyclorama: wall, cove and floor are ONE continuous
+   surface in a single full-hero gradient — no floor container edge,
+   no horizon line, no seam. The key light stays on the robot's side
+   at every width (right in LTR, mirrored in RTL, laptop and mobile
+   alike). Reflection/shadow follow the robot by transform only;
+   gradients are soft by construction, so no blur ever repaints. */
+.hero-studio-wall {
+  /* Bleed past both edges: the language-switch turn translates <main>
+     by 26px, and a wall ending exactly at the hero edge would expose
+     a two-tone vertical strip of page background beside the robot
+     (seen switching Arabic → English, robot arriving on the right).
+     The extra 56px each side keeps the cyclorama continuous through
+     the whole turn, in both directions and both themes. */
+  left: -56px;
+  right: -56px;
+  width: auto;
+  background:
+    /* key light behind the robot's side (right in LTR): broad + core */
+    radial-gradient(ellipse 54% 62% at 78% 38%, rgba(148, 163, 184, 0.207) 0%, rgba(148, 163, 184, 0.153) 28%, rgba(148, 163, 184, 0.089) 52%, rgba(148, 163, 184, 0.037) 74%, rgba(148, 163, 184, 0.010) 90%, rgba(148, 163, 184, 0.000) 100%),
+    radial-gradient(ellipse 30% 40% at 78% 36%, rgba(203, 213, 225, 0.122) 0%, rgba(203, 213, 225, 0.090) 28%, rgba(203, 213, 225, 0.053) 52%, rgba(203, 213, 225, 0.022) 74%, rgba(203, 213, 225, 0.006) 90%, rgba(203, 213, 225, 0.000) 100%),
+    radial-gradient(ellipse 34% 46% at 84% 42%, rgba(206, 255, 0, 0.042) 0%, rgba(206, 255, 0, 0.031) 28%, rgba(206, 255, 0, 0.018) 52%, rgba(206, 255, 0, 0.008) 74%, rgba(206, 255, 0, 0.002) 90%, rgba(206, 255, 0, 0.000) 100%),
+    /* light pooling low on the cove, same side as the robot */
+    radial-gradient(ellipse 62% 34% at 72% 74%, rgba(148, 163, 184, 0.122) 0%, rgba(148, 163, 184, 0.090) 28%, rgba(148, 163, 184, 0.053) 52%, rgba(148, 163, 184, 0.022) 74%, rgba(148, 163, 184, 0.006) 90%, rgba(148, 163, 184, 0.000) 100%),
+    /* soft top light, like a studio softbox overhead */
+    radial-gradient(ellipse 70% 40% at 50% -6%, rgba(255, 255, 255, 0.052) 0%, rgba(255, 255, 255, 0.038) 28%, rgba(255, 255, 255, 0.022) 52%, rgba(255, 255, 255, 0.009) 74%, rgba(255, 255, 255, 0.003) 90%, rgba(255, 255, 255, 0.000) 100%),
+    /* side falloff into the studio dark */
+    linear-gradient(to right, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.22) 9%, rgba(0, 0, 0, 0.08) 22%, rgba(0, 0, 0, 0.015) 38%, transparent 50%, rgba(0, 0, 0, 0.015) 62%, rgba(0, 0, 0, 0.08) 78%, rgba(0, 0, 0, 0.22) 91%, rgba(0, 0, 0, 0.42) 100%),
+    /* the cyclorama body: dark wall easing through a long curved cove
+       (lightest around 68%) into a deep floor that darkens toward the
+       viewer — every stop blends into the next, nothing ever lines up
+       into an edge */
+    linear-gradient(to bottom,
+      #090B0F 0%, #0A0D12 30%, #0C0F16 46%, #0F131C 56%,
+      #131926 64%, #151C29 69%, #141B28 74%, #121824 82%,
+      #0F141F 90%, #0C1017 100%);
+}
+html[dir='rtl'] .hero-studio-wall {
+  background:
+    radial-gradient(ellipse 54% 62% at 22% 38%, rgba(148, 163, 184, 0.207) 0%, rgba(148, 163, 184, 0.153) 28%, rgba(148, 163, 184, 0.089) 52%, rgba(148, 163, 184, 0.037) 74%, rgba(148, 163, 184, 0.010) 90%, rgba(148, 163, 184, 0.000) 100%),
+    radial-gradient(ellipse 30% 40% at 22% 36%, rgba(203, 213, 225, 0.122) 0%, rgba(203, 213, 225, 0.090) 28%, rgba(203, 213, 225, 0.053) 52%, rgba(203, 213, 225, 0.022) 74%, rgba(203, 213, 225, 0.006) 90%, rgba(203, 213, 225, 0.000) 100%),
+    radial-gradient(ellipse 34% 46% at 16% 42%, rgba(206, 255, 0, 0.042) 0%, rgba(206, 255, 0, 0.031) 28%, rgba(206, 255, 0, 0.018) 52%, rgba(206, 255, 0, 0.008) 74%, rgba(206, 255, 0, 0.002) 90%, rgba(206, 255, 0, 0.000) 100%),
+    radial-gradient(ellipse 62% 34% at 28% 74%, rgba(148, 163, 184, 0.122) 0%, rgba(148, 163, 184, 0.090) 28%, rgba(148, 163, 184, 0.053) 52%, rgba(148, 163, 184, 0.022) 74%, rgba(148, 163, 184, 0.006) 90%, rgba(148, 163, 184, 0.000) 100%),
+    radial-gradient(ellipse 70% 40% at 50% -6%, rgba(255, 255, 255, 0.052) 0%, rgba(255, 255, 255, 0.038) 28%, rgba(255, 255, 255, 0.022) 52%, rgba(255, 255, 255, 0.009) 74%, rgba(255, 255, 255, 0.003) 90%, rgba(255, 255, 255, 0.000) 100%),
+    linear-gradient(to right, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.22) 9%, rgba(0, 0, 0, 0.08) 22%, rgba(0, 0, 0, 0.015) 38%, transparent 50%, rgba(0, 0, 0, 0.015) 62%, rgba(0, 0, 0, 0.08) 78%, rgba(0, 0, 0, 0.22) 91%, rgba(0, 0, 0, 0.42) 100%),
+    linear-gradient(to bottom,
+      #090B0F 0%, #0A0D12 30%, #0C0F16 46%, #0F131C 56%,
+      #131926 64%, #151C29 69%, #141B28 74%, #121824 82%,
+      #0F141F 90%, #0C1017 100%);
+}
+/* Phones: the robot rests in its reserved slot above the headline,
+   centred horizontally near the top of a much taller hero. Percentage
+   positions would drop the key light far below it, so the wash is
+   anchored in pixels to the slot itself (badge + h-80 slot centre
+   ≈ 300px from the hero top) at every phone width. The slot is
+   centred in both directions, so RTL mirrors onto the same centre;
+   the wash fades out above the headline and never closes over text. */
+@media (max-width: 767px) {
+  .hero-studio-wall,
+  html[dir='rtl'] .hero-studio-wall {
+    background:
+      radial-gradient(ellipse 360px 430px at 50% 300px, rgba(148, 163, 184, 0.226) 0%, rgba(148, 163, 184, 0.167) 28%, rgba(148, 163, 184, 0.097) 52%, rgba(148, 163, 184, 0.041) 74%, rgba(148, 163, 184, 0.011) 90%, rgba(148, 163, 184, 0.000) 100%),
+      radial-gradient(ellipse 210px 270px at 50% 292px, rgba(203, 213, 225, 0.132) 0%, rgba(203, 213, 225, 0.097) 28%, rgba(203, 213, 225, 0.057) 52%, rgba(203, 213, 225, 0.024) 74%, rgba(203, 213, 225, 0.007) 90%, rgba(203, 213, 225, 0.000) 100%),
+      radial-gradient(ellipse 240px 300px at 58% 320px, rgba(206, 255, 0, 0.042) 0%, rgba(206, 255, 0, 0.031) 28%, rgba(206, 255, 0, 0.018) 52%, rgba(206, 255, 0, 0.008) 74%, rgba(206, 255, 0, 0.002) 90%, rgba(206, 255, 0, 0.000) 100%),
+      radial-gradient(ellipse 380px 200px at 50% 478px, rgba(148, 163, 184, 0.113) 0%, rgba(148, 163, 184, 0.083) 28%, rgba(148, 163, 184, 0.049) 52%, rgba(148, 163, 184, 0.020) 74%, rgba(148, 163, 184, 0.006) 90%, rgba(148, 163, 184, 0.000) 100%),
+      radial-gradient(ellipse 90% 300px at 50% -40px, rgba(255, 255, 255, 0.052) 0%, rgba(255, 255, 255, 0.038) 28%, rgba(255, 255, 255, 0.022) 52%, rgba(255, 255, 255, 0.009) 74%, rgba(255, 255, 255, 0.003) 90%, rgba(255, 255, 255, 0.000) 100%),
+      linear-gradient(to right, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.22) 9%, rgba(0, 0, 0, 0.08) 22%, rgba(0, 0, 0, 0.015) 38%, transparent 50%, rgba(0, 0, 0, 0.015) 62%, rgba(0, 0, 0, 0.08) 78%, rgba(0, 0, 0, 0.22) 91%, rgba(0, 0, 0, 0.42) 100%),
+      linear-gradient(to bottom,
+        #090B0F 0%, #0A0D12 30%, #0C0F16 46%, #0F131C 56%,
+        #131926 64%, #151C29 69%, #141B28 74%, #121824 82%,
+        #0F141F 90%, #0C1017 100%);
+  }
+  html[dir='rtl'] .hero-studio-wall {
+    background:
+      radial-gradient(ellipse 360px 430px at 50% 300px, rgba(148, 163, 184, 0.226) 0%, rgba(148, 163, 184, 0.167) 28%, rgba(148, 163, 184, 0.097) 52%, rgba(148, 163, 184, 0.041) 74%, rgba(148, 163, 184, 0.011) 90%, rgba(148, 163, 184, 0.000) 100%),
+      radial-gradient(ellipse 210px 270px at 50% 292px, rgba(203, 213, 225, 0.132) 0%, rgba(203, 213, 225, 0.097) 28%, rgba(203, 213, 225, 0.057) 52%, rgba(203, 213, 225, 0.024) 74%, rgba(203, 213, 225, 0.007) 90%, rgba(203, 213, 225, 0.000) 100%),
+      radial-gradient(ellipse 240px 300px at 42% 320px, rgba(206, 255, 0, 0.042) 0%, rgba(206, 255, 0, 0.031) 28%, rgba(206, 255, 0, 0.018) 52%, rgba(206, 255, 0, 0.008) 74%, rgba(206, 255, 0, 0.002) 90%, rgba(206, 255, 0, 0.000) 100%),
+      radial-gradient(ellipse 380px 200px at 50% 478px, rgba(148, 163, 184, 0.113) 0%, rgba(148, 163, 184, 0.083) 28%, rgba(148, 163, 184, 0.049) 52%, rgba(148, 163, 184, 0.020) 74%, rgba(148, 163, 184, 0.006) 90%, rgba(148, 163, 184, 0.000) 100%),
+      radial-gradient(ellipse 90% 300px at 50% -40px, rgba(255, 255, 255, 0.052) 0%, rgba(255, 255, 255, 0.038) 28%, rgba(255, 255, 255, 0.022) 52%, rgba(255, 255, 255, 0.009) 74%, rgba(255, 255, 255, 0.003) 90%, rgba(255, 255, 255, 0.000) 100%),
+      linear-gradient(to right, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.22) 9%, rgba(0, 0, 0, 0.08) 22%, rgba(0, 0, 0, 0.015) 38%, transparent 50%, rgba(0, 0, 0, 0.015) 62%, rgba(0, 0, 0, 0.08) 78%, rgba(0, 0, 0, 0.22) 91%, rgba(0, 0, 0, 0.42) 100%),
+      linear-gradient(to bottom,
+        #090B0F 0%, #0A0D12 30%, #0C0F16 46%, #0F131C 56%,
+        #131926 64%, #151C29 69%, #141B28 74%, #121824 82%,
+        #0F141F 90%, #0C1017 100%);
+  }
+}
+/* Deep floor sheen: a wide perspective surface extending far toward
+   the cove; its far edge dissolves over a long mask fade so the floor
+   reads as real studio ground with depth, never a cut strip. */
+.hero-floor-plane {
+  transform: perspective(760px) rotateX(64deg);
+  transform-origin: 50% 100%;
+  background:
+    radial-gradient(ellipse 44% 58% at 66% 34%, rgba(203, 213, 225, 0.132) 0%, rgba(203, 213, 225, 0.097) 28%, rgba(203, 213, 225, 0.057) 52%, rgba(203, 213, 225, 0.024) 74%, rgba(203, 213, 225, 0.007) 90%, rgba(203, 213, 225, 0.000) 100%),
+    radial-gradient(ellipse 70% 80% at 50% 88%, rgba(148, 163, 184, 0.150) 0%, rgba(148, 163, 184, 0.111) 28%, rgba(148, 163, 184, 0.065) 52%, rgba(148, 163, 184, 0.027) 74%, rgba(148, 163, 184, 0.008) 90%, rgba(148, 163, 184, 0.000) 100%),
+    linear-gradient(to top, rgba(148, 163, 184, 0.13), transparent 78%);
+  -webkit-mask-image: linear-gradient(to top, black 30%, rgba(0, 0, 0, 0.55) 62%, transparent 97%);
+  mask-image: linear-gradient(to top, black 30%, rgba(0, 0, 0, 0.55) 62%, transparent 97%);
+}
+.hero-floor-reflection {
+  transform: translate3d(50vw, 0, 0) translateX(-50%) scaleX(1.1);
+  background: radial-gradient(ellipse 50% 88% at 50% 100%, rgba(206, 255, 0, 0.18), rgba(255, 255, 255, 0.07) 42%, rgba(255, 255, 255, 0.025) 68%, transparent 100%);
+  opacity: 0.85;
+  will-change: transform, opacity;
+}
+.hero-floor-shadow {
+  transform: translate3d(50vw, 0, 0) translateX(-50%) scaleX(1.1);
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.78), rgba(0, 0, 0, 0.38) 42%, rgba(0, 0, 0, 0.16) 68%, rgba(0, 0, 0, 0.04) 88%, rgba(0, 0, 0, 0) 100%);
+  opacity: 0.85;
+  will-change: transform, opacity;
+}
+
+/* Case-study modal: never shows a scrollbar; on short viewports the
+   layout compacts so the whole content stays inside the frame. */
+@media (max-height: 760px) {
+  .case-modal-head { padding: 0.75rem 1rem; }
+  .case-modal-body { padding: 0.75rem 1rem; font-size: 0.75rem; line-height: 1.45; }
+  .case-modal-body .space-y-6 > :not([hidden]) ~ :not([hidden]),
+  .case-modal-body .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.75rem; }
+  .case-modal-foot { padding: 0.5rem 1rem; }
+}
+@media (max-height: 640px) {
+  .case-modal-body { font-size: 0.72rem; line-height: 1.4; }
+  .case-modal-body .space-y-6 > :not([hidden]) ~ :not([hidden]),
+  .case-modal-body .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
+}
+@media (max-height: 760px) and (min-width: 640px) {
+  .case-modal-tech { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
+  .case-modal-tech > :not([hidden]) ~ :not([hidden]) { margin-top: 0; }
+  .case-modal-highlights { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.35rem 1rem; }
+  .case-modal-highlights > :not([hidden]) ~ :not([hidden]) { margin-top: 0; }
+}
+@media (max-height: 700px) {
+  .case-modal-head { padding: 0.6rem 0.85rem; }
+  .case-modal-head h2 { font-size: 1rem; line-height: 1.3; }
+  .case-modal-body { padding: 0.6rem 0.85rem; font-size: 0.7rem; line-height: 1.38; }
+  .case-modal-body .space-y-6 > :not([hidden]) ~ :not([hidden]),
+  .case-modal-body .space-y-4 > :not([hidden]) ~ :not([hidden]),
+  .case-modal-body .space-y-3 > :not([hidden]) ~ :not([hidden]),
+  .case-modal-body .space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.45rem; }
+  .case-modal-tech > div, .case-modal-body .rounded-xl { padding: 0.55rem 0.7rem; }
+  .case-modal-foot { padding: 0.45rem 0.85rem; }
+}
+@media (max-height: 700px) and (max-width: 639px) {
+  .case-modal-body { font-size: 0.75rem; line-height: 1.35; }
+  .case-modal-body h3 { margin-bottom: 0.3rem; }
+  .case-modal-tabs { padding-top: 0.35rem; padding-bottom: 0.35rem; }
+}
+@media (max-height: 700px) {
+  .case-modal-body p, .case-modal-body li, .case-modal-body span { font-size: inherit; line-height: inherit; }
+}
+@media (max-height: 700px) and (max-width: 639px) {
+  .case-modal-body { padding-bottom: 0.45rem; }
+}
+
+/* Navbar blends into the hero at the top of the page (fully
+   transparent, no border or shadow, identical on mobile and
+   desktop); once scrolled it becomes premium glass and content
+   passing underneath is blurred beyond readability. Padding
+   never changes, so the transition has no jump. */
+.site-header {
+  position: fixed;
+  top: 0;
+  inset-inline: 0;
+  margin: 0;
+  padding-top: calc(1.25rem + env(safe-area-inset-top, 0px));
+  padding-bottom: 1.25rem;
+  transition:
+    padding 300ms ease,
+    border-color 350ms ease,
+    box-shadow 350ms ease;
+  background: transparent;
+  border-bottom: 1px solid transparent;
+  box-shadow: none;
+}
+/* Glass layer fades in on scroll; at the top it is fully
+   transparent so the bar melts into the hero backdrop. */
+.site-header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 350ms ease;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02) 55%, rgba(10, 12, 16, 0.14)),
+    rgba(10, 12, 16, 0.62);
+  -webkit-backdrop-filter: blur(22px) saturate(175%);
+  backdrop-filter: blur(22px) saturate(175%);
+}
+.site-header.is-scrolled::before { opacity: 1; }
+html[data-theme='light'] .site-header::before {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.5) 55%, rgba(246, 247, 245, 0.38)),
+    rgba(246, 247, 245, 0.66);
+}
+.site-header.is-scrolled {
+  border-bottom-color: rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 16px 42px rgba(0, 0, 0, 0.34);
+}
+html[data-theme='light'] .site-header {
+  background: transparent;
+  border-bottom-color: transparent;
+  box-shadow: none;
+}
+html[data-theme='light'] .site-header.is-scrolled {
+  border-bottom-color: rgba(16, 21, 28, 0.13);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 16px 42px rgba(16, 21, 28, 0.12);
+}
+@media (max-width: 767px) {
+  .site-header {
+    padding-top: calc(0.75rem + env(safe-area-inset-top, 0px));
+    padding-bottom: 0.75rem;
+  }
+  .site-header::before {
+    -webkit-backdrop-filter: blur(20px) saturate(170%);
+    backdrop-filter: blur(20px) saturate(170%);
+  }
+}
+/* Inner pills share the glass instead of sitting on it as solids */
+.site-header .bg-surface-2 {
+  background-color: rgba(22, 26, 35, 0.55);
+  -webkit-backdrop-filter: blur(10px) saturate(150%);
+  backdrop-filter: blur(10px) saturate(150%);
+}
+html[data-theme='light'] .site-header .bg-surface-2 {
+  background-color: rgba(255, 255, 255, 0.55);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .site-header::before { background: rgba(10, 12, 16, 0.94); }
+  html[data-theme='light'] .site-header::before { background: rgba(246, 247, 245, 0.96); }
+}
+
+/* Hero studio in light: the same seamless cyclorama, brightened —
+   wall, cove and floor stay one surface with the key light on the
+   robot's side (mirrored in RTL, anchored to the slot on phones). */
+html[data-theme='light'] .hero-studio-wall {
+  background:
+    radial-gradient(ellipse 54% 62% at 78% 38%, rgba(255, 255, 255, 0.799) 0%, rgba(255, 255, 255, 0.591) 28%, rgba(255, 255, 255, 0.344) 52%, rgba(255, 255, 255, 0.144) 74%, rgba(255, 255, 255, 0.040) 90%, rgba(255, 255, 255, 0.000) 100%),
+    radial-gradient(ellipse 30% 40% at 78% 36%, rgba(255, 255, 255, 0.658) 0%, rgba(255, 255, 255, 0.487) 28%, rgba(255, 255, 255, 0.283) 52%, rgba(255, 255, 255, 0.118) 74%, rgba(255, 255, 255, 0.033) 90%, rgba(255, 255, 255, 0.000) 100%),
+    radial-gradient(ellipse 34% 46% at 84% 42%, rgba(140, 175, 0, 0.094) 0%, rgba(140, 175, 0, 0.070) 28%, rgba(140, 175, 0, 0.040) 52%, rgba(140, 175, 0, 0.017) 74%, rgba(140, 175, 0, 0.005) 90%, rgba(140, 175, 0, 0.000) 100%),
+    radial-gradient(ellipse 62% 34% at 72% 74%, rgba(255, 255, 255, 0.517) 0%, rgba(255, 255, 255, 0.383) 28%, rgba(255, 255, 255, 0.222) 52%, rgba(255, 255, 255, 0.093) 74%, rgba(255, 255, 255, 0.026) 90%, rgba(255, 255, 255, 0.000) 100%),
+    radial-gradient(ellipse 70% 40% at 50% -6%, rgba(255, 255, 255, 0.752) 0%, rgba(255, 255, 255, 0.556) 28%, rgba(255, 255, 255, 0.323) 52%, rgba(255, 255, 255, 0.135) 74%, rgba(255, 255, 255, 0.038) 90%, rgba(255, 255, 255, 0.000) 100%),
+    linear-gradient(to right, rgba(122, 133, 120, 0.11) 0%, rgba(122, 133, 120, 0.055) 10%, rgba(122, 133, 120, 0.018) 25%, rgba(122, 133, 120, 0.004) 40%, transparent 50%, rgba(122, 133, 120, 0.004) 60%, rgba(122, 133, 120, 0.018) 75%, rgba(122, 133, 120, 0.055) 90%, rgba(122, 133, 120, 0.11) 100%),
+    linear-gradient(to bottom,
+      #E8ECF1 0%, #EBEEF3 30%, #EEF1F5 46%, #F1F4F7 56%,
+      #F5F7F9 64%, #F8F9FA 69%, #F4F6F8 74%, #EFF2F5 82%,
+      #ECEFEA 90%, #E4E9EF 100%);
+}
+html[data-theme='light'][dir='rtl'] .hero-studio-wall {
+  background:
+    radial-gradient(ellipse 54% 62% at 22% 38%, rgba(255, 255, 255, 0.799) 0%, rgba(255, 255, 255, 0.591) 28%, rgba(255, 255, 255, 0.344) 52%, rgba(255, 255, 255, 0.144) 74%, rgba(255, 255, 255, 0.040) 90%, rgba(255, 255, 255, 0.000) 100%),
+    radial-gradient(ellipse 30% 40% at 22% 36%, rgba(255, 255, 255, 0.658) 0%, rgba(255, 255, 255, 0.487) 28%, rgba(255, 255, 255, 0.283) 52%, rgba(255, 255, 255, 0.118) 74%, rgba(255, 255, 255, 0.033) 90%, rgba(255, 255, 255, 0.000) 100%),
+    radial-gradient(ellipse 34% 46% at 16% 42%, rgba(140, 175, 0, 0.094) 0%, rgba(140, 175, 0, 0.070) 28%, rgba(140, 175, 0, 0.040) 52%, rgba(140, 175, 0, 0.017) 74%, rgba(140, 175, 0, 0.005) 90%, rgba(140, 175, 0, 0.000) 100%),
+    radial-gradient(ellipse 62% 34% at 28% 74%, rgba(255, 255, 255, 0.517) 0%, rgba(255, 255, 255, 0.383) 28%, rgba(255, 255, 255, 0.222) 52%, rgba(255, 255, 255, 0.093) 74%, rgba(255, 255, 255, 0.026) 90%, rgba(255, 255, 255, 0.000) 100%),
+    radial-gradient(ellipse 70% 40% at 50% -6%, rgba(255, 255, 255, 0.752) 0%, rgba(255, 255, 255, 0.556) 28%, rgba(255, 255, 255, 0.323) 52%, rgba(255, 255, 255, 0.135) 74%, rgba(255, 255, 255, 0.038) 90%, rgba(255, 255, 255, 0.000) 100%),
+    linear-gradient(to right, rgba(122, 133, 120, 0.11) 0%, rgba(122, 133, 120, 0.055) 10%, rgba(122, 133, 120, 0.018) 25%, rgba(122, 133, 120, 0.004) 40%, transparent 50%, rgba(122, 133, 120, 0.004) 60%, rgba(122, 133, 120, 0.018) 75%, rgba(122, 133, 120, 0.055) 90%, rgba(122, 133, 120, 0.11) 100%),
+    linear-gradient(to bottom,
+      #E8ECF1 0%, #EBEEF3 30%, #EEF1F5 46%, #F1F4F7 56%,
+      #F5F7F9 64%, #F8F9FA 69%, #F4F6F8 74%, #EFF2F5 82%,
+      #ECEFEA 90%, #E4E9EF 100%);
+}
+@media (max-width: 767px) {
+  html[data-theme='light'] .hero-studio-wall,
+  html[data-theme='light'][dir='rtl'] .hero-studio-wall {
+    background:
+      radial-gradient(ellipse 360px 430px at 50% 300px, rgba(255, 255, 255, 0.846) 0%, rgba(255, 255, 255, 0.626) 28%, rgba(255, 255, 255, 0.364) 52%, rgba(255, 255, 255, 0.152) 74%, rgba(255, 255, 255, 0.042) 90%, rgba(255, 255, 255, 0.000) 100%),
+      radial-gradient(ellipse 210px 270px at 50% 292px, rgba(255, 255, 255, 0.705) 0%, rgba(255, 255, 255, 0.522) 28%, rgba(255, 255, 255, 0.303) 52%, rgba(255, 255, 255, 0.127) 74%, rgba(255, 255, 255, 0.035) 90%, rgba(255, 255, 255, 0.000) 100%),
+      radial-gradient(ellipse 240px 300px at 58% 320px, rgba(140, 175, 0, 0.094) 0%, rgba(140, 175, 0, 0.070) 28%, rgba(140, 175, 0, 0.040) 52%, rgba(140, 175, 0, 0.017) 74%, rgba(140, 175, 0, 0.005) 90%, rgba(140, 175, 0, 0.000) 100%),
+      radial-gradient(ellipse 380px 200px at 50% 478px, rgba(255, 255, 255, 0.517) 0%, rgba(255, 255, 255, 0.383) 28%, rgba(255, 255, 255, 0.222) 52%, rgba(255, 255, 255, 0.093) 74%, rgba(255, 255, 255, 0.026) 90%, rgba(255, 255, 255, 0.000) 100%),
+      radial-gradient(ellipse 90% 300px at 50% -40px, rgba(255, 255, 255, 0.752) 0%, rgba(255, 255, 255, 0.556) 28%, rgba(255, 255, 255, 0.323) 52%, rgba(255, 255, 255, 0.135) 74%, rgba(255, 255, 255, 0.038) 90%, rgba(255, 255, 255, 0.000) 100%),
+      linear-gradient(to right, rgba(122, 133, 120, 0.11) 0%, rgba(122, 133, 120, 0.055) 10%, rgba(122, 133, 120, 0.018) 25%, rgba(122, 133, 120, 0.004) 40%, transparent 50%, rgba(122, 133, 120, 0.004) 60%, rgba(122, 133, 120, 0.018) 75%, rgba(122, 133, 120, 0.055) 90%, rgba(122, 133, 120, 0.11) 100%),
+      linear-gradient(to bottom,
+        #E8ECF1 0%, #EBEEF3 30%, #EEF1F5 46%, #F1F4F7 56%,
+        #F5F7F9 64%, #F8F9FA 69%, #F4F6F8 74%, #EFF2F5 82%,
+        #ECEFEA 90%, #E4E9EF 100%);
+  }
+}
+html[data-theme='light'] .hero-floor-plane {
+  background:
+    radial-gradient(ellipse 44% 58% at 66% 34%, rgba(255, 255, 255, 0.611) 0%, rgba(255, 255, 255, 0.452) 28%, rgba(255, 255, 255, 0.263) 52%, rgba(255, 255, 255, 0.110) 74%, rgba(255, 255, 255, 0.031) 90%, rgba(255, 255, 255, 0.000) 100%),
+    radial-gradient(ellipse 70% 80% at 50% 88%, rgba(122, 133, 120, 0.132) 0%, rgba(122, 133, 120, 0.097) 28%, rgba(122, 133, 120, 0.057) 52%, rgba(122, 133, 120, 0.024) 74%, rgba(122, 133, 120, 0.007) 90%, rgba(122, 133, 120, 0.000) 100%),
+    linear-gradient(to top, rgba(122, 133, 120, 0.11), transparent 78%);
+}
+html[data-theme='light'] .hero-floor-reflection {
+  background: radial-gradient(ellipse 50% 88% at 50% 100%, rgba(122, 154, 0, 0.13), rgba(255, 255, 255, 0.22) 42%, rgba(255, 255, 255, 0.08) 68%, transparent 100%);
+  opacity: 0.65;
+}
+html[data-theme='light'] .hero-floor-shadow {
+  background: radial-gradient(ellipse at center, rgba(16, 21, 28, 0.32), rgba(16, 21, 28, 0.16) 42%, rgba(16, 21, 28, 0.07) 68%, rgba(16, 21, 28, 0.018) 88%, rgba(16, 21, 28, 0) 100%);
+}
+
+
+/* The entrance poster already wears the theme (dark graphite render /
+   light silver render, same geometry), so no filter lift is needed —
+   only a soft grounding shadow in light. */
+html[data-theme='light'] .robot-poster {
+  filter: drop-shadow(0 22px 28px rgba(16, 21, 28, 0.18));
+}
+

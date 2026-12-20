@@ -5,13 +5,13 @@ export default function ProjectShot({ src, alt, href, domain, className = '', ra
       href={href}
       target="_blank"
       rel="noreferrer"
-      className={`group block rounded-2xl overflow-hidden border border-white/10 bg-[#0A0C10] transition-colors hover:border-[#CEFF00]/40 ${className}`}
+      className={`group block rounded-2xl overflow-hidden border border-line-strong bg-surface-0 transition-colors hover:border-accent-line-40 ${className}`}
     >
-      <div className="flex items-center gap-1.5 px-3 py-2 border-b border-white/[0.06] bg-[#0D1017]">
+      <div className="flex items-center gap-1.5 px-3 py-2 border-b border-line-soft bg-surface-deep">
         <span className="w-2 h-2 rounded-full bg-[#FF5F57]/70" />
         <span className="w-2 h-2 rounded-full bg-[#FEBC2E]/70" />
         <span className="w-2 h-2 rounded-full bg-[#28C840]/70" />
-        <span dir="ltr" className="ms-2 font-mono-code text-[10px] text-[#8E96A7] truncate">{domain}</span>
+        <span dir="ltr" className="ms-2 font-mono-code text-[10px] text-muted truncate">{domain}</span>
       </div>
       <div className={`overflow-hidden ${ratio}`}>
         <img

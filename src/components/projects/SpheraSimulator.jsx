@@ -40,14 +40,14 @@ export default function SpheraSimulator({ project }) {
   };
 
   return (
-    <div className="rounded-2xl bg-[#0A0C10] border border-white/10 p-3.5 sm:p-5 shadow-inner text-start">
+    <div className="rounded-2xl bg-surface-0 border border-line-strong p-3.5 sm:p-5 shadow-inset-soft text-start">
       {/* Simulator header */}
-      <div className="flex flex-col xs:flex-row items-start xs:items-center justify-between pb-3 border-b border-white/[0.08] mb-4 gap-2">
+      <div className="flex flex-col xs:flex-row items-start xs:items-center justify-between pb-3 border-b border-line mb-4 gap-2">
         <div className="flex items-center gap-2 min-w-0">
-          <div className="w-6 h-6 rounded-md bg-gradient-to-tr from-[#CEFF00] to-blue-500 flex items-center justify-center text-[#0A0C10] font-bold text-xs font-mono-code shrink-0">
+          <div className="w-6 h-6 rounded-md bg-gradient-to-tr from-accent-fill to-info-to flex items-center justify-center text-on-accent font-bold text-xs font-mono-code shrink-0">
             S
           </div>
-          <span className="font-mono-code text-xs text-white font-semibold truncate whitespace-nowrap">
+          <span className="font-mono-code text-xs text-primary font-semibold truncate whitespace-nowrap">
             {t('spheraSim')}
           </span>
         </div>
@@ -56,7 +56,7 @@ export default function SpheraSimulator({ project }) {
           href={demoUrl}
           target="_blank"
           rel="noreferrer"
-          className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#161A23] border border-white/10 text-[10px] sm:text-[11px] font-mono-code text-[#CEFF00] hover:underline shrink-0 whitespace-nowrap"
+          className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface-2 border border-line-strong text-[10px] sm:text-[11px] font-mono-code text-accent hover:underline shrink-0 whitespace-nowrap"
           title={demoDomain}
         >
           <span>{demoDomain}</span>
@@ -65,31 +65,31 @@ export default function SpheraSimulator({ project }) {
       </div>
 
       {/* Post preview */}
-      <div className="p-3 sm:p-4 rounded-xl bg-[#161A23] border border-white/[0.08] space-y-3">
+      <div className="p-3 sm:p-4 rounded-xl bg-surface-2 border border-line space-y-3">
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-indigo-600 text-white font-bold text-xs flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-violet-from to-indigo-600 text-primary font-bold text-xs flex items-center justify-center shrink-0">
               EG
             </div>
             <div className="min-w-0">
-              <div className="text-xs font-bold text-white flex items-center gap-1.5 flex-wrap">
+              <div className="text-xs font-bold text-primary flex items-center gap-1.5 flex-wrap">
                 <span className="whitespace-nowrap">{t('portraitAlt').split(' ').slice(0, 2).join(' ')}</span>
-                <span className="text-[10px] text-[#CEFF00] font-mono-code font-normal whitespace-nowrap">{portfolioData.developer.contact.githubHandle}</span>
+                <span className="text-[10px] text-accent font-mono-code font-normal whitespace-nowrap">{portfolioData.developer.contact.githubHandle}</span>
               </div>
-              <span className="text-[10px] font-mono-code text-[#8E96A7] block whitespace-nowrap">{t('alexandriaAgo')}</span>
+              <span className="text-[10px] font-mono-code text-muted block whitespace-nowrap">{t('alexandriaAgo')}</span>
             </div>
           </div>
-          <span className="text-[10px] font-mono-code px-2 py-0.5 rounded bg-[#0A0C10] text-[#9BA3B4] border border-white/5 shrink-0 whitespace-nowrap">
+          <span className="text-[10px] font-mono-code px-2 py-0.5 rounded bg-surface-0 text-secondary border border-line-faint shrink-0 whitespace-nowrap">
             {t('public')}
           </span>
         </div>
 
-        <p className="text-xs text-[#F3F5F9] leading-relaxed">
+        <p className="text-xs text-primary leading-relaxed">
           {t('spheraPost')}
         </p>
 
         {/* Actions */}
-        <div className="flex items-center gap-4 pt-2 border-t border-white/[0.06] text-xs font-mono-code">
+        <div className="flex items-center gap-4 pt-2 border-t border-line-soft text-xs font-mono-code">
           <button
             type="button"
             onClick={handleSpheraLike}
@@ -97,34 +97,34 @@ export default function SpheraSimulator({ project }) {
             aria-label={t('likePost')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border transition-all ${
               spheraLiked
-                ? 'bg-red-500/10 border-red-500/40 text-red-400 font-bold'
-                : 'bg-[#0A0C10] border-white/10 text-[#9BA3B4] hover:text-white'
+                ? 'bg-danger-soft border-danger-line-strong text-danger font-bold'
+                : 'bg-surface-0 border-line-strong text-secondary hover:text-primary'
             }`}
           >
-            <Heart className={`w-3.5 h-3.5 ${spheraLiked ? 'fill-red-400 text-red-400' : ''}`} aria-hidden="true" />
+            <Heart className={`w-3.5 h-3.5 ${spheraLiked ? 'fill-danger text-danger' : ''}`} aria-hidden="true" />
             <span>{spheraLikes}</span>
           </button>
 
-          <div className="flex items-center gap-1.5 text-[#9BA3B4]">
+          <div className="flex items-center gap-1.5 text-secondary">
             <MessageSquare className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{spheraComments.length} {t('comments')}</span>
           </div>
         </div>
 
         {/* Comments */}
-        <div className="pt-2 border-t border-white/[0.06] space-y-2">
-          <span className="text-[10px] font-mono-code uppercase tracking-wider text-[#8E96A7] block">
+        <div className="pt-2 border-t border-line-soft space-y-2">
+          <span className="text-[10px] font-mono-code uppercase tracking-wider text-muted block">
             {t('liveThread')}
           </span>
           
           <div className="space-y-1.5 max-h-[110px] overflow-y-auto pe-1">
             {spheraComments.map(c => (
-              <div key={c.id} className="p-2 rounded-lg bg-[#0A0C10] text-[11px] font-mono-code animate-smooth-in">
-                <div className="flex items-center justify-between text-[#9BA3B4] mb-0.5">
-                  <span className="text-[#CEFF00] font-semibold">{c.userKey ? t(c.userKey) : c.user}</span>
-                  <span className="text-[#8E96A7] text-[9px]">{t(c.timeKey)}</span>
+              <div key={c.id} className="p-2 rounded-lg bg-surface-0 text-[11px] font-mono-code animate-smooth-in">
+                <div className="flex items-center justify-between text-secondary mb-0.5">
+                  <span className="text-accent font-semibold">{c.userKey ? t(c.userKey) : c.user}</span>
+                  <span className="text-muted text-[9px]">{t(c.timeKey)}</span>
                 </div>
-                <p className="text-white text-xs">{c.textKey ? t(c.textKey) : c.text}</p>
+                <p className="text-primary text-xs">{c.textKey ? t(c.textKey) : c.text}</p>
               </div>
             ))}
           </div>
@@ -137,12 +137,12 @@ export default function SpheraSimulator({ project }) {
               onChange={(e) => setNewCommentText(e.target.value)}
               aria-label={t('commentPlaceholder')}
               placeholder={t('commentPlaceholder')}
-              className="flex-1 min-w-0 px-3 py-1.5 rounded-lg bg-[#0A0C10] border border-white/10 text-base sm:text-xs text-white placeholder-[#8E96A7] focus:outline-none focus:border-[#CEFF00]"
+              className="flex-1 min-w-0 px-3 py-1.5 rounded-lg bg-surface-0 border border-line-strong text-base sm:text-xs text-primary placeholder-placeholder focus:outline-none focus:border-accent-line"
             />
             <button
               type="submit"
               aria-label={t('sendComment')}
-              className="px-3 py-1.5 rounded-lg bg-[#CEFF00] text-[#0A0C10] font-bold text-xs font-mono-code hover:bg-[#d8ff33]"
+              className="px-3 py-1.5 rounded-lg bg-accent-fill text-on-accent font-bold text-xs font-mono-code hover:bg-accent-fill-hover"
             >
               <Send className="w-3.5 h-3.5 rtl:-scale-x-100" aria-hidden="true" />
             </button>
@@ -151,9 +151,9 @@ export default function SpheraSimulator({ project }) {
 
       </div>
 
-      <div className="mt-3 pt-2 border-t border-white/[0.04] flex items-center justify-between text-[10px] font-mono-code text-[#8E96A7]">
+      <div className="mt-3 pt-2 border-t border-line-faint flex items-center justify-between text-[10px] font-mono-code text-muted">
         <span>{t('testingState')}</span>
-        <span className="text-[#10B981]">{t('operational')}</span>
+        <span className="text-status-ok">{t('operational')}</span>
       </div>
 
     </div>

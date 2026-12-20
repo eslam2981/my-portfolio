@@ -1,0 +1,520 @@
+/* Keyframes */
+@keyframes smoothFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes smoothScaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    box-shadow: 0 0 15px rgba(206, 255, 0, 0.2);
+  }
+  50% {
+    box-shadow: 0 0 30px rgba(206, 255, 0, 0.4);
+  }
+}
+
+.animate-smooth-in {
+  animation: smoothFadeIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-scale-in {
+  animation: smoothScaleIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Accordion */
+.accordion-wrapper {
+  display: grid;
+  transition: grid-template-rows 320ms cubic-bezier(0.16, 1, 0.3, 1), opacity 280ms ease;
+}
+
+.accordion-wrapper[data-open="false"] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.accordion-wrapper[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.accordion-inner {
+  overflow: hidden;
+}
+
+/* Mobile menu */
+@keyframes mobileMenuEntrance {
+  0% {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes mobileMenuExit {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.985);
+  }
+}
+
+@keyframes mobileNavItemFade {
+  0% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-menu-enter {
+  animation: mobileMenuEntrance 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.animate-menu-exit {
+  animation: mobileMenuExit 0.22s cubic-bezier(0.4, 0, 1, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.animate-nav-item {
+  animation: mobileNavItemFade 0.28s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+
+/* Scroll reveal: entrances vary by variant (set in Home.jsx), replay in
+   both scroll directions, and mirror logically in RTL. Hidden state only
+   exists under html.reveal-ready (added by JS), so content is never
+   trapped invisible if the engine does not run. Transform + opacity
+   only: no layout work, no reading delay. */
+html.reveal-ready .reveal,
+html.reveal-ready section h2 {
+  --rx: 0px;
+  --ry: 26px;
+  --rs: 1;
+  --rdir: 1; /* +1 scrolling down, -1 scrolling up */
+  opacity: 0;
+  transform: translate3d(var(--rx), calc(var(--ry) * var(--rdir)), 0) scale(var(--rs));
+  transition:
+    opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1) var(--rd, 0ms),
+    transform 0.85s cubic-bezier(0.16, 1, 0.3, 1) var(--rd, 0ms);
+  /* no permanent will-change: dozens of promoted layers cost more
+     compositing memory than the transition saves */
+}
+html[data-scroll-dir='up'] .reveal,
+html[data-scroll-dir='up'] section h2 {
+  --rdir: -1;
+}
+/* Side entries are logical: "start" is left in LTR, right in RTL.
+   The sideways travel is capped at the section container's inline
+   padding (px-3 / sm:px-6 / lg:px-8 / xl:px-10), so a full-width
+   card in its hidden state lands exactly on the viewport edge and
+   never past it — the entrance can never widen the page. */
+html.reveal-ready [data-reveal-variant='start'] { --rx: -12px; --ry: 10px; }
+html.reveal-ready [data-reveal-variant='end'] { --rx: 12px; --ry: 10px; }
+html[dir='rtl'].reveal-ready [data-reveal-variant='start'] { --rx: 12px; }
+html[dir='rtl'].reveal-ready [data-reveal-variant='end'] { --rx: -12px; }
+html.reveal-ready [data-reveal-variant='rise'] { --rx: 0px; --ry: 22px; }
+html.reveal-ready [data-reveal-variant='scale'] { --rx: 0px; --ry: 18px; --rs: 0.965; }
+@media (min-width: 640px) {
+  html.reveal-ready [data-reveal-variant='start'] { --rx: -24px; }
+  html.reveal-ready [data-reveal-variant='end'] { --rx: 24px; }
+  html[dir='rtl'].reveal-ready [data-reveal-variant='start'] { --rx: 24px; }
+  html[dir='rtl'].reveal-ready [data-reveal-variant='end'] { --rx: -24px; }
+  html.reveal-ready [data-reveal-variant='rise'] { --ry: 34px; }
+}
+@media (min-width: 1024px) {
+  html.reveal-ready [data-reveal-variant='start'] { --rx: -32px; }
+  html.reveal-ready [data-reveal-variant='end'] { --rx: 32px; }
+  html[dir='rtl'].reveal-ready [data-reveal-variant='start'] { --rx: 32px; }
+  html[dir='rtl'].reveal-ready [data-reveal-variant='end'] { --rx: -32px; }
+}
+@media (min-width: 1280px) {
+  html.reveal-ready [data-reveal-variant='start'] { --rx: -40px; }
+  html.reveal-ready [data-reveal-variant='end'] { --rx: 40px; }
+  html[dir='rtl'].reveal-ready [data-reveal-variant='start'] { --rx: 40px; }
+  html[dir='rtl'].reveal-ready [data-reveal-variant='end'] { --rx: -40px; }
+}
+html.reveal-ready .reveal.is-in,
+html.reveal-ready section h2.is-in {
+  opacity: 1;
+  transform: none;
+}
+/* A heading inside a revealing header rides its parent's entrance;
+   giving it its own offset too would double the sideways travel */
+html.reveal-ready .reveal h2 {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  section h2 {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* Arabic locale: IBM Plex Sans Arabic carries body and display text;
+   mono labels keep JetBrains Mono for Latin/tech strings and fall back
+   to the Arabic face for Arabic glyphs. Letter-spacing is reset because
+   tracked-out labels would disconnect joined Arabic letters. */
+html[lang='ar'] {
+  font-family: 'IBM Plex Sans Arabic', 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+html[lang='ar'] .font-display-title {
+  font-family: 'IBM Plex Sans Arabic', 'Plus Jakarta Sans', system-ui, sans-serif;
+  letter-spacing: normal;
+  line-height: 1.35;
+}
+html[lang='ar'] .font-mono-code {
+  font-family: 'JetBrains Mono', 'IBM Plex Sans Arabic', Consolas, ui-monospace, monospace;
+}
+html[lang='ar'] * {
+  letter-spacing: normal !important;
+}
+
+/* Language switch: content turns with the reading direction.
+   Switching to Arabic (RTL) exits left and enters from the right;
+   switching to English mirrors it. The robot overlay lives outside
+   header/main/footer, so it is untouched by the turn. */
+html[data-lang-anim='to-ar'] { --lang-shift: -26px; }
+html[data-lang-anim='to-en'] { --lang-shift: 26px; }
+html.lang-switch-out header,
+html.lang-switch-out main,
+html.lang-switch-out footer,
+html.lang-switch-in header,
+html.lang-switch-in main,
+html.lang-switch-in footer {
+  transition:
+    opacity 0.19s ease-in,
+    transform 0.19s cubic-bezier(0.4, 0, 0.7, 0.4);
+}
+html.lang-switch-out header,
+html.lang-switch-out main,
+html.lang-switch-out footer {
+  opacity: 0;
+  transform: translateX(var(--lang-shift, -26px));
+}
+html.lang-switch-in header,
+html.lang-switch-in main,
+html.lang-switch-in footer {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.34s ease-out,
+    transform 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: langEnter 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+}
+/* The studio backdrop itself stays put while content turns: counter the
+   <main> translation exactly, so no page-background strip or two-tone
+   seam can open beside the robot in either direction or theme. */
+html.lang-switch-out .hero-studio {
+  transform: translateX(calc(var(--lang-shift, -26px) * -1));
+  transition: transform 0.19s cubic-bezier(0.4, 0, 0.7, 0.4);
+}
+html.lang-switch-in .hero-studio {
+  transform: none;
+  transition: transform 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: langStudioEnter 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes langStudioEnter {
+  from { transform: translateX(var(--lang-shift, -26px)); }
+  to { transform: none; }
+}
+@keyframes langEnter {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--lang-shift, -26px) * -1));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.lang-switch-out header,
+  html.lang-switch-out main,
+  html.lang-switch-out footer,
+  html.lang-switch-in header,
+  html.lang-switch-in main,
+  html.lang-switch-in footer,
+  html.lang-switch-out .hero-studio,
+  html.lang-switch-in .hero-studio {
+    transition: none;
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+
+/* Theme switch curtain: into dark it rises from the bottom, into light
+   it falls from the top (~580ms). Each element's colour transition is
+   delayed in JS until the front reaches it exactly, and the robot
+   repaints on the same front. Fast and clearly visible, never a wash
+   that recolours ahead of the curtain. */
+html.theme-anim body,
+html.theme-anim .theme-sync {
+  transition:
+    background-color 0.03s linear var(--theme-delay, 0s),
+    background-image 0.01s linear var(--theme-delay, 0s),
+    color 0.03s linear var(--theme-delay, 0s),
+    border-color 0.03s linear var(--theme-delay, 0s),
+    fill 0.03s linear var(--theme-delay, 0s),
+    stroke 0.03s linear var(--theme-delay, 0s),
+    box-shadow 0.03s linear var(--theme-delay, 0s) !important;
+}
+.theme-wave-band {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 46vh;
+  z-index: 90;
+  pointer-events: none;
+  will-change: transform;
+}
+/* Falling into light: pale curtain, lime edge on its leading (bottom) side */
+.theme-wave-band.to-light {
+  background: linear-gradient(to bottom,
+    transparent 0%,
+    rgba(246, 247, 245, 0.25) 30%,
+    rgba(246, 247, 245, 0.75) 68%,
+    rgba(251, 251, 248, 0.96) 92%,
+    #CEFF00 98.5%,
+    rgba(255, 255, 255, 0.9) 100%);
+  box-shadow: 0 10px 24px rgba(140, 175, 0, 0.28);
+}
+/* Destination-colour backdrop clipped exactly at the curtain front,
+   behind all content: passed areas sit on the new page colour while
+   unpassed areas keep the old one until the front arrives. */
+.theme-wave-bg {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 100vh;
+  z-index: -1;
+  pointer-events: none;
+  will-change: transform;
+}
+.theme-wave-bg.to-light { background: #F6F7F5; }
+.theme-wave-bg.to-dark { background: #0A0C10; }
+/* Rising into dark: deep curtain, same lime edge */
+.theme-wave-band.to-dark {
+  background: linear-gradient(to top,
+    transparent 0%,
+    rgba(10, 12, 16, 0.3) 30%,
+    rgba(10, 12, 16, 0.8) 68%,
+    rgba(13, 16, 23, 0.97) 92%,
+    #CEFF00 98.5%,
+    rgba(255, 255, 255, 0.85) 100%);
+  box-shadow: 0 -10px 24px rgba(206, 255, 0, 0.22);
+}
+/* Fallback curtain edge (no View Transitions): same living luminous
+   front — feathered glow, specular segments drifting sideways, and a
+   gently undulating leading edge instead of a solid ruler line. */
+.theme-wave-band { overflow: visible; }
+.theme-wave-band::before {
+  content: '';
+  position: absolute;
+  left: -4vw;
+  right: -4vw;
+  height: 72px;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 200px 26px at 22% 50%, rgba(255, 255, 255, 0.45), transparent 70%),
+    radial-gradient(ellipse 260px 30px at 58% 50%, rgba(206, 255, 0, 0.4), transparent 72%),
+    linear-gradient(to bottom, transparent, rgba(206, 255, 0, 0.22) 42%, rgba(240, 255, 170, 0.9) 50%, rgba(206, 255, 0, 0.2) 58%, transparent);
+  background-size: 480px 100%, 580px 100%, 100% 100%;
+  background-repeat: repeat-x, repeat-x, no-repeat;
+  -webkit-mask-image: linear-gradient(to right, transparent, black 7%, black 93%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 7%, black 93%, transparent);
+  animation: theme-edge-shimmer 580ms linear both;
+}
+.theme-wave-band.falling::before { bottom: -36px; }
+.theme-wave-band.rising::before { top: -36px; }
+@media (prefers-reduced-motion: reduce) {
+  .theme-wave-band { display: none; }
+}
+
+/* Real clip split at the curtain front (View Transition): the old
+   snapshot stays whole underneath, the new theme is clipped to the
+   region the front has passed — mid-switch the screen is genuinely
+   divided, old theme ahead of the front, new theme behind it. The
+   front itself is a living luminous edge, not a solid ruler: the
+   clip boundary undulates gently as it travels (same 580ms, same
+   directions, same easing), its lime glow feathers out through a
+   drop-shadow, and a soft specular band rides the front in a live
+   top-layer host (see theme.js) so the edge shimmers while it moves.
+   The robot canvas lives in that host too, above the snapshots, so
+   it keeps roaming through the switch and recolours in its shader
+   exactly as the front passes over it. */
+html.theme-vt-rising::view-transition-old(root),
+html.theme-vt-falling::view-transition-old(root) {
+  animation: none;
+  z-index: 1;
+}
+html.theme-vt-rising::view-transition-new(root),
+html.theme-vt-falling::view-transition-new(root) {
+  z-index: 2;
+  animation-duration: 580ms;
+  animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1);
+  animation-fill-mode: both;
+  will-change: clip-path;
+}
+html.theme-vt-rising::view-transition-new(root) {
+  animation-name: theme-clip-rising;
+  filter: drop-shadow(0 -3px 14px rgba(206, 255, 0, 0.5)) drop-shadow(0 -1px 3px rgba(206, 255, 0, 0.65));
+}
+html.theme-vt-falling::view-transition-new(root) {
+  animation-name: theme-clip-falling;
+  filter: drop-shadow(0 3px 14px rgba(206, 255, 0, 0.5)) drop-shadow(0 1px 3px rgba(206, 255, 0, 0.65));
+}
+@keyframes theme-clip-rising {
+  0% { clip-path: polygon(0% 102.00%, 5% 102.00%, 10% 102.00%, 15% 102.00%, 20% 102.00%, 25% 102.00%, 30% 102.00%, 35% 102.00%, 40% 102.00%, 45% 102.00%, 50% 102.00%, 55% 102.00%, 60% 102.00%, 65% 102.00%, 70% 102.00%, 75% 102.00%, 80% 102.00%, 85% 102.00%, 90% 102.00%, 95% 102.00%, 100% 102.00%, 100% 100.00%, 0% 100.00%); }
+  20% { clip-path: polygon(0% 80.64%, 5% 80.40%, 10% 80.00%, 15% 79.60%, 20% 79.36%, 25% 79.36%, 30% 79.60%, 35% 80.00%, 40% 80.40%, 45% 80.64%, 50% 80.64%, 55% 80.40%, 60% 80.00%, 65% 79.60%, 70% 79.36%, 75% 79.36%, 80% 79.60%, 85% 80.00%, 90% 80.40%, 95% 80.64%, 100% 80.64%, 100% 100.00%, 0% 100.00%); }
+  40% { clip-path: polygon(0% 59.36%, 5% 58.96%, 10% 58.96%, 15% 59.36%, 20% 60.00%, 25% 60.64%, 30% 61.04%, 35% 61.04%, 40% 60.64%, 45% 60.00%, 50% 59.36%, 55% 58.96%, 60% 58.96%, 65% 59.36%, 70% 60.00%, 75% 60.64%, 80% 61.04%, 85% 61.04%, 90% 60.64%, 95% 60.00%, 100% 59.36%, 100% 100.00%, 0% 100.00%); }
+  60% { clip-path: polygon(0% 39.36%, 5% 40.00%, 10% 40.64%, 15% 41.04%, 20% 41.04%, 25% 40.64%, 30% 40.00%, 35% 39.36%, 40% 38.96%, 45% 38.96%, 50% 39.36%, 55% 40.00%, 60% 40.64%, 65% 41.04%, 70% 41.04%, 75% 40.64%, 80% 40.00%, 85% 39.36%, 90% 38.96%, 95% 38.96%, 100% 39.36%, 100% 100.00%, 0% 100.00%); }
+  80% { clip-path: polygon(0% 20.64%, 5% 20.64%, 10% 20.40%, 15% 20.00%, 20% 19.60%, 25% 19.36%, 30% 19.36%, 35% 19.60%, 40% 20.00%, 45% 20.40%, 50% 20.64%, 55% 20.64%, 60% 20.40%, 65% 20.00%, 70% 19.60%, 75% 19.36%, 80% 19.36%, 85% 19.60%, 90% 20.00%, 95% 20.40%, 100% 20.64%, 100% 100.00%, 0% 100.00%); }
+  100% { clip-path: polygon(0% -2.00%, 5% -2.00%, 10% -2.00%, 15% -2.00%, 20% -2.00%, 25% -2.00%, 30% -2.00%, 35% -2.00%, 40% -2.00%, 45% -2.00%, 50% -2.00%, 55% -2.00%, 60% -2.00%, 65% -2.00%, 70% -2.00%, 75% -2.00%, 80% -2.00%, 85% -2.00%, 90% -2.00%, 95% -2.00%, 100% -2.00%, 100% 100.00%, 0% 100.00%); }
+}
+@keyframes theme-clip-falling {
+  0% { clip-path: polygon(0% 0.00%, 100% 0.00%, 100% -2.00%, 95% -2.00%, 90% -2.00%, 85% -2.00%, 80% -2.00%, 75% -2.00%, 70% -2.00%, 65% -2.00%, 60% -2.00%, 55% -2.00%, 50% -2.00%, 45% -2.00%, 40% -2.00%, 35% -2.00%, 30% -2.00%, 25% -2.00%, 20% -2.00%, 15% -2.00%, 10% -2.00%, 5% -2.00%, 0% -2.00%); }
+  20% { clip-path: polygon(0% 0.00%, 100% 0.00%, 100% 20.64%, 95% 20.64%, 90% 20.40%, 85% 20.00%, 80% 19.60%, 75% 19.36%, 70% 19.36%, 65% 19.60%, 60% 20.00%, 55% 20.40%, 50% 20.64%, 45% 20.64%, 40% 20.40%, 35% 20.00%, 30% 19.60%, 25% 19.36%, 20% 19.36%, 15% 19.60%, 10% 20.00%, 5% 20.40%, 0% 20.64%); }
+  40% { clip-path: polygon(0% 0.00%, 100% 0.00%, 100% 39.36%, 95% 40.00%, 90% 40.64%, 85% 41.04%, 80% 41.04%, 75% 40.64%, 70% 40.00%, 65% 39.36%, 60% 38.96%, 55% 38.96%, 50% 39.36%, 45% 40.00%, 40% 40.64%, 35% 41.04%, 30% 41.04%, 25% 40.64%, 20% 40.00%, 15% 39.36%, 10% 38.96%, 5% 38.96%, 0% 39.36%); }
+  60% { clip-path: polygon(0% 0.00%, 100% 0.00%, 100% 59.36%, 95% 58.96%, 90% 58.96%, 85% 59.36%, 80% 60.00%, 75% 60.64%, 70% 61.04%, 65% 61.04%, 60% 60.64%, 55% 60.00%, 50% 59.36%, 45% 58.96%, 40% 58.96%, 35% 59.36%, 30% 60.00%, 25% 60.64%, 20% 61.04%, 15% 61.04%, 10% 60.64%, 5% 60.00%, 0% 59.36%); }
+  80% { clip-path: polygon(0% 0.00%, 100% 0.00%, 100% 80.64%, 95% 80.40%, 90% 80.00%, 85% 79.60%, 80% 79.36%, 75% 79.36%, 70% 79.60%, 65% 80.00%, 60% 80.40%, 55% 80.64%, 50% 80.64%, 45% 80.40%, 40% 80.00%, 35% 79.60%, 30% 79.36%, 25% 79.36%, 20% 79.60%, 15% 80.00%, 10% 80.40%, 5% 80.64%, 0% 80.64%); }
+  100% { clip-path: polygon(0% 0.00%, 100% 0.00%, 100% 102.00%, 95% 102.00%, 90% 102.00%, 85% 102.00%, 80% 102.00%, 75% 102.00%, 70% 102.00%, 65% 102.00%, 60% 102.00%, 55% 102.00%, 50% 102.00%, 45% 102.00%, 40% 102.00%, 35% 102.00%, 30% 102.00%, 25% 102.00%, 20% 102.00%, 15% 102.00%, 10% 102.00%, 5% 102.00%, 0% 102.00%); }
+}
+
+/* Live top-layer host for the switch: holds the animated curtain edge
+   and the robot overlay above the view-transition snapshots. It is a
+   modal dialog only for its top-layer placement; visually it is
+   nothing but a transparent full-viewport sheet. */
+dialog.theme-live-host {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+  pointer-events: none;
+}
+dialog.theme-live-host::backdrop { background: transparent; }
+/* Destination-theme clone curtain: a shadow-DOM copy of the page in
+   the new theme, clipped to the region the front has passed. It sits
+   above the page (header included) and below the live robot canvas,
+   so the robot keeps roaming over the split while it recolours. */
+.theme-clone-host {
+  position: fixed;
+  inset: 0;
+  z-index: 44;
+  overflow: hidden;
+  pointer-events: none;
+  will-change: transform;
+}
+/* Landing the destination theme under the clone: suppress every
+   colour transition for two frames so text cannot flash its old
+   colour after the clone lifts. */
+html.theme-settle *,
+html.theme-settle *::before,
+html.theme-settle *::after {
+  transition: none !important;
+}
+/* The travelling front: living luminous waves, never a ruler.
+   Layered SVG crests drift sideways at different speeds over a
+   breathing haze; the strip itself only translates with the front,
+   so the whole edge stays GPU-composited. */
+.theme-curtain-edge {
+  position: fixed;
+  left: -6vw;
+  right: -6vw;
+  top: -70px;
+  height: 140px;
+  z-index: 60;
+  pointer-events: none;
+  will-change: transform, opacity;
+  -webkit-mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+}
+.theme-curtain-edge svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.theme-curtain-edge .tce-haze {
+  animation: tce-breathe 580ms ease-in-out both;
+  transform-origin: 50% 50%;
+}
+.theme-curtain-edge .tce-glow {
+  opacity: 0.34;
+  filter: blur(9px);
+  animation: tce-drift-a 580ms linear both;
+}
+.theme-curtain-edge .tce-ribbon {
+  opacity: 0.5;
+  filter: blur(2.5px);
+  animation: tce-drift-b 580ms linear both;
+}
+.theme-curtain-edge .tce-core {
+  opacity: 0.95;
+  filter: drop-shadow(0 0 6px rgba(206, 255, 0, 0.55));
+  animation: tce-drift-c 580ms linear both;
+}
+@keyframes tce-drift-a {
+  from { transform: translateX(-46px); }
+  to { transform: translateX(46px); }
+}
+@keyframes tce-drift-b {
+  from { transform: translateX(58px); }
+  to { transform: translateX(-58px); }
+}
+@keyframes tce-drift-c {
+  from { transform: translateX(-30px); }
+  to { transform: translateX(64px); }
+}
+@keyframes tce-breathe {
+  0% { transform: scaleY(0.55); opacity: 0.35; }
+  45% { transform: scaleY(1.3); opacity: 1; }
+  100% { transform: scaleY(0.8); opacity: 0.5; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-curtain-edge { display: none; }
+}
+

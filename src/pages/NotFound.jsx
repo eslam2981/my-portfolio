@@ -36,22 +36,22 @@ export default function NotFound() {
 
   return (
     <main id="main-content" tabIndex={-1} className="min-h-[75vh] flex items-center justify-center px-4 py-24 text-center">
-      <div className="max-w-md w-full p-6 sm:p-8 rounded-3xl bg-[#10131A] border border-white/10 shadow-2xl">
-        <div className="w-12 h-12 mx-auto mb-4 rounded-xl bg-[#CEFF00]/10 border border-[#CEFF00]/30 flex items-center justify-center text-[#CEFF00]">
+      <div className="max-w-md w-full p-6 sm:p-8 rounded-3xl bg-surface-1 border border-line-strong shadow-card-lg">
+        <div className="w-12 h-12 mx-auto mb-4 rounded-xl bg-accent-soft border border-accent-line-30 flex items-center justify-center text-accent">
           <Terminal className="w-6 h-6" aria-hidden="true" />
         </div>
-        <span className="font-mono-code text-xs text-[#CEFF00] font-bold uppercase tracking-widest block mb-2">
+        <span className="font-mono-code text-xs text-accent font-bold uppercase tracking-widest block mb-2">
           {t('notFoundKicker')}
         </span>
-        <h1 className="font-display-title text-2xl sm:text-3xl font-extrabold text-white mb-3">
+        <h1 className="font-display-title text-2xl sm:text-3xl font-extrabold text-primary mb-3">
           {t('notFoundTitle')}
         </h1>
-        <p className="text-xs sm:text-sm text-[#9BA3B4] mb-6 leading-relaxed">
+        <p className="text-xs sm:text-sm text-secondary mb-6 leading-relaxed">
           {t('notFoundText')}
         </p>
         <Link
           to={language === 'ar' ? '/ar' : '/en'}
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#CEFF00] text-[#0A0C10] font-bold text-xs font-mono-code hover:bg-[#d8ff33] transition-colors"
+          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-accent-fill text-on-accent font-bold text-xs font-mono-code hover:bg-accent-fill-hover transition-colors"
         >
           <ArrowLeft className="w-4 h-4 rtl:-scale-x-100" aria-hidden="true" />
           <span>{t('returnPortfolio')}</span>

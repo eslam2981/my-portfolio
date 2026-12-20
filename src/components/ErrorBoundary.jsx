@@ -20,18 +20,18 @@ export default class ErrorBoundary extends Component {
     const isArabic = document.documentElement.lang === 'ar';
     return (
       <main id="main-content" tabIndex={-1} className="min-h-[75vh] flex items-center justify-center px-4 py-24 text-center">
-        <div className="max-w-md w-full p-6 sm:p-8 rounded-3xl bg-[#10131A] border border-white/10 shadow-2xl">
-          <h1 className="font-display-title text-2xl font-extrabold text-white mb-3">
+        <div className="max-w-md w-full p-6 sm:p-8 rounded-3xl bg-surface-1 border border-line-strong shadow-card-lg">
+          <h1 className="font-display-title text-2xl font-extrabold text-primary mb-3">
             {isArabic ? 'حدث خطأ غير متوقع' : 'Something went wrong'}
           </h1>
-          <p className="text-sm text-[#9BA3B4] mb-6 leading-relaxed">
+          <p className="text-sm text-secondary mb-6 leading-relaxed">
             {isArabic ? 'أعد تحميل الصفحة أو عد إلى الرئيسية.' : 'Reload the page or head back home.'}
           </p>
           <div className="flex flex-wrap justify-center gap-3">
-            <button type="button" onClick={() => window.location.reload()} className="px-5 py-2.5 rounded-xl bg-[#CEFF00] text-[#0A0C10] font-bold text-xs font-mono-code">
+            <button type="button" onClick={() => window.location.reload()} className="px-5 py-2.5 rounded-xl bg-accent-fill text-on-accent font-bold text-xs font-mono-code">
               {isArabic ? 'إعادة التحميل' : 'Reload'}
             </button>
-            <a href={isArabic ? '/ar' : '/en'} className="px-5 py-2.5 rounded-xl bg-[#161A23] border border-white/10 text-white font-bold text-xs font-mono-code">
+            <a href={isArabic ? '/ar' : '/en'} className="px-5 py-2.5 rounded-xl bg-surface-2 border border-line-strong text-primary font-bold text-xs font-mono-code">
               {isArabic ? 'العودة إلى الموقع' : 'Back to the portfolio'}
             </a>
           </div>
