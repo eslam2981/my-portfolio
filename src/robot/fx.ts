@@ -58,20 +58,23 @@ ${NOISE}
 void main(){
   float along = clamp(vLocal.z, 0.0, 1.0);             // 0 at the eye, 1 at the target
   float facing = abs(dot(normalize(vN), normalize(vV)));
-  // Radial feather across the cone cross-section: alpha dies well
-  // before the geometric rim, so rotating the beam never reveals a
-  // hard-edged shape — the cone reads as light, not a solid.
-  float radial = length(vLocal.xy) / max(along, 0.001);
-  float rim = 1.0 - smoothstep(0.45, 0.95, radial);
-  float soft = pow(facing, 2.2) * rim * rim;
-  float lenF = smoothstep(0.0, 0.10, along) * (1.0 - smoothstep(0.62, 1.0, along));
-  float n = fbm(vec3(vLocal.xy * 3.0, along * 2.5 - uTime * 0.9));
-  float haze = 0.10 + 0.16 * n;
-  float d = (along - uSweep) / 0.035;
-  float band = exp(-d * d) * 1.15 * uSweepOn;
-  float core = exp(-pow(length(vLocal.xy) * 2.2, 2.0)) * 0.12;   // brighter axis
-  float a = uOpacity * soft * lenF * (haze + band + core);
-  gl_FragColor = vec4(uColor * a + dither(), a);
+  // On the cone surface length(vLocal.xy)/along is ~1 everywhere, so a
+  // radial rim term kills the whole beam. The feather must come from
+  // the view angle itself: facing is 1 on the strip toward the camera
+  // and dies at the silhouette rim, so the cone reads as light with a
+  // bright core and a soft volumetric falloff, never a hard shape.
+  float soft = pow(facing, 1.35);
+  float lenF = smoothstep(0.0, 0.06, along) * (1.0 - smoothstep(0.78, 1.0, along));
+  float n = fbm(vec3(vLocal.xy * 2.2, along * 1.8 - uTime * 0.55));
+  float haze = 0.16 + 0.14 * n;                                   // wide atmospheric glow
+  float d = (along - uSweep) / 0.045;
+  float band = exp(-d * d) * 0.34 * uSweepOn;                     // travelling scan plane
+  float axis = length(vLocal.xy) / max(along, 0.001);             // 0 on axis, 1 at rim
+  float core = exp(-axis * axis * 7.0) * 0.85;                    // concentrated bright core
+  float mid = exp(-axis * axis * 2.2) * 0.42;                     // medium glow around it
+  float a = uOpacity * soft * lenF * (haze + band + core + mid);
+  vec3 col = mix(uColor, vec3(1.0, 1.0, 0.92), core * 0.55);      // near-white hot centre
+  gl_FragColor = vec4(col * a + dither(), a);
 }`;
 const dustVert = /* glsl */ `
 uniform float uTime; uniform float uSize; attribute vec3 seed; varying float vA;
@@ -149,13 +152,13 @@ export class ScanBeam {
     this.group.scale.set(radius, radius, len);
     // Deep, clearly visible lime on light (additive neon washes out
     // there); bright lime on dark exactly as before.
-    const beamLight = new Color('#5c7a00');
+    const beamLight = new Color('#9ccc00');
     this.mat.uniforms.uColor.value.copy(this.baseColor).lerp(beamLight, FX_THEME);
     this.dmat.uniforms.uColor.value.copy(this.baseColor).multiplyScalar(1.6).lerp(beamLight, FX_THEME);
-    this.mat.uniforms.uOpacity.value = Math.min(1, opacity * (1 + 0.7 * FX_THEME));
+    this.mat.uniforms.uOpacity.value = Math.min(2.4, opacity * 1.55 * (1 - 0.58 * FX_THEME));
     this.mat.uniforms.uTime.value = time;
     this.mat.uniforms.uSweep.value = sweep;
-    this.dmat.uniforms.uOpacity.value = Math.min(1, opacity * (1 + 0.7 * FX_THEME));
+    this.dmat.uniforms.uOpacity.value = Math.min(0.9, opacity * (1 - 0.6 * FX_THEME));
     this.dmat.uniforms.uTime.value = time;
     this.dmat.uniforms.uSweep.value = sweep;
     this.dmat.uniforms.uSize.value = 22 * pxScale;
