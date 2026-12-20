@@ -106,6 +106,36 @@ function recipes(): Record<string, Recipe> {
   };
 }
 
+/**
+ * Theme wave: every tuned material carries a dark and a light colour and
+ * repaints bottom-up in screen space while the site theme switches, on
+ * the same clock as the page wave (see src/theme/theme.js). Below the
+ * wave front the robot already wears the target theme, above it the
+ * previous one; at rest both ends equal the current theme.
+ */
+const LIGHT_COLORS: Record<string, string> = {
+  Graphite: '#d4dae1',
+  GraphiteMatte: '#9aa3ae',
+  Gunmetal: '#7c8590',
+  Satin: '#565e68',
+  BlackGlass: '#0a0d11',
+};
+const initialTheme = typeof document !== 'undefined' && document.documentElement.dataset.theme === 'light' ? 1 : 0;
+export const themeUniforms = {
+  uThemeFrom: { value: initialTheme },
+  uThemeTo: { value: initialTheme },
+  uWaveFront: { value: 1 },
+  uViewportH: { value: 900 },
+};
+export function setThemeWave(from: 'dark' | 'light', to: 'dark' | 'light', progress: number) {
+  themeUniforms.uThemeFrom.value = from === 'light' ? 1 : 0;
+  themeUniforms.uThemeTo.value = to === 'light' ? 1 : 0;
+  themeUniforms.uWaveFront.value = progress;
+  if (typeof window !== 'undefined') {
+    themeUniforms.uViewportH.value = window.innerHeight * Math.min(window.devicePixelRatio || 1, 2);
+  }
+}
+
 const RECIPES: Record<string, Recipe> = {
   Graphite: { color: '#30343b', metalness: 0.4, roughness: 0.4, clearcoat: 0.3, clearcoatRoughness: 0.3, envMapIntensity: 1.0, grain: 0.22, specularIntensity: 0.6 },
   GraphiteMatte: { color: '#262a31', metalness: 0.25, roughness: 0.6, clearcoat: 0, envMapIntensity: 0.75, grain: 0.35, specularIntensity: 0.5 },
@@ -149,6 +179,45 @@ export function tuneMaterials(root: Object3D, physical = true) {
         mm.normalMap = grainNormal();
         mm.normalScale = new Vector2(r.grain, r.grain);
       }
+      const darkColor = new Color(r.color ?? '#111');
+      const lightColor = new Color(LIGHT_COLORS[src.name] ?? r.color ?? '#111');
+      mm.onBeforeCompile = (shader) => {
+        shader.uniforms.uThemeFrom = themeUniforms.uThemeFrom;
+        shader.uniforms.uThemeTo = themeUniforms.uThemeTo;
+        shader.uniforms.uWaveFront = themeUniforms.uWaveFront;
+        shader.uniforms.uViewportH = themeUniforms.uViewportH;
+        shader.uniforms.uDarkColor = { value: darkColor };
+        shader.uniforms.uLightColor = { value: lightColor };
+        shader.fragmentShader = shader.fragmentShader
+          .replace(
+            '#include <common>',
+            `#include <common>
+             uniform float uThemeFrom;
+             uniform float uThemeTo;
+             uniform float uWaveFront;
+             uniform float uViewportH;
+             uniform vec3 uDarkColor;
+             uniform vec3 uLightColor;`,
+          )
+          .replace(
+            '#include <color_fragment>',
+            `#include <color_fragment>
+             float themeFrontY = uWaveFront * uViewportH;
+             float themeMix = mix(uThemeTo, uThemeFrom,
+               smoothstep(themeFrontY - 60.0, themeFrontY + 60.0, gl_FragCoord.y));
+             diffuseColor.rgb = mix(uDarkColor, uLightColor, themeMix);`,
+          )
+          // The dark studio env would keep a highly metallic silver
+          // reading graphite on the bright cyclorama; in light theme
+          // the same wave also eases metalness so the diffuse silver
+          // carries, keeping the robot clear instead of washed out.
+          .replace(
+            '#include <metalnessmap_fragment>',
+            `#include <metalnessmap_fragment>
+             metalnessFactor *= mix(1.0, 0.45, themeMix);`,
+          );
+      };
+      mm.customProgramCacheKey = () => 'robot-theme-wave';
       made.set(src.name, mm);
     }
     m.material = mm;

@@ -9,11 +9,11 @@ import { createPortal } from 'react-dom';
  */
 import { Suspense, useEffect, useMemo, useRef, useState, type CSSProperties, type MutableRefObject } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { ACESFilmicToneMapping, Group, type Object3D, PMREMGenerator, PerspectiveCamera, SRGBColorSpace, Vector3 } from 'three';
+import { ACESFilmicToneMapping, Group, type Object3D, PMREMGenerator, PerspectiveCamera, SRGBColorSpace, Vector3, type AmbientLight, type DirectionalLight } from 'three';
 import { useRobot, DEFAULT_ROBOT_URL } from './useRobot';
 import { RoamBrain, type Anchors } from './roam';
 import { setFxScale } from './fx';
-import { makeStudioEnvScene, setRobotFinish, type FinishName } from './materials';
+import { makeStudioEnvScene, setRobotFinish, setThemeWave, type FinishName } from './materials';
 import { canRender3D, usePrefersReducedMotion } from './env';
 import { DprGovernor, initialQuality, type QualityProfile } from './quality';
 import { isLiteViewport, posterBox, ROBOT_CROSSFADE } from './posterLayout';
@@ -80,6 +80,19 @@ function useViewport() {
 
 function Studio({ lights, lite }: { lights: number; lite: boolean }) {
   const { gl, scene } = useThree();
+  const ambientRef = useRef<AmbientLight>(null);
+  const keyRef = useRef<DirectionalLight>(null);
+  // Studio brightness follows the site theme on the same wave clock:
+  // light theme lifts ambient/key/env/exposure so the silver robot
+  // stays clear against the bright cyclorama; dark restores exactly
+  // the tuned values below.
+  const applyThemeLight = (mix: number) => {
+    const lerp = (dark: number, light: number) => dark + (light - dark) * mix;
+    if (ambientRef.current) ambientRef.current.intensity = lerp(lite ? 0.26 : 0.12, lite ? 0.5 : 0.38);
+    if (keyRef.current) keyRef.current.intensity = lerp(lite ? 1.95 : 1.5, lite ? 2.3 : 1.9);
+    scene.environmentIntensity = lerp(lite ? 1.35 : 1, lite ? 1.5 : 1.15);
+    gl.toneMappingExposure = lerp(lite ? 1.22 : 1.0, lite ? 1.28 : 1.06);
+  };
   useEffect(() => {
     const pmrem = new PMREMGenerator(gl);
     const env = pmrem.fromScene(makeStudioEnvScene(), 0.03).texture;
@@ -87,19 +100,29 @@ function Studio({ lights, lite }: { lights: number; lite: boolean }) {
     // Lite (phones) drops clearcoat/anisotropy and two fill lights, which
     // made the silver read dark graphite; a stronger env + key + ambient
     // (and exposure below) restores the desktop brightness for free.
-    scene.environmentIntensity = lite ? 1.35 : 1;
+    applyThemeLight(document.documentElement.dataset.theme === 'light' ? 1 : 0);
+    const onWave = (e: Event) => {
+      const { from, to, progress } = (e as CustomEvent).detail;
+      setThemeWave(from, to, progress);
+      const fromV = from === 'light' ? 1 : 0;
+      const toV = to === 'light' ? 1 : 0;
+      applyThemeLight(fromV + (toV - fromV) * progress);
+    };
+    window.addEventListener('portfolio-theme-wave', onWave);
     return () => {
+      window.removeEventListener('portfolio-theme-wave', onWave);
       scene.environment = null;
       env.dispose();
       pmrem.dispose();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gl, scene, lite]);
   // Lite tier keeps key + the two rims (the env map carries the rest);
   // every extra directional light is fragment cost on every robot pixel.
   return (
     <>
-      <ambientLight intensity={lite ? 0.26 : 0.12} />
-      <directionalLight position={[-4, 5, 6]} intensity={lite ? 1.95 : 1.5} color="#fff4ea" />
+      <ambientLight ref={ambientRef} intensity={lite ? 0.26 : 0.12} />
+      <directionalLight ref={keyRef} position={[-4, 5, 6]} intensity={lite ? 1.95 : 1.5} color="#fff4ea" />
       <directionalLight position={[4, 2.5, -4]} intensity={2.2} color="#d7ff4d" />
       <directionalLight position={[-4.5, 3, -4]} intensity={2.4} color="#b9cdff" />
       {lights > 3 && <directionalLight position={[4.5, 4, -5]} intensity={1.6} color="#c4d4ff" />}
@@ -524,7 +547,7 @@ function StaticRobot({ src }: { src: string }) {
   }, []);
   if (!slot || !box) return null;
   return createPortal(
-    <img src={src} alt="" draggable={false} style={{ display: 'block', position: 'absolute', left: box.left, top: box.top, width: box.width, height: box.height, pointerEvents: 'none' }} />,
+    <img className="robot-poster" src={src} alt="" draggable={false} style={{ display: 'block', position: 'absolute', left: box.left, top: box.top, width: box.width, height: box.height, pointerEvents: 'none' }} />,
     slot,
   );
 }

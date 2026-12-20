@@ -1,11 +1,24 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { Menu, X, ArrowUpRight, Sparkles, Globe } from 'lucide-react';
+import { Menu, X, ArrowUpRight, Sparkles, Globe, Sun, Moon } from 'lucide-react';
+import { currentTheme, toggleTheme } from '../theme/theme';
 import { useLanguage } from '../i18n/useLanguage';
 import { useScrollSpy, useEscapeKey, useDialogFocus } from '../hooks';
 
 export default function Header({ onReplayIntro }) {
   const { t, data: portfolioData, toggleLanguage } = useLanguage();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [theme, setTheme] = useState(() => currentTheme());
+
+  useEffect(() => {
+    const onTheme = (e) => setTheme(e.detail.theme);
+    window.addEventListener('portfolio-theme', onTheme);
+    return () => window.removeEventListener('portfolio-theme', onTheme);
+  }, []);
+
+  const themeLabel = theme === 'dark' ? t('switchToLight') : t('switchToDark');
+  const themeIcon = theme === 'dark'
+    ? <Sun className="w-4 h-4 text-[#CEFF00]" aria-hidden="true" />
+    : <Moon className="w-4 h-4 text-[#CEFF00]" aria-hidden="true" />;
   const [isClosingMobileMenu, setIsClosingMobileMenu] = useState(false);
 
   const navLinks = useMemo(() => [
@@ -116,6 +129,16 @@ export default function Header({ onReplayIntro }) {
                     <div className="hidden lg:flex items-center gap-2.5">
             <button
               type="button"
+              onClick={toggleTheme}
+              className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#161A23] border border-white/10 hover:border-[#CEFF00]/40 transition-all active:scale-95 cursor-pointer"
+              aria-label={themeLabel}
+              title={themeLabel}
+            >
+              {themeIcon}
+            </button>
+
+            <button
+              type="button"
               onClick={toggleLanguage}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#161A23] border border-white/10 hover:border-[#CEFF00]/40 text-xs font-semibold text-[#9BA3B4] hover:text-[#CEFF00] transition-all active:scale-95 cursor-pointer"
               aria-label={t('switchLanguage')}
@@ -156,6 +179,16 @@ export default function Header({ onReplayIntro }) {
 
           {/* Mobile menu button */}
                     <div className="flex items-center gap-2 lg:hidden">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="inline-flex items-center justify-center px-2.5 py-2 rounded-lg bg-[#161A23] border border-white/10 hover:border-[#CEFF00]/40 transition-all active:scale-95 cursor-pointer"
+              aria-label={themeLabel}
+              title={themeLabel}
+            >
+              {themeIcon}
+            </button>
+
             <button
               type="button"
               onClick={toggleLanguage}

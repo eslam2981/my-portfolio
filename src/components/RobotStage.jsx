@@ -98,7 +98,7 @@ function RobotPlaceholder({ src, fading }) {
   }, []);
   if (!slot || !box) return null;
   return createPortal(
-    <img src={src} alt="" draggable={false} fetchPriority="high" style={{ display: 'block', position: 'absolute', left: box.left, top: box.top, width: box.width, height: box.height, pointerEvents: 'none', opacity: fading ? 0 : 1, transition: ROBOT_CROSSFADE, willChange: 'opacity' }} />,
+    <img className="robot-poster" src={src} alt="" draggable={false} fetchPriority="high" style={{ display: 'block', position: 'absolute', left: box.left, top: box.top, width: box.width, height: box.height, pointerEvents: 'none', opacity: fading ? 0 : 1, transition: ROBOT_CROSSFADE, willChange: 'opacity' }} />,
     slot,
   );
 }
