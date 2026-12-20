@@ -99,8 +99,11 @@ export default function Contact() {
     }
 
     setSendState('sending');
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000);
     try {
       const res = await fetch(`https://formsubmit.co/ajax/${contact.email}`, {
+        signal: controller.signal,
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
@@ -111,8 +114,9 @@ export default function Contact() {
           _subject: `Portfolio inquiry: ${formData.subject || formData.name}`,
           _replyto: formData.email,
           _template: 'table',
+          // Captcha stays off for the AJAX flow; the honeypot is the spam trap.
           _captcha: 'false',
-          _honey: ''
+          _honey: honey
         })
       });
       const data = await res.json().catch(() => ({}));
@@ -125,6 +129,8 @@ export default function Contact() {
       setSubmitted(true);
     } catch {
       setSendState('error');
+    } finally {
+      clearTimeout(timeout);
     }
   };
 

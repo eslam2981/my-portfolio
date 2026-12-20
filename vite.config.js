@@ -4,6 +4,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { imagetools } from 'vite-imagetools'
+import { localeMeta } from './src/i18n/localeMeta.js'
 
 /**
  * Social preview image (1200×630). It is kept in the repo as base64 text (brand/og-image.jpg.b64)
@@ -45,27 +46,7 @@ const appleTouchIcon = () => base64Asset(
  * language toggle are untouched. Vercel rewrites /ar -> /ar.html and
  * /en -> /en.html (see vercel.json).
  */
-const SITE = 'https://eslam-gamil-portfolio.vercel.app'
-const LOCALE_PAGES = {
-  en: {
-    fileName: 'en.html',
-    htmlAttrs: 'lang="en" dir="ltr"',
-    canonical: `${SITE}/en`,
-    ogLocale: 'en_US',
-    ogLocaleAlternate: 'ar_EG',
-  },
-  ar: {
-    fileName: 'ar.html',
-    htmlAttrs: 'lang="ar" dir="rtl"',
-    canonical: `${SITE}/ar`,
-    title: 'إسلام جميل | مطوّر واجهات أمامية',
-    description:
-      'إسلام جميل مطوّر واجهات أمامية من الإسكندرية. يبني تطبيقات ويب بـ React وTypeScript وTailwind CSS، وله خمسة مشاريع منشورة وكود معظمها على GitHub.',
-    ogDescription: 'واجهات مبنية بعناية. وكود يبقى نظيفًا.',
-    ogLocale: 'ar_EG',
-    ogLocaleAlternate: 'en_US',
-  },
-}
+const LOCALE_PAGES = localeMeta
 
 function localizeHtml(html, page) {
   const swap = (pattern, replacement) => {
@@ -89,29 +70,27 @@ function localizeHtml(html, page) {
     /<meta property="og:locale:alternate" content="[^"]*" \/>/,
     `<meta property="og:locale:alternate" content="${page.ogLocaleAlternate}" />`,
   )
-  if (page.title) {
-    swap(/<title>[^<]*<\/title>/, `<title>${page.title}</title>`)
-    swap(
-      /<meta name="description" content="[^"]*" \/>/,
-      `<meta name="description" content="${page.description}" />`,
-    )
-    swap(
-      /<meta property="og:title" content="[^"]*" \/>/,
-      `<meta property="og:title" content="${page.title}" />`,
-    )
-    swap(
-      /<meta property="og:description" content="[^"]*" \/>/,
-      `<meta property="og:description" content="${page.ogDescription}" />`,
-    )
-    swap(
-      /<meta name="twitter:title" content="[^"]*" \/>/,
-      `<meta name="twitter:title" content="${page.title}" />`,
-    )
-    swap(
-      /<meta name="twitter:description" content="[^"]*" \/>/,
-      `<meta name="twitter:description" content="${page.ogDescription}" />`,
-    )
-  }
+  swap(/<title>[^<]*<\/title>/, `<title>${page.title}</title>`)
+  swap(
+    /<meta name="description" content="[^"]*" \/>/,
+    `<meta name="description" content="${page.description}" />`,
+  )
+  swap(
+    /<meta property="og:title" content="[^"]*" \/>/,
+    `<meta property="og:title" content="${page.title}" />`,
+  )
+  swap(
+    /<meta property="og:description" content="[^"]*" \/>/,
+    `<meta property="og:description" content="${page.description}" />`,
+  )
+  swap(
+    /<meta name="twitter:title" content="[^"]*" \/>/,
+    `<meta name="twitter:title" content="${page.title}" />`,
+  )
+  swap(
+    /<meta name="twitter:description" content="[^"]*" \/>/,
+    `<meta name="twitter:description" content="${page.description}" />`,
+  )
   return html
 }
 
@@ -126,6 +105,12 @@ function localePages() {
       for (const page of Object.values(LOCALE_PAGES)) {
         writeFileSync(`${dir}/${page.fileName}`, localizeHtml(html, page))
       }
+      // Real 404: Vercel serves dist/404.html with HTTP 404 for unmatched
+      // paths; the SPA shell inside renders the localized NotFound page.
+      const notFound = html
+        .replace(/<title>[^<]*<\/title>/, '<title>404 — Page not found | Eslam Gamil</title>')
+        .replace('</head>', '    <meta name="robots" content="noindex, nofollow" />\n  </head>')
+      writeFileSync(`${dir}/404.html`, notFound)
     },
   }
 }

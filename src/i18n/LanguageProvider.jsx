@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { copy } from './copy';
 import { localizePortfolioData } from './localizePortfolioData';
+import { localeMeta } from './localeMeta';
 
 const STORAGE_KEY = 'portfolio-language';
 import { LanguageContext } from './languageContext';
@@ -43,10 +44,18 @@ export function LanguageProvider({ children }) {
     root.dir = language === 'ar' ? 'rtl' : 'ltr';
     const isKnownRoute = ['/', '/ar', '/en'].includes(window.location.pathname);
     if (isKnownRoute) {
-      document.title = copy[language].metaTitle;
-      document
-        .querySelector('meta[name="description"]')
-        ?.setAttribute('content', copy[language].metaDescription);
+      const meta = localeMeta[language];
+      const setMeta = (selector, value) => document.querySelector(selector)?.setAttribute('content', value);
+      document.title = meta.title;
+      setMeta('meta[name="description"]', meta.description);
+      document.querySelector('link[rel="canonical"]')?.setAttribute('href', meta.canonical);
+      setMeta('meta[property="og:url"]', meta.canonical);
+      setMeta('meta[property="og:locale"]', meta.ogLocale);
+      setMeta('meta[property="og:locale:alternate"]', meta.ogLocaleAlternate);
+      setMeta('meta[property="og:title"]', meta.title);
+      setMeta('meta[property="og:description"]', meta.description);
+      setMeta('meta[name="twitter:title"]', meta.title);
+      setMeta('meta[name="twitter:description"]', meta.description);
     }
     try {
       window.localStorage.setItem(STORAGE_KEY, language);

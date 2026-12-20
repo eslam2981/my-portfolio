@@ -89,7 +89,26 @@ export default function CaseStudyModal({ project, isOpen, onClose }) {
         </div>
 
         {/* Tabs */}
-        <div className="case-modal-tabs px-2 sm:px-6 py-2 border-b border-white/[0.08] bg-[#0A0C10] flex items-center gap-1 sm:gap-2 overflow-hidden">
+        <div
+          role="tablist"
+          aria-label={t('technicalCase')}
+          className="case-modal-tabs px-2 sm:px-6 py-2 border-b border-white/[0.08] bg-[#0A0C10] flex items-center gap-1 sm:gap-2 overflow-hidden"
+          onKeyDown={(e) => {
+            const ids = ['overview', 'architecture', 'challenges', 'status'];
+            const current = ids.indexOf(activeTab);
+            const rtl = document.documentElement.dir === 'rtl';
+            let next = null;
+            if (e.key === 'ArrowRight') next = (current + (rtl ? -1 : 1) + ids.length) % ids.length;
+            else if (e.key === 'ArrowLeft') next = (current + (rtl ? 1 : -1) + ids.length) % ids.length;
+            else if (e.key === 'Home') next = 0;
+            else if (e.key === 'End') next = ids.length - 1;
+            if (next !== null) {
+              e.preventDefault();
+              setActiveTab(ids[next]);
+              document.getElementById(`case-tab-${ids[next]}`)?.focus();
+            }
+          }}
+        >
           {[
             { id: 'overview', label: t('tabOverview') },
             { id: 'architecture', label: t('tabArchitecture') },
@@ -98,6 +117,11 @@ export default function CaseStudyModal({ project, isOpen, onClose }) {
           ].map((tab) => (
             <button
               key={tab.id}
+              id={`case-tab-${tab.id}`}
+              role="tab"
+              aria-selected={activeTab === tab.id}
+              aria-controls={`case-panel-${tab.id}`}
+              tabIndex={activeTab === tab.id ? 0 : -1}
               type="button"
               onClick={() => setActiveTab(tab.id)}
               className={`px-1.5 sm:px-3 py-1.5 rounded-md text-[10px] sm:text-xs font-mono-code transition-all whitespace-nowrap ${
@@ -116,7 +140,7 @@ export default function CaseStudyModal({ project, isOpen, onClose }) {
           
           {/* Tab: Overview */}
           {activeTab === 'overview' && (
-            <div key="overview" className="space-y-3.5 sm:space-y-6 animate-smooth-in">
+            <div key="overview" role="tabpanel" id="case-panel-overview" aria-labelledby="case-tab-overview" tabIndex={0} className="space-y-3.5 sm:space-y-6 animate-smooth-in">
               <div>
                 <h3 className="font-mono-code text-xs uppercase tracking-wider text-[#CEFF00] mb-2">
                   {t('executiveSummary')}
@@ -159,7 +183,7 @@ export default function CaseStudyModal({ project, isOpen, onClose }) {
 
           {/* Tab: Architecture */}
           {activeTab === 'architecture' && (
-            <div key="architecture" className="space-y-3.5 sm:space-y-6 animate-smooth-in">
+            <div key="architecture" role="tabpanel" id="case-panel-architecture" aria-labelledby="case-tab-architecture" tabIndex={0} className="space-y-3.5 sm:space-y-6 animate-smooth-in">
               <div>
                 <h3 className="font-mono-code text-xs uppercase tracking-wider text-[#CEFF00] mb-3">
                   {t('techChoices')}
@@ -197,7 +221,7 @@ export default function CaseStudyModal({ project, isOpen, onClose }) {
 
           {/* Tab: Challenges */}
           {activeTab === 'challenges' && (
-            <div key="challenges" className="space-y-4 animate-smooth-in">
+            <div key="challenges" role="tabpanel" id="case-panel-challenges" aria-labelledby="case-tab-challenges" tabIndex={0} className="space-y-4 animate-smooth-in">
               <h3 className="font-mono-code text-xs uppercase tracking-wider text-[#CEFF00] mb-2">
                 {t('roadblocks')}
               </h3>
@@ -220,7 +244,7 @@ export default function CaseStudyModal({ project, isOpen, onClose }) {
 
           {/* Tab: Status */}
           {activeTab === 'status' && (
-            <div key="status" className="space-y-3.5 sm:space-y-6 animate-smooth-in">
+            <div key="status" role="tabpanel" id="case-panel-status" aria-labelledby="case-tab-status" tabIndex={0} className="space-y-3.5 sm:space-y-6 animate-smooth-in">
               <div className="p-3 sm:p-4 rounded-xl bg-[#161A23] border border-white/10 flex items-start gap-3">
                 <ShieldCheck className="w-5 h-5 text-[#10B981] shrink-0 mt-0.5" aria-hidden="true" />
                 <div>
