@@ -715,10 +715,10 @@ export class RoamBrain {
         break;
       }
       case 'scan': {
-        fd.progress = smooth(0.12, 0.9, u);
+        fd.progress = smooth(0.06, 0.96, u);
         // sweep follows the reading direction
         const px = this.o.rtl ? r.right - r.width * fd.progress : r.left + r.width * fd.progress;
-        d.scan = { to: this.env.toWorld(px, cy, w).clone(), opacity: Math.min(smooth(0, 0.15, u), 1 - smooth(0.88, 1, u)), sweep: fd.progress, radius: this.env.toWorld(0, 0, this.wv.b).distanceTo(this.env.toWorld(0, r.height * 0.75, w)) };
+        d.scan = { to: this.env.toWorld(px, cy, w).clone(), opacity: Math.min(smooth(0, 0.24, u), 1 - smooth(0.8, 1, u)), sweep: fd.progress, radius: this.env.toWorld(0, 0, this.wv.b).distanceTo(this.env.toWorld(0, r.height * 0.75, w)) };
         // body angled toward the sweep point itself (not the text centre),
         // tracking it as it moves; the head aims the rest of the way
         this.yawFace = clamp(((px - this.pos.x) / s) * 0.55, -0.95, 0.95);

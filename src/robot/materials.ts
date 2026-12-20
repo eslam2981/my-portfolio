@@ -113,11 +113,14 @@ function recipes(): Record<string, Recipe> {
  * wave front the robot already wears the target theme, above it the
  * previous one; at rest both ends equal the current theme.
  */
+// One coherent silver family in light: head, torso and arms share the
+// same value range so no part reads as a separate dark piece; only the
+// black-glass face/core stays dark, as designed.
 const LIGHT_COLORS: Record<string, string> = {
-  Graphite: '#d4dae1',
-  GraphiteMatte: '#9aa3ae',
-  Gunmetal: '#7c8590',
-  Satin: '#565e68',
+  Graphite: '#ccd3db',
+  GraphiteMatte: '#b4bdc7',
+  Gunmetal: '#a3adb8',
+  Satin: '#bcc4cd',
   BlackGlass: '#0a0d11',
 };
 const initialTheme = typeof document !== 'undefined' && document.documentElement.dataset.theme === 'light' ? 1 : 0;
@@ -125,12 +128,24 @@ export const themeUniforms = {
   uThemeFrom: { value: initialTheme },
   uThemeTo: { value: initialTheme },
   uWaveFront: { value: 1 },
+  uWaveDir: { value: 1 },
   uViewportH: { value: 900 },
 };
-export function setThemeWave(from: 'dark' | 'light', to: 'dark' | 'light', progress: number) {
-  themeUniforms.uThemeFrom.value = from === 'light' ? 1 : 0;
+export function setThemeWave(
+  from: 'dark' | 'light',
+  to: 'dark' | 'light',
+  progress: number,
+  front = 1 - progress,
+  rising = true,
+) {
+  // Once the wave completes, from == to: the robot's appearance is
+  // locked to the current theme wherever it roams on screen. The
+  // screen-space front only exists while switching.
+  themeUniforms.uThemeFrom.value = (progress >= 1 ? to : from) === 'light' ? 1 : 0;
   themeUniforms.uThemeTo.value = to === 'light' ? 1 : 0;
-  themeUniforms.uWaveFront.value = progress;
+  // gl_FragCoord.y grows from the bottom; front is measured from the top.
+  themeUniforms.uWaveFront.value = 1 - front;
+  themeUniforms.uWaveDir.value = rising ? 1 : -1;
   if (typeof window !== 'undefined') {
     themeUniforms.uViewportH.value = window.innerHeight * Math.min(window.devicePixelRatio || 1, 2);
   }
@@ -185,6 +200,7 @@ export function tuneMaterials(root: Object3D, physical = true) {
         shader.uniforms.uThemeFrom = themeUniforms.uThemeFrom;
         shader.uniforms.uThemeTo = themeUniforms.uThemeTo;
         shader.uniforms.uWaveFront = themeUniforms.uWaveFront;
+        shader.uniforms.uWaveDir = themeUniforms.uWaveDir;
         shader.uniforms.uViewportH = themeUniforms.uViewportH;
         shader.uniforms.uDarkColor = { value: darkColor };
         shader.uniforms.uLightColor = { value: lightColor };
@@ -195,6 +211,7 @@ export function tuneMaterials(root: Object3D, physical = true) {
              uniform float uThemeFrom;
              uniform float uThemeTo;
              uniform float uWaveFront;
+             uniform float uWaveDir;
              uniform float uViewportH;
              uniform vec3 uDarkColor;
              uniform vec3 uLightColor;`,
@@ -203,8 +220,9 @@ export function tuneMaterials(root: Object3D, physical = true) {
             '#include <color_fragment>',
             `#include <color_fragment>
              float themeFrontY = uWaveFront * uViewportH;
-             float themeMix = mix(uThemeTo, uThemeFrom,
-               smoothstep(themeFrontY - 60.0, themeFrontY + 60.0, gl_FragCoord.y));
+             float themeSide = smoothstep(themeFrontY - 40.0, themeFrontY + 40.0, gl_FragCoord.y);
+             float themePassed = uWaveDir > 0.0 ? 1.0 - themeSide : themeSide;
+             float themeMix = mix(uThemeFrom, uThemeTo, themePassed);
              diffuseColor.rgb = mix(uDarkColor, uLightColor, themeMix);`,
           )
           // The dark studio env would keep a highly metallic silver

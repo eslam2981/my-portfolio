@@ -170,6 +170,7 @@ class LetterFx extends FxHandle {
   private accent: string;
   private minCx = 0;
   private maxCx = 1;
+  private order: number[] = [];
   constructor(el: HTMLElement, kind: TextEffect, accent: string) {
     super(el, kind);
     this.accent = accent;
@@ -179,13 +180,25 @@ class LetterFx extends FxHandle {
       this.maxCx = Math.max(this.maxCx, l.cx);
     }
     this.sprs = this.s.letters.map(() => new Spr(kind === 'bounce' ? 3.2 : 4, kind === 'bounce' ? 0.22 : 0.3));
+    // Reading order across the whole element: line by line (top first),
+    // then along the line in the reading direction — so a two-line
+    // headline scans fully, first line then second, never just a word.
+    const rtl0 = document.documentElement.dir === 'rtl';
+    const cys = this.s.letters.map((l) => l.cy);
+    const minCy = Math.min(...cys), maxCy = Math.max(...cys);
+    const multiLine = maxCy - minCy > 24;
+    this.order = this.s.letters.map((l) => {
+      const u = (l.cx - this.minCx) / Math.max(1, this.maxCx - this.minCx);
+      const along = rtl0 ? 1 - u : u;
+      return multiLine ? ((l.cy - minCy) / (maxCy - minCy)) * 0.55 + along * 0.45 : along;
+    });
     el.style.setProperty('--rfx-accent', accent);
   }
   tick(dt: number, d: FxDrive) {
     this.t += dt;
     const L = this.s.letters;
     const sx = window.scrollX, sy = window.scrollY;
-    const env = this.ending ? 1 - smooth(0, 0.7, this.t - this.endT) : smooth(0, 0.25, this.t);
+    const env = this.ending ? 1 - smooth(0, 1.0, this.t - this.endT) : smooth(0, 0.35, this.t);
     if (this.kind === 'ripple') {
       // letters wave in the robot's wake: a travelling bump centred on the robot x
       L.forEach((l, i) => {
@@ -203,15 +216,20 @@ class LetterFx extends FxHandle {
       // smooth lime colour wash passes over them, brightest at the
       // sweep front, settling lit behind it, then fading back.
       const p = d.progress ?? 0;
-      const rtl = document.documentElement.dir === 'rtl';
-      const x0 = this.minCx, x1 = this.maxCx;
-      for (const l of L) {
-        const u = (l.cx - x0) / Math.max(1, x1 - x0);
-        const ahead = p - (rtl ? 1 - u : u); // >0 : already scanned
-        const lit = this.ending ? env : smooth(-0.02, 0.14, ahead);
-        const flash = Math.exp(-((ahead - 0.06) * (ahead - 0.06)) / 0.004);
-        write(l, 'color', lit > 0.02 ? `color-mix(in srgb, ${this.accent} ${Math.round(lit * 100)}%, currentColor)` : '');
-        write(l, 'textShadow', lit > 0.02 ? `0 0 ${Math.round(6 + 12 * flash)}px rgba(206,255,0,${(0.25 * lit + 0.5 * flash).toFixed(2)})` : '');
+      for (let i = 0; i < L.length; i++) {
+        const l = L[i];
+        const ahead = p - this.order[i]; // >0 : already scanned
+        // Wide soft front: colour eases in ahead of the beam and
+        // settles behind it — no sudden appearance or disappearance.
+        const lit = smooth(-0.1, 0.24, ahead) * env;
+        const flash = Math.exp(-((ahead - 0.05) * (ahead - 0.05)) / 0.012) * env;
+        // Deep lime on light so the wash stays clearly visible without
+        // hurting letter readability; bright lime on dark as before.
+        const light = document.documentElement.dataset.theme === 'light';
+        const accent = light ? '#4d6b00' : this.accent;
+        const glow = light ? '77,107,0' : '206,255,0';
+        write(l, 'color', lit > 0.02 ? `color-mix(in srgb, ${accent} ${Math.round(lit * 100)}%, currentColor)` : '');
+        write(l, 'textShadow', lit > 0.02 ? `0 0 ${Math.round(6 + 12 * flash)}px rgba(${glow},${((light ? 0.16 : 0.25) * lit + (light ? 0.32 : 0.5) * flash).toFixed(2)})` : '');
         write(l, 'transform', flash > 0.05 ? `translateY(${(-2 * flash).toFixed(1)}px)` : '');
       }
     } else if (this.kind === 'bounce') {
@@ -231,7 +249,7 @@ class LetterFx extends FxHandle {
         write(l, 'textShadow', y > 1 ? `0 0 ${Math.round(y * 0.8)}px rgba(206,255,0,${clamp(y / 30, 0, 0.5).toFixed(2)})` : '');
       });
     }
-    if (this.ending && this.t - this.endT > 0.9) {
+    if (this.ending && this.t - this.endT > 1.15) {
       this.restore();
       return false;
     }

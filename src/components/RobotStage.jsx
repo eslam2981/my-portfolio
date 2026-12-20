@@ -36,9 +36,20 @@ export default function RobotStage() {
   const [started, setStarted] = useState(false); // idle gate for the 3D chunk + model
   const [posterUrl, setPosterUrl] = useState(() => posterForTheme(currentTheme()));
   useEffect(() => {
-    const onTheme = (e) => setPosterUrl(posterForTheme(e.detail.theme));
-    window.addEventListener('portfolio-theme', onTheme);
-    return () => window.removeEventListener('portfolio-theme', onTheme);
+    // Swap the poster only when the curtain front reaches the robot's
+    // slot, never ahead of it (progress 1 covers reduced motion).
+    const onWave = (e) => {
+      const { to, progress, front, rising } = e.detail;
+      const slot = document.querySelector('[data-robot-home]');
+      const r = slot?.getBoundingClientRect();
+      const centre = r && r.height > 0
+        ? Math.max(0, Math.min(1, (r.top + r.height / 2) / (window.innerHeight || 1)))
+        : 0.5;
+      const passed = progress >= 1 || (rising ? front <= centre : front >= centre);
+      if (passed) setPosterUrl(posterForTheme(to));
+    };
+    window.addEventListener('portfolio-theme-wave', onWave);
+    return () => window.removeEventListener('portfolio-theme-wave', onWave);
   }, []);
 
   // Start the heavy downloads only after first paint, in idle time

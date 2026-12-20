@@ -9,6 +9,12 @@ export let FX_SCALE = 1;
 export function setFxScale(v: number) {
   FX_SCALE = v;
 }
+/** 0 = dark theme, 1 = light theme; driven by the curtain front so the
+ * hover glow/shadow under the robot recolour with the robot itself. */
+export let FX_THEME = 0;
+export function setFxTheme(v: number) {
+  FX_THEME = Math.max(0, Math.min(1, v));
+}
 import {
   AdditiveBlending,
   BufferAttribute,
@@ -86,7 +92,9 @@ export class ScanBeam {
   private dust: Points;
   private mat: ShaderMaterial;
   private dmat: ShaderMaterial;
+  private baseColor: Color;
   constructor(color: Color) {
+    this.baseColor = color.clone();
     const g = new ConeGeometry(1, 1, 64, 24, true);
     g.translate(0, -0.5, 0);
     g.rotateX(-Math.PI / 2); // apex at origin, axis +Z, base at z = 1
@@ -132,10 +140,15 @@ export class ScanBeam {
     this.group.position.copy(from);
     this.group.lookAt(to); // +Z toward the target... Object3D.lookAt points +Z for non-cameras
     this.group.scale.set(radius, radius, len);
-    this.mat.uniforms.uOpacity.value = opacity;
+    // Deep, clearly visible lime on light (additive neon washes out
+    // there); bright lime on dark exactly as before.
+    const beamLight = new Color('#5c7a00');
+    this.mat.uniforms.uColor.value.copy(this.baseColor).lerp(beamLight, FX_THEME);
+    this.dmat.uniforms.uColor.value.copy(this.baseColor).multiplyScalar(1.6).lerp(beamLight, FX_THEME);
+    this.mat.uniforms.uOpacity.value = Math.min(1, opacity * (1 + 0.7 * FX_THEME));
     this.mat.uniforms.uTime.value = time;
     this.mat.uniforms.uSweep.value = sweep;
-    this.dmat.uniforms.uOpacity.value = opacity;
+    this.dmat.uniforms.uOpacity.value = Math.min(1, opacity * (1 + 0.7 * FX_THEME));
     this.dmat.uniforms.uTime.value = time;
     this.dmat.uniforms.uSweep.value = sweep;
     this.dmat.uniforms.uSize.value = 22 * pxScale;
@@ -188,7 +201,10 @@ export class HoverFx {
   private thrustMat: ShaderMaterial;
   private motes: Points;
   private moteMat: ShaderMaterial;
+  private baseColor: Color;
+  private lightColor = new Color('#4d6b00');
   constructor(color: Color) {
+    this.baseColor = color.clone();
     // contact shadow: a soft dark ellipse under the robot.
     // higher hover = larger + softer + fainter; lower hover = tighter + darker.
     const sc = document.createElement('canvas');
@@ -252,18 +268,22 @@ export class HoverFx {
     this.thrust.scale.set(0.05 + 0.05 * power, h, 0.05 + 0.05 * power);
     this.thrustMat.uniforms.uTime.value = time;
     this.thrustMat.uniforms.uPower.value = power;
-    this.thrustMat.uniforms.uOpacity.value = boot * (0.55 + 0.45 * ground);
+    // On the bright cyclorama additive neon reads as a smear: deepen
+    // the lime and ease the glow/shadow down as the theme lightens.
+    this.thrustMat.uniforms.uColor.value.copy(this.baseColor).lerp(this.lightColor, FX_THEME);
+    this.moteMat.uniforms.uColor.value.copy(this.baseColor).multiplyScalar(1.4).lerp(this.lightColor, FX_THEME);
+    this.thrustMat.uniforms.uOpacity.value = boot * (0.55 + 0.45 * ground) * (1 - 0.55 * FX_THEME);
     this.motes.position.copy(emitter);
     this.motes.scale.set(1, h, 1);
     this.moteMat.uniforms.uTime.value = time;
     this.moteMat.uniforms.uPower.value = power;
-    this.moteMat.uniforms.uOpacity.value = boot * (0.5 + 0.5 * power);
+    this.moteMat.uniforms.uOpacity.value = boot * (0.5 + 0.5 * power) * (1 - 0.6 * FX_THEME);
     this.moteMat.uniforms.uSize.value = 14 * pxScale;
     const hn = Math.min(1, Math.max(0, h / (1.8 * groundScale)));
     // contact shadow tracks the robot's sway and hover height
     this.shadow.position.set(emitter.x, groundY + 0.002, emitter.z);
     this.shadow.scale.setScalar(0.42 * groundScale * (1 + 0.7 * hn));
-    this.shadowMat.opacity = boot * ground * 0.55 * (1 - 0.55 * hn);
+    this.shadowMat.opacity = boot * ground * 0.55 * (1 - 0.55 * hn) * (1 - 0.45 * FX_THEME);
   }
   attach(parent: Object3D) {
     parent.add(this.group, this.shadow);

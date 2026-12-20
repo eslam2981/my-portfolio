@@ -12,7 +12,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { ACESFilmicToneMapping, Group, type Object3D, PMREMGenerator, PerspectiveCamera, SRGBColorSpace, Vector3, type AmbientLight, type DirectionalLight } from 'three';
 import { useRobot, DEFAULT_ROBOT_URL } from './useRobot';
 import { RoamBrain, type Anchors } from './roam';
-import { setFxScale } from './fx';
+import { setFxScale, setFxTheme } from './fx';
 import { makeStudioEnvScene, setRobotFinish, setThemeWave, type FinishName } from './materials';
 import { canRender3D, usePrefersReducedMotion } from './env';
 import { DprGovernor, initialQuality, type QualityProfile } from './quality';
@@ -100,13 +100,31 @@ function Studio({ lights, lite }: { lights: number; lite: boolean }) {
     // Lite (phones) drops clearcoat/anisotropy and two fill lights, which
     // made the silver read dark graphite; a stronger env + key + ambient
     // (and exposure below) restores the desktop brightness for free.
-    applyThemeLight(document.documentElement.dataset.theme === 'light' ? 1 : 0);
+    const initialMix = document.documentElement.dataset.theme === 'light' ? 1 : 0;
+    applyThemeLight(initialMix);
+    setFxTheme(initialMix);
+    let robotCentre: number | null = null;
     const onWave = (e: Event) => {
-      const { from, to, progress } = (e as CustomEvent).detail;
-      setThemeWave(from, to, progress);
+      const { from, to, progress, front, rising } = (e as CustomEvent).detail;
+      setThemeWave(from, to, progress, front, rising);
+      // Studio light follows the front across the robot's own slot, so
+      // the robot never brightens or dims ahead of the curtain.
+      if (progress < 0.05 || robotCentre === null) {
+        const slot = document.querySelector('[data-robot-home]');
+        const r = slot?.getBoundingClientRect();
+        robotCentre = r && r.height > 0
+          ? Math.max(0, Math.min(1, (r.top + r.height / 2) / (window.innerHeight || 1)))
+          : 0.5;
+      }
+      const span = 0.18;
+      const passed = rising
+        ? Math.max(0, Math.min(1, (robotCentre + span - front) / (2 * span)))
+        : Math.max(0, Math.min(1, (front - (robotCentre - span)) / (2 * span)));
       const fromV = from === 'light' ? 1 : 0;
       const toV = to === 'light' ? 1 : 0;
-      applyThemeLight(fromV + (toV - fromV) * progress);
+      const mix = fromV + (toV - fromV) * passed;
+      applyThemeLight(mix);
+      setFxTheme(mix);
     };
     window.addEventListener('portfolio-theme-wave', onWave);
     return () => {
@@ -317,7 +335,7 @@ function OverlayRobot(p: InnerProps) {
   const sleeping = useRef(false);
   const governor = useMemo(() => new DprGovernor(p.quality.dprSteps), [p.quality]);
   const hitSize = useRef({ w: 0, h: 0, display: '' });
-  const floorEls = useRef<{ refl: HTMLElement | null; shadow: HTMLElement | null; x: number; k: number }>({ refl: null, shadow: null, x: -9999, k: -1 });
+  const floorEls = useRef<{ refl: HTMLElement | null; shadow: HTMLElement | null; x: number; k: number; o: number }>({ refl: null, shadow: null, x: -9999, k: -1, o: 0 });
   useFrame((_, dt) => {
     fireReady();
     // adaptive resolution: step DPR down/up by measured FPS (no React render)
@@ -370,28 +388,29 @@ function OverlayRobot(p: InnerProps) {
       }
     }
     // Hero studio floor: reflection + contact shadow follow the robot by
-    // compositor-only transform on the two elements themselves (no CSS
-    // variables on <html>, no blur repaint). Only while the hero is near.
-    if (out.visible && window.scrollY < h * 1.2) {
+    // compositor-only transform. Position, scale and opacity are damped
+    // every frame and fade in/out smoothly — the hover glow never pops.
+    {
       const f = floorEls.current;
       if (!f.refl?.isConnected || !f.shadow?.isConnected) {
         f.refl = document.querySelector<HTMLElement>('.hero-floor-reflection');
         f.shadow = document.querySelector<HTMLElement>('.hero-floor-shadow');
-        f.x = -9999;
+        if (f.x < -9000) f.x = out.x;
+        if (f.k < 0) f.k = Math.min(1, Math.max(0, out.y / Math.max(1, h)));
       }
+      const dampK = 1 - Math.exp(-Math.min(dt, 0.05) * 7);
       const fk = Math.min(1, Math.max(0, out.y / Math.max(1, h)));
-      if ((f.refl || f.shadow) && (Math.abs(out.x - f.x) > 1 || Math.abs(fk - f.k) > 0.02)) {
-        f.x = out.x;
-        f.k = fk;
-        const sx = (0.7 + fk * 0.5).toFixed(3);
-        if (f.refl) {
-          f.refl.style.transform = `translate3d(${out.x.toFixed(1)}px, 0, 0) translateX(-50%) scaleX(${sx})`;
-          f.refl.style.opacity = (0.35 + fk * 0.65).toFixed(3);
-        }
-        if (f.shadow) {
-          f.shadow.style.transform = `translate3d(${out.x.toFixed(1)}px, 0, 0) translateX(-50%) scaleX(${(0.75 + fk * 0.45).toFixed(3)})`;
-          f.shadow.style.opacity = (0.3 + fk * 0.7).toFixed(3);
-        }
+      f.x += (out.x - f.x) * dampK;
+      f.k += (fk - f.k) * dampK;
+      const targetO = out.visible && window.scrollY < h * 1.2 ? 1 : 0;
+      f.o += (targetO - f.o) * (1 - Math.exp(-Math.min(dt, 0.05) * 4.5));
+      if (f.refl) {
+        f.refl.style.transform = `translate3d(${f.x.toFixed(1)}px, 0, 0) translateX(-50%) scaleX(${(0.7 + f.k * 0.5).toFixed(3)})`;
+        f.refl.style.opacity = ((0.35 + f.k * 0.65) * f.o).toFixed(3);
+      }
+      if (f.shadow) {
+        f.shadow.style.transform = `translate3d(${f.x.toFixed(1)}px, 0, 0) translateX(-50%) scaleX(${(0.75 + f.k * 0.45).toFixed(3)})`;
+        f.shadow.style.opacity = ((0.3 + f.k * 0.7) * f.o).toFixed(3);
       }
     }
     const sleep = !out.busy;

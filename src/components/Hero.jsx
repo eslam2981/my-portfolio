@@ -67,9 +67,9 @@ export default function Hero() {
             </div>
 
             {/* Headline */}
-            <h1 className="font-display-title text-[22px] min-[360px]:text-[26px] sm:text-5xl lg:text-5xl xl:text-6xl font-extrabold tracking-tight text-white leading-[1.2] sm:leading-[1.12] max-w-2xl xl:max-w-3xl break-words">
-              <span data-robot-target data-robot-effect="scan">{t('headlineOne')}</span> <br />
-              <span className="text-[#CEFF00]" data-robot-target data-robot-effect="ripple">{t('headlineTwo')}</span>
+            <h1 data-robot-target data-robot-effect="scan" className="font-display-title text-[22px] min-[360px]:text-[26px] sm:text-5xl lg:text-5xl xl:text-6xl font-extrabold tracking-tight text-white leading-[1.2] sm:leading-[1.12] max-w-2xl xl:max-w-3xl break-words">
+              <span>{t('headlineOne')}</span> <br />
+              <span className="text-[#CEFF00]">{t('headlineTwo')}</span>
             </h1>
 
             {/* Description */}

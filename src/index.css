@@ -739,17 +739,18 @@ html[data-theme='light'] .hero-floor-plane {
     linear-gradient(to top, rgba(122, 133, 120, 0.11), transparent 78%);
 }
 html[data-theme='light'] .hero-floor-reflection {
-  background: radial-gradient(ellipse 50% 88% at 50% 100%, rgba(140, 175, 0, 0.22), rgba(255, 255, 255, 0.35) 42%, transparent 78%);
+  background: radial-gradient(ellipse 50% 88% at 50% 100%, rgba(122, 154, 0, 0.13), rgba(255, 255, 255, 0.22) 42%, transparent 78%);
+  opacity: 0.65;
 }
 html[data-theme='light'] .hero-floor-shadow {
   background: radial-gradient(ellipse at center, rgba(16, 21, 28, 0.32), rgba(16, 21, 28, 0.16) 46%, rgba(16, 21, 28, 0) 72%);
 }
 
-/* Theme switch curtain: a solid destination-coloured curtain with a
-   bright lime leading edge rises from the bottom of the screen to the
-   top in ~620ms, while block colours cross-fade bottom-first (per-block
-   delay set from JS) and the robot repaints bottom-up on the same clock.
-   Fast and clearly visible, never a slow wash. */
+/* Theme switch curtain: into dark it rises from the bottom, into light
+   it falls from the top (~580ms). Each element's colour transition is
+   delayed in JS until the front reaches it exactly, and the robot
+   repaints on the same front. Fast and clearly visible, never a wash
+   that recolours ahead of the curtain. */
 html.theme-anim body,
 html.theme-anim header,
 html.theme-anim main section,
@@ -758,12 +759,13 @@ html.theme-anim header *,
 html.theme-anim main section *,
 html.theme-anim footer * {
   transition:
-    background-color 0.38s cubic-bezier(0.22, 1, 0.36, 1) var(--theme-delay, 0s),
-    color 0.38s cubic-bezier(0.22, 1, 0.36, 1) var(--theme-delay, 0s),
-    border-color 0.38s cubic-bezier(0.22, 1, 0.36, 1) var(--theme-delay, 0s),
-    fill 0.38s cubic-bezier(0.22, 1, 0.36, 1) var(--theme-delay, 0s),
-    stroke 0.38s cubic-bezier(0.22, 1, 0.36, 1) var(--theme-delay, 0s),
-    box-shadow 0.38s cubic-bezier(0.22, 1, 0.36, 1) var(--theme-delay, 0s) !important;
+    background-color 0.14s cubic-bezier(0.22, 1, 0.36, 1) var(--theme-delay, 0s),
+    background-image 0.01s linear var(--theme-delay, 0s),
+    color 0.14s cubic-bezier(0.22, 1, 0.36, 1) var(--theme-delay, 0s),
+    border-color 0.14s cubic-bezier(0.22, 1, 0.36, 1) var(--theme-delay, 0s),
+    fill 0.14s cubic-bezier(0.22, 1, 0.36, 1) var(--theme-delay, 0s),
+    stroke 0.14s cubic-bezier(0.22, 1, 0.36, 1) var(--theme-delay, 0s),
+    box-shadow 0.14s cubic-bezier(0.22, 1, 0.36, 1) var(--theme-delay, 0s) !important;
 }
 .theme-wave-band {
   position: fixed;
@@ -775,17 +777,28 @@ html.theme-anim footer * {
   pointer-events: none;
   will-change: transform;
 }
-/* Rising into light: pale curtain, lime edge on its leading (top) side */
+/* Falling into light: pale curtain, lime edge on its leading (bottom) side */
 .theme-wave-band.to-light {
-  background: linear-gradient(to top,
+  background: linear-gradient(to bottom,
     transparent 0%,
     rgba(246, 247, 245, 0.25) 30%,
     rgba(246, 247, 245, 0.75) 68%,
     rgba(251, 251, 248, 0.96) 92%,
     #CEFF00 98.5%,
     rgba(255, 255, 255, 0.9) 100%);
-  box-shadow: 0 -18px 42px rgba(140, 175, 0, 0.28);
+  box-shadow: 0 18px 42px rgba(140, 175, 0, 0.28);
 }
+/* Destination-colour backdrop clipped exactly at the curtain front,
+   behind all content: passed areas sit on the new page colour while
+   unpassed areas keep the old one until the front arrives. */
+.theme-wave-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.theme-wave-bg.to-light { background: #F6F7F5; }
+.theme-wave-bg.to-dark { background: #0A0C10; }
 /* Rising into dark: deep curtain, same lime edge */
 .theme-wave-band.to-dark {
   background: linear-gradient(to top,
