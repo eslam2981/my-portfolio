@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="scroll-smooth dark">
+<html %LOCALE_HTML_ATTRS% class="scroll-smooth dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="theme-color" content="#0A0C10" />
@@ -30,31 +30,31 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     
-    <title>Eslam Gamil — Frontend Developer</title>
-    <meta name="description" content="Eslam Gamil is a frontend developer in Alexandria, Egypt. He builds web apps with React, TypeScript and Tailwind CSS. Five live projects, with the code for most of them on GitHub." />
+    <title>%LOCALE_TITLE%</title>
+    <meta name="description" content="%LOCALE_DESCRIPTION%" />
     <meta name="author" content="Eslam Gamil" />
     <meta name="keywords" content="Eslam Gamil, Frontend Developer, Creative Developer, React, TypeScript, Tailwind CSS, Web Development, UI/UX" />
     
-    <link rel="canonical" href="https://eslam-gamil-portfolio.vercel.app/" />
+    <link rel="canonical" href="%LOCALE_CANONICAL%" />
     <link rel="alternate" hreflang="en" href="https://eslam-gamil-portfolio.vercel.app/en" />
     <link rel="alternate" hreflang="ar" href="https://eslam-gamil-portfolio.vercel.app/ar" />
     <link rel="alternate" hreflang="x-default" href="https://eslam-gamil-portfolio.vercel.app/" />
 
     <!-- Open Graph / Social Meta -->
     <meta property="og:type" content="website" />
-    <meta property="og:locale" content="en_US" />
-    <meta property="og:locale:alternate" content="ar_EG" />
+    <meta property="og:locale" content="%LOCALE_OG_LOCALE%" />
+    <meta property="og:locale:alternate" content="%LOCALE_OG_ALTERNATE%" />
     <meta property="og:site_name" content="Eslam Gamil" />
-    <meta property="og:url" content="https://eslam-gamil-portfolio.vercel.app/" />
-    <meta property="og:title" content="Eslam Gamil — Frontend Developer" />
-    <meta property="og:description" content="Eslam Gamil is a frontend developer in Alexandria, Egypt. He builds web apps with React, TypeScript and Tailwind CSS. Five live projects, with the code for most of them on GitHub." />
+    <meta property="og:url" content="%LOCALE_CANONICAL%" />
+    <meta property="og:title" content="%LOCALE_TITLE%" />
+    <meta property="og:description" content="%LOCALE_DESCRIPTION%" />
     <meta property="og:image" content="https://eslam-gamil-portfolio.vercel.app/og.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Eslam Gamil — Frontend Developer" />
+    <meta property="og:image:alt" content="%LOCALE_TITLE%" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Eslam Gamil — Frontend Developer" />
-    <meta name="twitter:description" content="Eslam Gamil is a frontend developer in Alexandria, Egypt. He builds web apps with React, TypeScript and Tailwind CSS. Five live projects, with the code for most of them on GitHub." />
+    <meta name="twitter:title" content="%LOCALE_TITLE%" />
+    <meta name="twitter:description" content="%LOCALE_DESCRIPTION%" />
     <meta name="twitter:image" content="https://eslam-gamil-portfolio.vercel.app/og.jpg" />
 
     <!-- Robot first paint: only the lightweight entrance poster is preloaded.
@@ -77,6 +77,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+      %ROBOTS_META%
   </head>
   <body class="bg-surface-0 text-primary font-sans antialiased selection:bg-accent-fill selection:text-on-accent overflow-x-hidden min-h-screen">
     <div id="root"></div>

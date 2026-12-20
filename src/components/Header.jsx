@@ -77,8 +77,8 @@ export default function Header({ onReplayIntro }) {
           <a
             href="#"
             className="group flex items-center gap-2.5 text-primary transition-opacity hover:opacity-90 min-w-0"
-            aria-label={t('returnTop')}
           >
+            <span className="sr-only">{t('returnTop')}</span>
             <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-gradient-to-br from-gradient-soft to-gradient-faint border border-line-bright flex items-center justify-center font-mono-code font-bold text-xs sm:text-sm tracking-wider text-accent group-hover:border-accent-line-50 transition-colors shrink-0">
               EG
             </div>
@@ -131,7 +131,7 @@ export default function Header({ onReplayIntro }) {
               type="button"
               onClick={toggleLanguage}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-2 border border-line-strong hover:border-accent-line-40 text-xs font-semibold text-secondary hover:text-accent transition-all active:scale-95 cursor-pointer"
-              aria-label={t('switchLanguage')}
+              aria-label={`${t('languageName')} — ${t('switchLanguage')}`}
               title={t('switchLanguage')}
             >
               <Globe className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
@@ -183,7 +183,7 @@ export default function Header({ onReplayIntro }) {
               type="button"
               onClick={toggleLanguage}
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-surface-2 border border-line-strong text-xs font-semibold text-secondary hover:text-accent hover:border-accent-line-40 transition-all active:scale-95 cursor-pointer"
-              aria-label={t('switchLanguage')}
+              aria-label={`${t('languageName')} — ${t('switchLanguage')}`}
               title={t('switchLanguage')}
             >
               <Globe className="w-4 h-4 text-accent" aria-hidden="true" />

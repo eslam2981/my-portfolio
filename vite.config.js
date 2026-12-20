@@ -46,70 +46,63 @@ const appleTouchIcon = () => base64Asset(
  * language toggle are untouched. Vercel rewrites /ar -> /ar.html and
  * /en -> /en.html (see vercel.json).
  */
-const LOCALE_PAGES = localeMeta
+const ROOT_PAGE = {
+  ...localeMeta.en,
+  canonical: 'https://eslam-gamil-portfolio.vercel.app/',
+}
 
-function localizeHtml(html, page) {
-  const swap = (pattern, replacement) => {
-    if (!pattern.test(html)) throw new Error(`locale page: pattern not found: ${pattern}`)
-    html = html.replace(pattern, replacement)
+// index.html carries explicit %LOCALE_*% tokens; filling them is a plain
+// string substitution from localeMeta — no regex surgery on markup, and a
+// missing token fails the build instead of silently shipping English meta.
+function fillLocaleTokens(html, page, robotsMeta = '') {
+  const values = {
+    '%LOCALE_HTML_ATTRS%': page.htmlAttrs,
+    '%LOCALE_TITLE%': page.title,
+    '%LOCALE_DESCRIPTION%': page.description,
+    '%LOCALE_CANONICAL%': page.canonical,
+    '%LOCALE_OG_LOCALE%': page.ogLocale,
+    '%LOCALE_OG_ALTERNATE%': page.ogLocaleAlternate,
+    '%ROBOTS_META%': robotsMeta,
   }
-  swap(/<html lang="en"([^>]*)>/, `<html ${page.htmlAttrs}$1>`)
-  swap(
-    /<link rel="canonical" href="[^"]*" \/>/,
-    `<link rel="canonical" href="${page.canonical}" />`,
-  )
-  swap(
-    /<meta property="og:url" content="[^"]*" \/>/,
-    `<meta property="og:url" content="${page.canonical}" />`,
-  )
-  swap(
-    /<meta property="og:locale" content="[^"]*" \/>/,
-    `<meta property="og:locale" content="${page.ogLocale}" />`,
-  )
-  swap(
-    /<meta property="og:locale:alternate" content="[^"]*" \/>/,
-    `<meta property="og:locale:alternate" content="${page.ogLocaleAlternate}" />`,
-  )
-  swap(/<title>[^<]*<\/title>/, `<title>${page.title}</title>`)
-  swap(
-    /<meta name="description" content="[^"]*" \/>/,
-    `<meta name="description" content="${page.description}" />`,
-  )
-  swap(
-    /<meta property="og:title" content="[^"]*" \/>/,
-    `<meta property="og:title" content="${page.title}" />`,
-  )
-  swap(
-    /<meta property="og:description" content="[^"]*" \/>/,
-    `<meta property="og:description" content="${page.description}" />`,
-  )
-  swap(
-    /<meta name="twitter:title" content="[^"]*" \/>/,
-    `<meta name="twitter:title" content="${page.title}" />`,
-  )
-  swap(
-    /<meta name="twitter:description" content="[^"]*" \/>/,
-    `<meta name="twitter:description" content="${page.description}" />`,
-  )
+  for (const [token, value] of Object.entries(values)) {
+    if (!html.includes(token)) throw new Error(`locale page: token missing: ${token}`)
+    html = html.split(token).join(value)
+  }
   return html
 }
 
 function localePages() {
+  let template = ''
   return {
     name: 'locale-pages',
-    // Vite emits index.html after generateBundle, so clone it once the
-    // bundle is on disk.
+    transformIndexHtml(html) {
+      template = html
+      return fillLocaleTokens(html, ROOT_PAGE)
+    },
+    // Vite emits index.html after generateBundle, so clone the template
+    // once the bundle is on disk. The built index.html already carries the
+    // asset tags; re-apply them to the token template.
     writeBundle(options) {
       const dir = options.dir ?? 'dist'
-      const html = readFileSync(`${dir}/index.html`, 'utf8')
-      for (const page of Object.values(LOCALE_PAGES)) {
-        writeFileSync(`${dir}/${page.fileName}`, localizeHtml(html, page))
+      const built = readFileSync(`${dir}/index.html`, 'utf8')
+      const assetTags = built.match(/<script type="module"[^>]*><\/script>|<link rel="stylesheet"[^>]*>/g) ?? []
+      let pageTemplate = template
+      for (const tag of assetTags) {
+        if (!pageTemplate.includes(tag)) {
+          pageTemplate = pageTemplate.replace('</head>', `    ${tag}\n  </head>`)
+        }
+      }
+      pageTemplate = pageTemplate.replace(/<script type="module" src="\/src\/main\.jsx"><\/script>/, '')
+      for (const page of Object.values(localeMeta)) {
+        writeFileSync(`${dir}/${page.fileName}`, fillLocaleTokens(pageTemplate, page))
       }
       // Real 404: Vercel serves dist/404.html with HTTP 404 for unmatched
       // paths; the SPA shell inside renders the localized NotFound page.
-      const notFound = html
-        .replace(/<title>[^<]*<\/title>/, '<title>404 — Page not found | Eslam Gamil</title>')
-        .replace('</head>', '    <meta name="robots" content="noindex, nofollow" />\n  </head>')
+      const notFound = fillLocaleTokens(
+        pageTemplate,
+        { ...ROOT_PAGE, title: '404 — Page not found | Eslam Gamil' },
+        '<meta name="robots" content="noindex, nofollow" />',
+      )
       writeFileSync(`${dir}/404.html`, notFound)
     },
   }
@@ -125,4 +118,19 @@ export default defineConfig({
     appleTouchIcon(),
     localePages(),
   ],
+  build: {
+    rolldownOptions: {
+      output: {
+        // Stable vendor chunks: app edits no longer bust the React/motion/
+        // icon caches, and the entry chunk stays small enough to parse fast.
+        codeSplitting: {
+          groups: [
+            { name: 'vendor-react', test: /node_modules\/(react|react-dom|scheduler|react-router|react-router-dom)\// },
+            { name: 'vendor-motion', test: /node_modules\/(framer-motion|motion-dom|motion-utils)\// },
+            { name: 'vendor-icons', test: /node_modules\/lucide-react\// },
+          ],
+        },
+      },
+    },
+  },
 })

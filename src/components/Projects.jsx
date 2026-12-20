@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import { ExternalLink, BookOpen, Check } from 'lucide-react';
 import { GithubIcon } from './Icons';
 import { useLanguage } from '../i18n/useLanguage';
-import CaseStudyModal from './CaseStudyModal';
+// The case-study modal only matters after a click; keep it out of the entry chunk.
+const CaseStudyModal = lazy(() => import('./CaseStudyModal'));
 import ProjectShot from './ProjectShot';
 import freshCartShot from '../assets/1-freshcart-new.png?format=webp&quality=82';
 import spheraShot from '../assets/2-sphera.png?format=webp&quality=82';
@@ -315,11 +316,13 @@ export default function Projects() {
       </div>
 
       {/* Case study modal */}
-      <CaseStudyModal
-        isOpen={!!selectedCaseStudy}
-        project={selectedCaseStudy}
-        onClose={() => setSelectedCaseStudyId(null)}
-      />
+      <Suspense fallback={null}>
+        <CaseStudyModal
+          isOpen={!!selectedCaseStudy}
+          project={selectedCaseStudy}
+          onClose={() => setSelectedCaseStudyId(null)}
+        />
+      </Suspense>
 
     </section>
   );

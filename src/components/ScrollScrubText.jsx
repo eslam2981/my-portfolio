@@ -127,10 +127,11 @@ export default function ScrollScrubText({ text, className }) {
   }, [text, wordCount]);
 
   return (
-    <p ref={rootRef} className={className} aria-label={text} data-scroll-scrub>
+    <p ref={rootRef} className={className} data-scroll-scrub>
+      <span className="sr-only">{text}</span>
       {parts.map((part) =>
         part.index === -1 ? (
-          part.token
+          <span key={`p-${part.token}`} aria-hidden="true">{part.token}</span>
         ) : (
           <span
             key={`${part.index}-${part.token}`}

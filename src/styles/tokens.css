@@ -173,7 +173,7 @@ html[data-theme='light'] {
   --overlay: rgba(16, 21, 28, 0.07);
   --gradient-soft: rgba(16, 21, 28, 0.06);
   --gradient-faint: rgba(16, 21, 28, 0.03);
-  --success: #15803D;
+  --success: #166534;
   --success-soft: rgba(21, 128, 61, 0.1);
   --success-soft-hover: rgba(21, 128, 61, 0.16);
   --success-line: rgba(21, 128, 61, 0.4);
