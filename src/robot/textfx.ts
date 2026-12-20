@@ -15,7 +15,7 @@ const CSS = `
 .rfx-ch{display:inline-block;position:relative;transform-origin:50% 90%}
 .rfx-layer{position:fixed;inset:0;pointer-events:none;z-index:var(--rfx-z,40);overflow:visible}
 .rfx-layer svg{position:absolute;overflow:visible}
-.rfx-hl{position:absolute;pointer-events:none;mix-blend-mode:screen;border-radius:8px;opacity:0}
+.rfx-hl{position:absolute;pointer-events:none;mix-blend-mode:screen;opacity:0;-webkit-mask-image:radial-gradient(closest-side,#000 55%,transparent 100%);mask-image:radial-gradient(closest-side,#000 55%,transparent 100%)}
 .rfx-ring{position:absolute;pointer-events:none;border-radius:inherit;box-shadow:0 0 0 1.5px rgba(206,255,0,.75),0 0 24px 4px rgba(206,255,0,.35);opacity:0}
 `;
 
@@ -431,7 +431,7 @@ class StrokeFx extends FxHandle {
           top: r.top - r.height * 0.6 + 'px',
           width: r.width + 180 + 'px',
           height: r.height * 2.2 + 'px',
-          background: `radial-gradient(${Math.max(60, r.height * 1.3).toFixed(0)}px ${(r.height * 0.95).toFixed(0)}px at ${(x - r.left + 90).toFixed(0)}px 50%, rgba(206,255,0,.24), rgba(206,255,0,.08) 45%, rgba(206,255,0,.02) 75%, rgba(206,255,0,0) 100%)`,
+          background: `radial-gradient(${Math.max(60, r.height * 1.3).toFixed(0)}px ${(r.height * 0.95).toFixed(0)}px at ${(x - r.left + 90).toFixed(0)}px 50%, rgba(206,255,0,.24), rgba(206,255,0,.07) 40%, rgba(206,255,0,0) 68%)`,
         });
       }
       this.hl.style.opacity = String((env * smooth(0, 0.3, this.t)).toFixed(3));

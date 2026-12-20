@@ -386,6 +386,15 @@ html.lang-switch-in footer {
    alike). Reflection/shadow follow the robot by transform only;
    gradients are soft by construction, so no blur ever repaints. */
 .hero-studio-wall {
+  /* Bleed past both edges: the language-switch turn translates <main>
+     by 26px, and a wall ending exactly at the hero edge would expose
+     a two-tone vertical strip of page background beside the robot
+     (seen switching Arabic → English, robot arriving on the right).
+     The extra 56px each side keeps the cyclorama continuous through
+     the whole turn, in both directions and both themes. */
+  left: -56px;
+  right: -56px;
+  width: auto;
   background:
     /* key light behind the robot's side (right in LTR): broad + core */
     radial-gradient(ellipse 54% 62% at 78% 38%, rgba(148, 163, 184, 0.22), transparent 72%),
@@ -811,6 +820,41 @@ html.theme-anim .theme-sync {
 }
 @media (prefers-reduced-motion: reduce) {
   .theme-wave-band { display: none; }
+}
+
+/* Real clip split at the curtain front (View Transition): the old
+   snapshot stays whole underneath, the new theme is clipped to the
+   region the front has passed — mid-switch the screen is genuinely
+   divided, old theme ahead of the front, new theme behind it, robot
+   included. Same 580ms and directions as the curtain band; the lime
+   edge is a drop-shadow hugging the clip boundary. */
+html.theme-vt-rising::view-transition-old(root),
+html.theme-vt-falling::view-transition-old(root) {
+  animation: none;
+  z-index: 1;
+}
+html.theme-vt-rising::view-transition-new(root),
+html.theme-vt-falling::view-transition-new(root) {
+  z-index: 2;
+  animation-duration: 580ms;
+  animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1);
+  animation-fill-mode: both;
+}
+html.theme-vt-rising::view-transition-new(root) {
+  animation-name: theme-clip-rising;
+  filter: drop-shadow(0 -2px 7px rgba(206, 255, 0, 0.6));
+}
+html.theme-vt-falling::view-transition-new(root) {
+  animation-name: theme-clip-falling;
+  filter: drop-shadow(0 2px 7px rgba(206, 255, 0, 0.6));
+}
+@keyframes theme-clip-rising {
+  from { clip-path: inset(100% 0 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes theme-clip-falling {
+  from { clip-path: inset(0 0 100% 0); }
+  to { clip-path: inset(0 0 0 0); }
 }
 
 /* The entrance poster already wears the theme (dark graphite render /

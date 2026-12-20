@@ -58,7 +58,12 @@ ${NOISE}
 void main(){
   float along = clamp(vLocal.z, 0.0, 1.0);             // 0 at the eye, 1 at the target
   float facing = abs(dot(normalize(vN), normalize(vV)));
-  float soft = pow(facing, 2.2);                        // feathered silhouette, no polygon edge
+  // Radial feather across the cone cross-section: alpha dies well
+  // before the geometric rim, so rotating the beam never reveals a
+  // hard-edged shape — the cone reads as light, not a solid.
+  float radial = length(vLocal.xy) / max(along, 0.001);
+  float rim = 1.0 - smoothstep(0.45, 0.95, radial);
+  float soft = pow(facing, 2.2) * rim * rim;
   float lenF = smoothstep(0.0, 0.10, along) * (1.0 - smoothstep(0.62, 1.0, along));
   float n = fbm(vec3(vLocal.xy * 3.0, along * 2.5 - uTime * 0.9));
   float haze = 0.10 + 0.16 * n;
@@ -83,7 +88,9 @@ void main(){
 }`;
 const dustFrag = /* glsl */ `
 uniform vec3 uColor; uniform float uOpacity; varying float vA;
-void main(){ vec2 c = gl_PointCoord - 0.5; float r = dot(c, c) * 4.0; float a = exp(-r * 3.0) * vA * uOpacity;
+void main(){ vec2 c = gl_PointCoord - 0.5; float r = dot(c, c) * 4.0;
+  if (r > 1.0) discard;   // circular sprite: the square point quad must never show
+  float a = exp(-r * 4.5) * (1.0 - smoothstep(0.55, 1.0, r)) * vA * uOpacity;
   gl_FragColor = vec4(uColor * a, a); }`;
 
 export class ScanBeam {

@@ -9,10 +9,16 @@
  *
  * Switching runs one shared curtain (~580ms) whose direction depends
  * on the destination: into dark it rises from the bottom, into light
- * it falls from the top. Every element's colour transition is delayed
- * until the exact moment the curtain front reaches it, and the robot's
- * materials repaint in screen space on the same front via
- * `portfolio-theme-wave` events — nothing recolours ahead of the front.
+ * it falls from the top. The split at the curtain front is a real
+ * visual clip (View Transition): the new theme is revealed only in
+ * the region the front has passed, while everything ahead of it —
+ * background, text, cards, robot — stays fully in the old theme.
+ * Per-element transition delays could never guarantee that (anything
+ * outside the synced set flipped instantly), so they are only the
+ * fallback for browsers without View Transitions. The robot is set
+ * to its destination appearance inside the transition callback, so
+ * the clipped snapshot already wears the new theme and it stays
+ * locked to it wherever it roams afterwards.
  * Reduced motion switches instantly with no wave at all.
  */
 
@@ -71,6 +77,35 @@ export function toggleTheme() {
   }
   waving = true;
   const root = document.documentElement;
+
+  // Real clip split: the browser snapshots the old theme, we flip to
+  // the new one inside the callback, and CSS animates a clip-path on
+  // the new snapshot so it is visible only behind the curtain front.
+  // Mid-animation the screen is genuinely divided at the front —
+  // passed region new theme, unpassed region old theme, robot
+  // included (it is part of both snapshots).
+  if (typeof document.startViewTransition === 'function') {
+    root.classList.add(rising ? 'theme-vt-rising' : 'theme-vt-falling');
+    const vt = document.startViewTransition(() => {
+      applyTheme(to);
+      // Robot + poster to their destination appearance before the new
+      // snapshot is captured — the clipped reveal then recolours the
+      // robot exactly at the front, and it stays locked to the theme
+      // afterwards. Synchronous on purpose: a slow async callback
+      // makes the browser skip the transition entirely.
+      window.dispatchEvent(
+        new CustomEvent('portfolio-theme-wave', {
+          detail: { from, to, progress: 1, front: rising ? 0 : 1, rising },
+        }),
+      );
+    });
+    vt.finished.finally(() => {
+      root.classList.remove('theme-vt-rising', 'theme-vt-falling');
+      waving = false;
+    });
+    return to;
+  }
+
   const vh = window.innerHeight || 1;
 
   // Strict sync: every visible element's transition delay is the exact
@@ -80,16 +115,17 @@ export function toggleTheme() {
   // Only elements carrying their own theme-dependent colour/background/
   // border need syncing; everything else inherits the animated colour
   // from its parent. Far fewer transitions = a steady frame rate.
-  const blocks = document.querySelectorAll(
-    'header, main section, footer, [class*="text-"], [class*="bg-"], [class*="border"], ' +
-      '[class*="shadow"], .hero-studio-wall, .hero-floor-plane, .hero-floor-reflection, .hero-floor-shadow, svg *',
-  );
+  // Fallback only (no View Transitions): sync EVERY visible element,
+  // not a hand-picked subset — anything left out flips instantly and
+  // recolours ahead of the front, which is exactly the bug this
+  // replaces. Delay from the element's leading edge, not its centre.
+  const blocks = document.querySelectorAll('body *:not(canvas)');
   const synced = [];
   blocks.forEach((el) => {
     const r = el.getBoundingClientRect();
-    if (r.bottom < 0 || r.top > vh) return; // off-screen: flip unseen, no transition cost
-    const centre = Math.max(0, Math.min(1, (r.top + r.height / 2) / vh));
-    const eTarget = rising ? 1 - centre : centre;
+    if (r.bottom < 0 || r.top > vh || r.width === 0 || r.height === 0) return;
+    const edge = Math.max(0, Math.min(1, (rising ? r.bottom : r.top) / vh));
+    const eTarget = rising ? 1 - edge : edge;
     const delay = inverseSmoothstep(eTarget) * (WAVE_MS / 1000);
     el.style.setProperty('--theme-delay', `${delay.toFixed(3)}s`);
     // Only visible elements carry a transition at all — the rest of the
