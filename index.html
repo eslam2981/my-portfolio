@@ -59,7 +59,18 @@
     <!-- Robot first paint: only the lightweight entrance poster is preloaded.
          The 3D chunk + model load lazily after the hero has painted (the poster
          is pixel-matched to the live robot, so the swap stays invisible). -->
-    <link rel="preload" as="image" href="/images/eslam-robot-fallback.svg" fetchpriority="high" />
+    <script>
+      // Preload only the entrance poster that matches the theme already
+      // applied above, so first paint never shows the wrong robot.
+      (function () {
+        var l = document.createElement('link');
+        l.rel = 'preload'; l.as = 'image'; l.fetchPriority = 'high';
+        l.href = document.documentElement.dataset.theme === 'light'
+          ? '/images/eslam-robot-fallback-light.svg'
+          : '/images/eslam-robot-fallback.svg';
+        document.head.appendChild(l);
+      })();
+    </script>
 
     <!-- Preconnect Google Fonts for Typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { isLiteViewport, posterBox, ROBOT_CROSSFADE } from '../robot/posterLayout';
+import { currentTheme, posterForTheme } from '../theme/theme.js';
 
 // The 3D chunk (three.js + controller) and the model asset are the two
 // heaviest downloads on the page, so neither competes with the hero's first
@@ -25,12 +26,20 @@ const Overlay = lazy(() => import('../robot/RobotOverlay'));
  * on phones and the static fallback (weak devices / reduced motion) are decided inside the package —
  * there the fallback image IS the final visual, so the placeholder simply hands over to it.
  */
-const FALLBACK_URL = '/images/eslam-robot-fallback.svg';
+// Two geometrically identical posters, one per theme (dark graphite /
+// light silver), so the entrance still already wears the theme's robot
+// and the handover to the live model stays invisible either way.
 
 export default function RobotStage() {
   const [live, setLive] = useState(false); // live 3D robot (or static fallback) is on screen
   const [phGone, setPhGone] = useState(false); // placeholder fully faded out
   const [started, setStarted] = useState(false); // idle gate for the 3D chunk + model
+  const [posterUrl, setPosterUrl] = useState(() => posterForTheme(currentTheme()));
+  useEffect(() => {
+    const onTheme = (e) => setPosterUrl(posterForTheme(e.detail.theme));
+    window.addEventListener('portfolio-theme', onTheme);
+    return () => window.removeEventListener('portfolio-theme', onTheme);
+  }, []);
 
   // Start the heavy downloads only after first paint, in idle time
   // (bounded, so the live robot still arrives promptly on fast devices).
@@ -60,14 +69,14 @@ export default function RobotStage() {
 
   return (
     <>
-      {!phGone && <RobotPlaceholder src={FALLBACK_URL} fading={live} />}
+      {!phGone && <RobotPlaceholder src={posterUrl} fading={live} />}
       {started && createPortal(
         <Suspense fallback={null}>
           {/* zIndex 45: above the header/navbar (z-40) so the robot covers it when it
               rises onto it, below the mobile menu / modals / intro (z-50). The canvas
               stays pointer-events-none except on the robot's own hit box, so nav links
               remain clickable whenever the robot is not over them. */}
-          <Overlay accent="#CEFF00" finish="titanium" zIndex={45} fallbackUrl={FALLBACK_URL} onReady={() => setLive(true)} />
+          <Overlay accent="#CEFF00" finish="titanium" zIndex={45} fallbackUrl={posterUrl} onReady={() => setLive(true)} />
         </Suspense>,
         document.body,
       )}
