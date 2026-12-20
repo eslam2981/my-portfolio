@@ -63,9 +63,15 @@ void main(){
   // edges, so the beam reads as a single smooth shaft of light.
   float glow = pow(facing, 1.65);
   float core = pow(facing, 4.2);
-  float longitudinal = smoothstep(0.0, 0.12, along)
-    * (1.0 - smoothstep(0.70, 1.0, along));
-  float profile = longitudinal * (0.30 * glow + 0.70 * core);
+  // The shaft stays at full strength all the way to the lit point
+  // (along = 1 is the scan target on the headline): only a 1.5%
+  // feather at the very tip avoids a hard cut where the cone ends,
+  // and the profile gently grows toward the target so the contact
+  // with the text reads clearly instead of dissolving short of it.
+  float longitudinal = smoothstep(0.0, 0.06, along)
+    * (1.0 - smoothstep(0.985, 1.0, along));
+  float reach = 0.85 + 0.45 * smoothstep(0.55, 1.0, along);
+  float profile = longitudinal * reach * (0.30 * glow + 0.70 * core);
   float a = uOpacity * profile;
   vec3 col = mix(uColor, vec3(1.0, 1.0, 0.92), core * 0.42);
   gl_FragColor = vec4(col * a, a);
