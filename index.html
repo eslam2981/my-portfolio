@@ -11,6 +11,18 @@
           document.documentElement.dir = 'rtl';
         }
       } catch (e) { /* storage unavailable: English default */ }
+      // Theme before first paint (no colour flash): the visitor's saved
+      // choice wins; a first visit follows the system preference, and
+      // dark — the site's identity — is the fallback.
+      try {
+        var savedTheme = localStorage.getItem('portfolio-theme');
+        var theme = savedTheme === 'light' || savedTheme === 'dark'
+          ? savedTheme
+          : (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.classList.toggle('dark', theme === 'dark');
+        document.documentElement.style.colorScheme = theme;
+      } catch (e) { document.documentElement.dataset.theme = 'dark'; }
     </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/favicon.svg" />
@@ -47,7 +59,18 @@
     <!-- Robot first paint: only the lightweight entrance poster is preloaded.
          The 3D chunk + model load lazily after the hero has painted (the poster
          is pixel-matched to the live robot, so the swap stays invisible). -->
-    <link rel="preload" as="image" href="/images/eslam-robot-fallback.svg" fetchpriority="high" />
+    <script>
+      // Preload only the entrance poster that matches the theme already
+      // applied above, so first paint never shows the wrong robot.
+      (function () {
+        var l = document.createElement('link');
+        l.rel = 'preload'; l.as = 'image'; l.fetchPriority = 'high';
+        l.href = document.documentElement.dataset.theme === 'light'
+          ? '/images/eslam-robot-fallback-light.svg'
+          : '/images/eslam-robot-fallback.svg';
+        document.head.appendChild(l);
+      })();
+    </script>
 
     <!-- Preconnect Google Fonts for Typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />

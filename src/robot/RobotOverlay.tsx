@@ -9,11 +9,11 @@ import { createPortal } from 'react-dom';
  */
 import { Suspense, useEffect, useMemo, useRef, useState, type CSSProperties, type MutableRefObject } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { ACESFilmicToneMapping, Group, type Object3D, PMREMGenerator, PerspectiveCamera, SRGBColorSpace, Vector3 } from 'three';
+import { ACESFilmicToneMapping, Group, type Object3D, PMREMGenerator, PerspectiveCamera, SRGBColorSpace, Vector3, type AmbientLight, type DirectionalLight } from 'three';
 import { useRobot, DEFAULT_ROBOT_URL } from './useRobot';
 import { RoamBrain, type Anchors } from './roam';
-import { setFxScale } from './fx';
-import { makeStudioEnvScene, setRobotFinish, type FinishName } from './materials';
+import { setFxScale, setFxTheme } from './fx';
+import { makeStudioEnvScene, setRobotFinish, setThemeWave, type FinishName } from './materials';
 import { canRender3D, usePrefersReducedMotion } from './env';
 import { DprGovernor, initialQuality, type QualityProfile } from './quality';
 import { isLiteViewport, posterBox, ROBOT_CROSSFADE } from './posterLayout';
@@ -52,8 +52,14 @@ export interface RobotOverlayProps {
   apiRef?: MutableRefObject<RobotOverlayApi | null>;
   /** Force the light mode (tap-to-move, no bloom, lower DPR). Default: auto on touch / small screens. */
   lite?: boolean;
-  /** Fired once the live 3D robot is on screen — or once the static fallback is mounted on weak devices. */
+  /** Fired once the live 3D robot is on screen. */
   onReady?: () => void;
+  /** Fired when this device will use the static poster instead of 3D. */
+  onStaticReady?: () => void;
+  /** Render the static fallback image here (default true). Set false when
+      an external placeholder already shows the same poster, so two copies
+      never stack and crossfade into a visible colour step. */
+  staticFallback?: boolean;
 }
 
 export interface RobotOverlayApi {
@@ -80,6 +86,19 @@ function useViewport() {
 
 function Studio({ lights, lite }: { lights: number; lite: boolean }) {
   const { gl, scene } = useThree();
+  const ambientRef = useRef<AmbientLight>(null);
+  const keyRef = useRef<DirectionalLight>(null);
+  // Studio brightness follows the site theme on the same wave clock:
+  // light theme lifts ambient/key/env/exposure so the silver robot
+  // stays clear against the bright cyclorama; dark restores exactly
+  // the tuned values below.
+  const applyThemeLight = (mix: number) => {
+    const lerp = (dark: number, light: number) => dark + (light - dark) * mix;
+    if (ambientRef.current) ambientRef.current.intensity = lerp(lite ? 0.26 : 0.12, lite ? 0.5 : 0.38);
+    if (keyRef.current) keyRef.current.intensity = lerp(lite ? 1.95 : 1.5, lite ? 2.3 : 1.9);
+    scene.environmentIntensity = lerp(lite ? 1.35 : 1, lite ? 1.5 : 1.15);
+    gl.toneMappingExposure = lerp(lite ? 1.22 : 1.0, lite ? 1.28 : 1.06);
+  };
   useEffect(() => {
     const pmrem = new PMREMGenerator(gl);
     const env = pmrem.fromScene(makeStudioEnvScene(), 0.03).texture;
@@ -87,19 +106,47 @@ function Studio({ lights, lite }: { lights: number; lite: boolean }) {
     // Lite (phones) drops clearcoat/anisotropy and two fill lights, which
     // made the silver read dark graphite; a stronger env + key + ambient
     // (and exposure below) restores the desktop brightness for free.
-    scene.environmentIntensity = lite ? 1.35 : 1;
+    const initialMix = document.documentElement.dataset.theme === 'light' ? 1 : 0;
+    applyThemeLight(initialMix);
+    setFxTheme(initialMix);
+    let robotCentre: number | null = null;
+    const onWave = (e: Event) => {
+      const { from, to, progress, front, rising } = (e as CustomEvent).detail;
+      setThemeWave(from, to, progress, front, rising);
+      // Studio light follows the front across the robot's own slot, so
+      // the robot never brightens or dims ahead of the curtain.
+      if (progress < 0.05 || robotCentre === null) {
+        const slot = document.querySelector('[data-robot-home]');
+        const r = slot?.getBoundingClientRect();
+        robotCentre = r && r.height > 0
+          ? Math.max(0, Math.min(1, (r.top + r.height / 2) / (window.innerHeight || 1)))
+          : 0.5;
+      }
+      const span = 0.18;
+      const passed = rising
+        ? Math.max(0, Math.min(1, (robotCentre + span - front) / (2 * span)))
+        : Math.max(0, Math.min(1, (front - (robotCentre - span)) / (2 * span)));
+      const fromV = from === 'light' ? 1 : 0;
+      const toV = to === 'light' ? 1 : 0;
+      const mix = fromV + (toV - fromV) * passed;
+      applyThemeLight(mix);
+      setFxTheme(mix);
+    };
+    window.addEventListener('portfolio-theme-wave', onWave);
     return () => {
+      window.removeEventListener('portfolio-theme-wave', onWave);
       scene.environment = null;
       env.dispose();
       pmrem.dispose();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gl, scene, lite]);
   // Lite tier keeps key + the two rims (the env map carries the rest);
   // every extra directional light is fragment cost on every robot pixel.
   return (
     <>
-      <ambientLight intensity={lite ? 0.26 : 0.12} />
-      <directionalLight position={[-4, 5, 6]} intensity={lite ? 1.95 : 1.5} color="#fff4ea" />
+      <ambientLight ref={ambientRef} intensity={lite ? 0.26 : 0.12} />
+      <directionalLight ref={keyRef} position={[-4, 5, 6]} intensity={lite ? 1.95 : 1.5} color="#fff4ea" />
       <directionalLight position={[4, 2.5, -4]} intensity={2.2} color="#d7ff4d" />
       <directionalLight position={[-4.5, 3, -4]} intensity={2.4} color="#b9cdff" />
       {lights > 3 && <directionalLight position={[4.5, 4, -5]} intensity={1.6} color="#c4d4ff" />}
@@ -294,7 +341,7 @@ function OverlayRobot(p: InnerProps) {
   const sleeping = useRef(false);
   const governor = useMemo(() => new DprGovernor(p.quality.dprSteps), [p.quality]);
   const hitSize = useRef({ w: 0, h: 0, display: '' });
-  const floorEls = useRef<{ refl: HTMLElement | null; shadow: HTMLElement | null; x: number; k: number }>({ refl: null, shadow: null, x: -9999, k: -1 });
+  const floorEls = useRef<{ refl: HTMLElement | null; shadow: HTMLElement | null; x: number; k: number; o: number }>({ refl: null, shadow: null, x: -9999, k: -1, o: 0 });
   useFrame((_, dt) => {
     fireReady();
     // adaptive resolution: step DPR down/up by measured FPS (no React render)
@@ -347,28 +394,29 @@ function OverlayRobot(p: InnerProps) {
       }
     }
     // Hero studio floor: reflection + contact shadow follow the robot by
-    // compositor-only transform on the two elements themselves (no CSS
-    // variables on <html>, no blur repaint). Only while the hero is near.
-    if (out.visible && window.scrollY < h * 1.2) {
+    // compositor-only transform. Position, scale and opacity are damped
+    // every frame and fade in/out smoothly — the hover glow never pops.
+    {
       const f = floorEls.current;
       if (!f.refl?.isConnected || !f.shadow?.isConnected) {
         f.refl = document.querySelector<HTMLElement>('.hero-floor-reflection');
         f.shadow = document.querySelector<HTMLElement>('.hero-floor-shadow');
-        f.x = -9999;
+        if (f.x < -9000) f.x = out.x;
+        if (f.k < 0) f.k = Math.min(1, Math.max(0, out.y / Math.max(1, h)));
       }
+      const dampK = 1 - Math.exp(-Math.min(dt, 0.05) * 7);
       const fk = Math.min(1, Math.max(0, out.y / Math.max(1, h)));
-      if ((f.refl || f.shadow) && (Math.abs(out.x - f.x) > 1 || Math.abs(fk - f.k) > 0.02)) {
-        f.x = out.x;
-        f.k = fk;
-        const sx = (0.7 + fk * 0.5).toFixed(3);
-        if (f.refl) {
-          f.refl.style.transform = `translate3d(${out.x.toFixed(1)}px, 0, 0) translateX(-50%) scaleX(${sx})`;
-          f.refl.style.opacity = (0.35 + fk * 0.65).toFixed(3);
-        }
-        if (f.shadow) {
-          f.shadow.style.transform = `translate3d(${out.x.toFixed(1)}px, 0, 0) translateX(-50%) scaleX(${(0.75 + fk * 0.45).toFixed(3)})`;
-          f.shadow.style.opacity = (0.3 + fk * 0.7).toFixed(3);
-        }
+      f.x += (out.x - f.x) * dampK;
+      f.k += (fk - f.k) * dampK;
+      const targetO = out.visible && window.scrollY < h * 1.2 ? 1 : 0;
+      f.o += (targetO - f.o) * (1 - Math.exp(-Math.min(dt, 0.05) * 4.5));
+      if (f.refl) {
+        f.refl.style.transform = `translate3d(${f.x.toFixed(1)}px, 0, 0) translateX(-50%) scaleX(${(0.7 + f.k * 0.5).toFixed(3)})`;
+        f.refl.style.opacity = ((0.35 + f.k * 0.65) * f.o).toFixed(3);
+      }
+      if (f.shadow) {
+        f.shadow.style.transform = `translate3d(${f.x.toFixed(1)}px, 0, 0) translateX(-50%) scaleX(${(0.75 + f.k * 0.45).toFixed(3)})`;
+        f.shadow.style.opacity = ((0.3 + f.k * 0.7) * f.o).toFixed(3);
       }
     }
     const sleep = !out.busy;
@@ -455,8 +503,11 @@ export default function RobotOverlay(props: RobotOverlayProps) {
   if (can3D === null) return null;
   if (!can3D || reduced) {
     // static fallback (weak devices, data saver, prefers-reduced-motion): the still image sits in the hero's
-    // visible home slot and scrolls with the page (never floats over other sections)
-    return <StaticRobotReady src={props.fallbackUrl ?? '/images/eslam-robot-fallback.png'} onReady={props.onReady} />;
+    // visible home slot and scrolls with the page (never floats over other sections).
+    // When an external placeholder already shows that exact poster, render
+    // nothing here — one poster only, never a stacked pair.
+    if (props.staticFallback === false) return <StaticReadySignal onReady={props.onStaticReady} />;
+    return <StaticRobotReady src={props.fallbackUrl ?? '/images/eslam-robot-fallback.png'} onReady={props.onStaticReady} />;
   }
   return (
     <div style={style} aria-hidden data-robot-overlay>
@@ -524,9 +575,15 @@ function StaticRobot({ src }: { src: string }) {
   }, []);
   if (!slot || !box) return null;
   return createPortal(
-    <img src={src} alt="" draggable={false} style={{ display: 'block', position: 'absolute', left: box.left, top: box.top, width: box.width, height: box.height, pointerEvents: 'none' }} />,
+    <img className="robot-poster" src={src} alt="" draggable={false} style={{ display: 'block', position: 'absolute', left: box.left, top: box.top, width: box.width, height: box.height, pointerEvents: 'none' }} />,
     slot,
   );
+}
+
+/** Reports the static decision without rendering a second poster. */
+function StaticReadySignal({ onReady }: { onReady?: () => void }) {
+  useEffect(() => { onReady?.(); }, [onReady]);
+  return null;
 }
 
 /** Static fallback that also reports "live" — on weak devices it IS the final visual. */
