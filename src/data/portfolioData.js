@@ -9,6 +9,7 @@ export const portfolioData = {
     location: "Alexandria, Egypt",
     timezone: "UTC+2 (EET)",
     phone: "+20 12 1173 5629",
+    mainStack: ["React 19", "TypeScript", "TanStack Query v5", "Tailwind CSS v4", "Framer Motion", "Zod", "React Router v7", "Git"],
     education: {
       university: "Alexandria University",
       faculty: "Faculty of Computing and Data Science",
@@ -43,7 +44,9 @@ export const portfolioData = {
       email: "eslamgamil214@gmail.com",
       phone: "+20 12 1173 5629",
       github: "https://github.com/eslam2981",
+      githubHandle: "@eslam2981",
       linkedin: "https://www.linkedin.com/in/eslam-gamil",
+      linkedinHandle: "@eslam-gamil",
       location: "Alexandria, Egypt",
       hasCustomBackend: false
     }
@@ -51,7 +54,7 @@ export const portfolioData = {
 
   projects: [
     {
-      id: "freshcart", index: "04", name: "FreshCart", year: "2026", badge: "Next.js store",
+      id: "freshcart", index: "04", name: "FreshCart", displayName: "FreshCart", year: "2026", badge: "Next.js store",
       tagline: "Grocery store with catalog, filters, cart and login",
       category: "E-commerce app",
       technologies: ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS v4", "NextAuth"],
@@ -71,6 +74,8 @@ export const portfolioData = {
       id: "sphera-social",
       index: "01",
       name: "Sphera Social",
+      displayName: "Sphera Social",
+      displayTechnologies: ["React 19", "TypeScript", "Tailwind CSS v4", "TanStack Query v5", "Framer Motion", "HeroUI", "Zod", "React Hook Form", "React Router v7"],
       year: "2026",
       badge: "Social network",
       tagline: "A social network with instant likes, comments, and a feed that keeps loading",
@@ -141,6 +146,8 @@ export const portfolioData = {
       id: "baby-zone-store",
       index: "02",
       name: "Baby Zone (Rawaa Store)",
+      displayName: "Baby Zone Store",
+      displayTechnologies: ["React 19", "Tailwind CSS", "React Router v7", "Context API", "LocalStorage", "Lucide React"],
       year: "2026",
       badge: "Store + planning tools",
       tagline: "A baby and maternity store with a hospital-bag checklist and order tracking",
@@ -220,7 +227,8 @@ export const portfolioData = {
       }
     },
     {
-      id: "lens-studio", index: "05", name: "Lens Studio (Adasa Blog)", year: "2026", badge: "Photography blog",
+      id: "lens-studio", index: "05", name: "Lens Studio (Adasa Blog)", displayName: "Lens Studio",
+      displayTechnologies: ["React 19", "Vite", "Tailwind CSS", "React Router DOM", "Vercel"], year: "2026", badge: "Photography blog",
       tagline: "An Arabic photography blog, right-to-left, with search and filters",
       category: "Frontend web app",
       technologies: ["React 19", "Vite", "Tailwind CSS", "React Router DOM"],

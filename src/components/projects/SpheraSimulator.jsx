@@ -3,8 +3,10 @@ import { ExternalLink, Heart, MessageSquare, Send } from 'lucide-react';
 import { useLanguage } from '../../i18n/useLanguage';
 
 /** Mini feed simulator for Sphera Social */
-export default function SpheraSimulator() {
-  const { t } = useLanguage();
+export default function SpheraSimulator({ project }) {
+  const { t, data: portfolioData } = useLanguage();
+  const demoUrl = project.caseStudy.links.demo;
+  const demoDomain = demoUrl.replace(/^https?:\/\//, '').replace(/\/$/, '');
   const [spheraLikes, setSpheraLikes] = useState(128);
   const [spheraLiked, setSpheraLiked] = useState(false);
   const [spheraComments, setSpheraComments] = useState([
@@ -50,13 +52,13 @@ export default function SpheraSimulator() {
         </div>
 
         <a
-          href="https://sphera-social-amber.vercel.app"
+          href={demoUrl}
           target="_blank"
           rel="noreferrer"
           className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#161A23] border border-white/10 text-[10px] sm:text-[11px] font-mono-code text-[#CEFF00] hover:underline shrink-0 whitespace-nowrap"
-          title="sphera-social-amber.vercel.app"
+          title={demoDomain}
         >
-          <span>sphera-social-amber.vercel.app</span>
+          <span>{demoDomain}</span>
           <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
         </a>
       </div>
@@ -71,7 +73,7 @@ export default function SpheraSimulator() {
             <div className="min-w-0">
               <div className="text-xs font-bold text-white flex items-center gap-1.5 flex-wrap">
                 <span className="whitespace-nowrap">{t('portraitAlt').split(' ').slice(0, 2).join(' ')}</span>
-                <span className="text-[10px] text-[#CEFF00] font-mono-code font-normal whitespace-nowrap">@eslam2981</span>
+                <span className="text-[10px] text-[#CEFF00] font-mono-code font-normal whitespace-nowrap">{portfolioData.developer.contact.githubHandle}</span>
               </div>
               <span className="text-[10px] font-mono-code text-[#8E96A7] block whitespace-nowrap">{t('alexandriaAgo')}</span>
             </div>

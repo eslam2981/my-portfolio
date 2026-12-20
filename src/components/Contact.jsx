@@ -215,7 +215,7 @@ export default function Contact() {
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="text-[#8E96A7]">{t('phone')}</span>
-                    <a href="tel:+201211735629" dir="ltr" className="text-[#CEFF00] hover:underline">
+                    <a href={`tel:${contact.phone.replace(/[^+\d]/g, '')}`} dir="ltr" className="text-[#CEFF00] hover:underline">
                       {contact.phone}
                     </a>
                   </div>
@@ -247,7 +247,7 @@ export default function Contact() {
                   >
                     <span className="flex items-center gap-2 min-w-0">
                       <GithubIcon className="w-4 h-4 text-[#CEFF00] shrink-0" aria-hidden="true" />
-                      <span className="truncate text-[11px] sm:text-xs">GitHub (@eslam2981)</span>
+                      <span className="truncate text-[11px] sm:text-xs">GitHub ({contact.githubHandle})</span>
                     </span>
                     <ArrowUpRight className="w-4 h-4 text-[#8E96A7] shrink-0 rtl:-scale-x-100" aria-hidden="true" />
                   </a>
@@ -260,7 +260,7 @@ export default function Contact() {
                   >
                     <span className="flex items-center gap-2 min-w-0">
                       <LinkedinIcon className="w-4 h-4 text-blue-400 shrink-0" aria-hidden="true" />
-                      <span className="truncate text-[11px] sm:text-xs">LinkedIn (@eslam-gamil)</span>
+                      <span className="truncate text-[11px] sm:text-xs">LinkedIn ({contact.linkedinHandle})</span>
                     </span>
                     <ArrowUpRight className="w-4 h-4 text-[#8E96A7] shrink-0 rtl:-scale-x-100" aria-hidden="true" />
                   </a>
@@ -345,7 +345,7 @@ export default function Contact() {
                     aria-required="true"
                     aria-invalid={!!errors.email}
                     aria-describedby={errors.email ? 'email-error' : undefined}
-                    placeholder="sarah@example.com"
+                    placeholder={t('emailPlaceholder')}
                     className={`w-full px-4 py-2.5 rounded-xl bg-[#0A0C10] border text-base sm:text-sm text-white placeholder-[#8E96A7] focus:outline-none focus:border-[#CEFF00] transition-colors ${
                       errors.email ? 'border-red-500/80' : 'border-white/10'
                     }`}

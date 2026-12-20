@@ -135,16 +135,7 @@ export default function Hero() {
                 {t('mainStack')}
               </span>
               <div className="flex flex-wrap gap-1.5 sm:gap-2">
-                {[
-                  'React 19', 
-                  'TypeScript', 
-                  'TanStack Query v5', 
-                  'Tailwind CSS v4', 
-                  'Framer Motion', 
-                  'Zod', 
-                  'React Router v7', 
-                  'Git'
-                ].map((tech) => (
+                {portfolioData.developer.mainStack.map((tech) => (
                   <span
                     key={tech}
                     className="px-2 sm:px-2.5 py-1 rounded-md bg-[#10131A] border border-white/[0.08] text-[11px] sm:text-xs font-mono-code text-[#9BA3B4] hover:text-[#CEFF00] hover:border-[#CEFF00]/30 transition-colors"

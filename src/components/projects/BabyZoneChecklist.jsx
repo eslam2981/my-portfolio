@@ -4,7 +4,9 @@ import ProjectShot from '../ProjectShot';
 import { useLanguage } from '../../i18n/useLanguage';
 
 /** Interactive checklist widget for Baby Zone */
-export default function BabyZoneChecklist({ image }) {
+export default function BabyZoneChecklist({ image, project }) {
+  const demoUrl = project.caseStudy.links.demo;
+  const demoDomain = demoUrl.replace(/^https?:\/\//, '').replace(/\/$/, '');
   const { t } = useLanguage();
   const [checklistItems, setChecklistItems] = useState([
     { id: 'b1', nameKey: 'babyItem1', categoryKey: 'catNewborn', checked: true },
@@ -25,7 +27,7 @@ export default function BabyZoneChecklist({ image }) {
 
   return (
     <div className="reveal lg:col-span-6 rounded-3xl bg-[#10131A] border border-white/10 p-4 sm:p-8 flex flex-col justify-between gap-4 shadow-xl">
-      {image && <ProjectShot src={image} alt={t('babyAlt')} href="https://baby-zone-store.vercel.app" domain="baby-zone-store.vercel.app" />}
+      {image && <ProjectShot src={image} alt={t('babyAlt')} href={demoUrl} domain={demoDomain} />}
       <div>
         <div className="flex items-center justify-between pb-4 border-b border-white/[0.08] mb-5 gap-2">
           <div className="flex items-center gap-2 min-w-0">
@@ -106,12 +108,12 @@ export default function BabyZoneChecklist({ image }) {
       <div className="pt-4 border-t border-white/[0.08] mt-6 flex items-center justify-between text-xs font-mono-code text-[#8E96A7] gap-2">
         <span className="truncate">{t('demonstrating')}</span>
         <a
-          href="https://baby-zone-store.vercel.app"
+          href={demoUrl}
           target="_blank"
           rel="noreferrer"
           className="text-[#CEFF00] hover:underline flex items-center gap-1 shrink-0 max-w-[140px] sm:max-w-none"
         >
-          <span className="truncate">baby-zone-store.vercel.app</span>
+          <span className="truncate">{demoDomain}</span>
           <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
         </a>
       </div>
