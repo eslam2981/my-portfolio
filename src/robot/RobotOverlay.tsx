@@ -78,25 +78,28 @@ function useViewport() {
   return vp;
 }
 
-function Studio({ lights }: { lights: number }) {
+function Studio({ lights, lite }: { lights: number; lite: boolean }) {
   const { gl, scene } = useThree();
   useEffect(() => {
     const pmrem = new PMREMGenerator(gl);
     const env = pmrem.fromScene(makeStudioEnvScene(), 0.03).texture;
     scene.environment = env;
-    scene.environmentIntensity = 1;
+    // Lite (phones) drops clearcoat/anisotropy and two fill lights, which
+    // made the silver read dark graphite; a stronger env + key + ambient
+    // (and exposure below) restores the desktop brightness for free.
+    scene.environmentIntensity = lite ? 1.35 : 1;
     return () => {
       scene.environment = null;
       env.dispose();
       pmrem.dispose();
     };
-  }, [gl, scene]);
+  }, [gl, scene, lite]);
   // Lite tier keeps key + the two rims (the env map carries the rest);
   // every extra directional light is fragment cost on every robot pixel.
   return (
     <>
-      <ambientLight intensity={0.12} />
-      <directionalLight position={[-4, 5, 6]} intensity={1.5} color="#fff4ea" />
+      <ambientLight intensity={lite ? 0.26 : 0.12} />
+      <directionalLight position={[-4, 5, 6]} intensity={lite ? 1.95 : 1.5} color="#fff4ea" />
       <directionalLight position={[4, 2.5, -4]} intensity={2.2} color="#d7ff4d" />
       <directionalLight position={[-4.5, 3, -4]} intensity={2.4} color="#b9cdff" />
       {lights > 3 && <directionalLight position={[4.5, 4, -5]} intensity={1.6} color="#c4d4ff" />}
@@ -465,12 +468,12 @@ export default function RobotOverlay(props: RobotOverlayProps) {
         camera={{ fov: FOV, position: [0, 0, CAM_Z], near: 0.1, far: 60 }}
         onCreated={({ gl }) => {
           gl.toneMapping = ACESFilmicToneMapping;
-          gl.toneMappingExposure = 1.0;
+          gl.toneMappingExposure = lite ? 1.22 : 1.0;
           gl.outputColorSpace = SRGBColorSpace;
           gl.setClearColor(0x000000, 0);
         }}
       >
-        <Studio lights={quality.lights} />
+        <Studio lights={quality.lights} lite={lite} />
         <Suspense fallback={null}>
           <OverlayRobot
             modelUrl={props.modelUrl ?? DEFAULT_ROBOT_URL}
