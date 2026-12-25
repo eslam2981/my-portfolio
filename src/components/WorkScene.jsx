@@ -34,16 +34,16 @@ const ENTER_END = 0.16; // camera flies in
 const LAPTOP_END = 0.84; // five laptops present one by one
 // 0.84..1 = exit: camera angle settles back/up, scene releases.
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
-const smooth = (t) => { const c = clamp01(t); return c * c * (3 - 2 * c); };
+const smooth = (t) => { const c = clamp01(t); return c * c * c * (c * (c * 6 - 15) + 10); };
 const seg = (p, a, b) => smooth((p - a) / (b - a));
 /** How presented laptop i is (0 resting in the arc, 1 slid forward). */
 function presentAmount(p, i) {
   const seq = clamp01((p - ENTER_END) / (LAPTOP_END - ENTER_END)) * 5; // 0..5
   const local = seq - i; // this laptop's slot
   if (local <= 0) return 0;
-  if (i === 4) return smooth(local / 0.45) * (1 - seg(p, LAPTOP_END, 0.97));
+  if (i === 4) return smooth(local / 0.4) * (1 - seg(p, LAPTOP_END + 0.04, 0.98));
   // rise, hold while it is the focus, slide back as the next one comes
-  return smooth(local / 0.3) * (1 - smooth((local - 0.85) / 0.35));
+  return smooth(local / 0.34) * (1 - smooth((local - 0.92) / 0.34));
 }
 function activeIndexAt(p) {
   const seq = clamp01((p - ENTER_END) / (LAPTOP_END - ENTER_END)) * 5;
@@ -88,7 +88,7 @@ function loadLaptop() {
   return laptopPromise;
 }
 
-function Laptop({ shot, index, x, baseZ, rotY, active, onSelect, progressRef }) {
+function Laptop({ shot, index, x, baseZ, rotY, onSelect, progressRef }) {
   const group = useRef();
   const [model, setModel] = useState(null);
   const tex = useLoader(THREE.TextureLoader, shot);
@@ -132,7 +132,7 @@ function Laptop({ shot, index, x, baseZ, rotY, active, onSelect, progressRef }) 
     // toward the visitor and toward centre while it is being presented,
     // then slides back into the arc. It never leaves the desk surface.
     const a = presentAmount(progressRef.current, index);
-    const k = 1 - Math.exp(-7 * dt);
+    const k = 1 - Math.exp(-9 * dt);
     g.position.x += ((x * (1 - a * 0.42)) - g.position.x) * k;
     g.position.z += ((baseZ + a * 1.5) - g.position.z) * k;
     g.position.y += (0 - g.position.y) * k;
@@ -145,12 +145,12 @@ function Laptop({ shot, index, x, baseZ, rotY, active, onSelect, progressRef }) 
       ref={group}
       position={[x, 0, baseZ]}
       rotation={[0, rotY, 0]}
-      onClick={(e) => { e.stopPropagation(); onSelect(); }} aria-label={active ? 'active' : undefined}
+      onClick={(e) => { e.stopPropagation(); onSelect(); }}
       onPointerOver={(e) => { e.stopPropagation(); document.body.style.cursor = 'pointer'; }}
       onPointerOut={() => { document.body.style.cursor = ''; }}
     >
       {model && (
-        <group scale={2.68} position={[0, 0, 0.18]}>
+        <group scale={3.08} position={[0, 0, 0.18]}>
           <primitive object={model} />
         </group>
       )}
@@ -164,9 +164,9 @@ function Laptop({ shot, index, x, baseZ, rotY, active, onSelect, progressRef }) 
       </mesh>
       {/* soft radial contact shadow — no hard rectangle */}
       <mesh position={[0, 0.012, 0.4]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[2.3, 1.7]} />
+        <planeGeometry args={[2.7, 2.0]} />
         <meshBasicMaterial
-          map={radialTexture()} color="#000000" transparent opacity={0.62} depthWrite={false}
+          map={radialTexture()} color="#000000" transparent opacity={0.78} depthWrite={false}
         />
       </mesh>
     </group>
@@ -196,7 +196,7 @@ function Robot({ reduced, progressRef, xs }) {
       const box = new THREE.Box3().setFromObject(clone);
       const size = box.getSize(new THREE.Vector3());
       const center = box.getCenter(new THREE.Vector3());
-      const targetH = 3.62;
+      const targetH = 4.0;
       const s = targetH / Math.max(size.y, 0.001);
       clone.scale.setScalar(s);
       clone.position.set(-center.x * s, -box.min.y * s, -center.z * s);
@@ -218,7 +218,7 @@ function Robot({ reduced, progressRef, xs }) {
     mixer.current?.update(dt);
     if (group.current && !reduced) {
       const t = state.clock.elapsedTime;
-      group.current.position.y = 0.72 + Math.sin(t * 1.05) * 0.045;
+      group.current.position.y = 0.5 + Math.sin(t * 1.05) * 0.045;
       // presenter sway — alive, but always facing the visitor
       group.current.rotation.y = Math.sin(t * 0.32) * 0.055;
       // presenter step: drifts opposite the laptop being presented
@@ -231,11 +231,11 @@ function Robot({ reduced, progressRef, xs }) {
 
   if (!root) return null;
   return (
-    <group ref={group} position={[0, 0.72, -1.95]}>
+    <group ref={group} position={[0, 0.5, -2.1]}>
       <primitive object={root} />
       {/* dark contact shadow under the hover — no lime pool */}
-      <mesh position={[0, -0.7, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[2.4, 2.4]} />
+      <mesh position={[0, -0.48, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[3.0, 3.0]} />
         <meshBasicMaterial
           map={radialTexture()} color="#000000" transparent opacity={0.55} depthWrite={false}
         />
@@ -254,7 +254,17 @@ function Desk({ xs }) {
       <mesh position={[0, -0.16, 6]} receiveShadow>
         <boxGeometry args={[80, 0.32, 44]} />
         <meshStandardMaterial
-          color="#10151f" metalness={0.4} roughness={0.42} envMapIntensity={0.85}
+          color="#1a2338" metalness={0.5} roughness={0.34} envMapIntensity={1.1}
+        />
+      </mesh>
+      {/* broad soft light pool on the desk top — the table surface must
+          read clearly so laptops/robot sit ON it, never float in air;
+          it fades out long before any desk edge (none is ever visible) */}
+      <mesh position={[0, 0.004, 1.1]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[16, 8]} />
+        <meshBasicMaterial
+          map={radialTexture()} color="#4a669c" transparent opacity={0.2}
+          blending={THREE.AdditiveBlending} depthWrite={false}
         />
       </mesh>
       {/* screen-light streaks reflected on the desk */}
@@ -262,7 +272,7 @@ function Desk({ xs }) {
         <mesh key={x} position={[x, 0.006, 1.55]} rotation={[-Math.PI / 2, 0, 0]}>
           <planeGeometry args={[1.55, 2.1]} />
           <meshBasicMaterial
-            map={radialTexture()} color="#9db8e8" transparent opacity={0.07}
+            map={radialTexture()} color="#9db8e8" transparent opacity={0.14}
             blending={THREE.AdditiveBlending} depthWrite={false}
           />
         </mesh>
@@ -321,7 +331,7 @@ function CameraRig({ progressRef, reduced, xs }) {
     const mobile = aspect < 1;
     const s = smooth.current;
     const target = reduced ? 0.3 : progressRef.current;
-    s.p += (target - s.p) * (1 - Math.exp(-4.2 * dt));
+    s.p += (target - s.p) * (1 - Math.exp(-8 * dt));
     const p = clamp01(s.p);
 
     const enter = seg(p, 0, ENTER_END); // 0 wide/side -> 1 settled
@@ -337,8 +347,8 @@ function CameraRig({ progressRef, reduced, xs }) {
     s.px += ((reduced ? 0 : state.pointer.x) - s.px) * (1 - Math.exp(-2.4 * dt));
     s.py += ((reduced ? 0 : state.pointer.y) - s.py) * (1 - Math.exp(-2.4 * dt));
 
-    const baseZ = mobile ? 17 : 13.4;
-    const baseY = mobile ? 6.4 : 4.2;
+    const baseZ = mobile ? 15.5 : 11.7;
+    const baseY = mobile ? 5.6 : 3.95;
     camera.position.set(
       // enter from the side, track the presented laptop, exit to the
       // other side — one continuous professional move
@@ -347,14 +357,14 @@ function CameraRig({ progressRef, reduced, xs }) {
         + exit * (mobile ? 1.6 : 3.2)
         + idleX + s.px * 0.4,
       baseY + (1 - enter) * 1.7 - enter * 0.35 + exit * 1.5 + idleY + s.py * 0.18,
-      baseZ + (1 - enter) * 3.4 - enter * 1.2 + exit * 3.1 + idleZ,
+      baseZ + (1 - enter) * 2.6 - enter * 0.9 + exit * 2.4 + idleZ,
     );
     const lookTarget = new THREE.Vector3(
       focusX * 0.3 * enter * (1 - exit) + s.px * 0.15,
-      1.15 - exit * 0.25 + s.py * 0.08,
+      1.35 - exit * 0.25 + s.py * 0.08,
       -0.3 + presentAmount(p, idx) * 0.5,
     );
-    s.look.lerp(lookTarget, 1 - Math.exp(-4.2 * dt));
+    s.look.lerp(lookTarget, 1 - Math.exp(-8 * dt));
     camera.lookAt(s.look);
   });
   return null;
@@ -386,6 +396,7 @@ export default function WorkScene({ projects, active, onSelect, onOpenCaseStudy,
   // Stored in a ref (scroll never re-renders); only the active name
   // changes state, once per laptop.
   const progressRef = useRef(reduced ? 0.3 : 0);
+  const lastIdxRef = useRef(active);
   useEffect(() => {
     const el = track.current;
     if (!el || reduced) return undefined;
@@ -398,10 +409,11 @@ export default function WorkScene({ projects, active, onSelect, onOpenCaseStudy,
       const p = clamp01(-rect.top / travel);
       progressRef.current = p;
       const idx = activeIndexAt(p);
-      setActiveIdx((prev) => {
-        if (prev !== idx) onSelect(idx);
-        return idx;
-      });
+      if (idx !== lastIdxRef.current) {
+        lastIdxRef.current = idx;
+        setActiveIdx(idx);
+        onSelect(idx);
+      }
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
     update();
@@ -414,10 +426,10 @@ export default function WorkScene({ projects, active, onSelect, onOpenCaseStudy,
     };
   }, [reduced, onSelect]);
 
-  const xs = [-3.95, -1.98, 0, 1.98, 3.95];
+  const xs = [-4.3, -2.15, 0, 2.15, 4.3];
   const baseZs = [0.88, 0.24, -0.04, 0.24, 0.88]; // arc: ends closer, real depth
   const rots = [0.42, 0.18, 0, -0.18, -0.42];
-  const pick = (i) => { setActiveIdx(i); onSelect(i); };
+  const pick = (i) => { lastIdxRef.current = i; setActiveIdx(i); onSelect(i); };
 
   return (
     <div
@@ -432,13 +444,13 @@ export default function WorkScene({ projects, active, onSelect, onOpenCaseStudy,
         >
           <Canvas
             shadows
-            dpr={[1, 1.6]}
+            dpr={[1, 1.5]}
             frameloop={visible ? 'always' : 'never'}
             gl={{ antialias: true, powerPreference: 'high-performance' }}
-            camera={{ position: [-4.4, 5.2, 15], fov: 38, near: 0.1, far: 80 }}
+            camera={{ position: [-3.6, 4.6, 12.4], fov: 38, near: 0.1, far: 80 }}
           >
             <color attach="background" args={['#0A0C10']} />
-            <fog attach="fog" args={['#0A0C10', 13, 26]} />
+            <fog attach="fog" args={['#0A0C10', 13, 30]} />
             <CameraRig progressRef={progressRef} reduced={reduced} xs={xs} />
             <EnvLight />
             <ambientLight intensity={0.5} />
@@ -446,7 +458,7 @@ export default function WorkScene({ projects, active, onSelect, onOpenCaseStudy,
               position={[4, 8, 6]}
               intensity={2.7}
               castShadow
-              shadow-mapSize={[2048, 2048]}
+              shadow-mapSize={[1024, 1024]}
               shadow-radius={10}
               shadow-bias={-0.0002}
             />
@@ -464,7 +476,6 @@ export default function WorkScene({ projects, active, onSelect, onOpenCaseStudy,
                   x={xs[i]}
                   baseZ={baseZs[i]}
                   rotY={rots[i]}
-                  active={activeIdx === i}
                   onSelect={() => pick(i)}
                   progressRef={progressRef}
                 />
