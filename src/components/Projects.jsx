@@ -4,6 +4,7 @@ import { GithubIcon } from './Icons';
 import { useLanguage } from '../i18n/useLanguage';
 // The case-study modal only matters after a click; keep it out of the entry chunk.
 const CaseStudyModal = lazy(() => import('./CaseStudyModal'));
+const WorkScene = lazy(() => import('./WorkScene'));
 import ProjectShot from './ProjectShot';
 import freshCartShot from '../assets/1-freshcart-new.png?format=webp&quality=82';
 import spheraShot from '../assets/2-sphera.png?format=webp&quality=82';
@@ -20,6 +21,7 @@ import {
 export default function Projects() {
   const { t, data: portfolioData } = useLanguage();
   const [selectedCaseStudyId, setSelectedCaseStudyId] = useState(null);
+  const [activeProject, setActiveProject] = useState(0);
 
   const byId = (id) => portfolioData.projects.find(p => p.id === id);
   const spheraProject = byId("sphera-social");
@@ -58,6 +60,17 @@ export default function Projects() {
             </div>
           </div>
         </div>
+
+        {/* Work 3D pilot scene (branch work-3d-pilot) */}
+        <Suspense fallback={<div className="mb-14 sm:mb-20 rounded-3xl border border-line-strong bg-[#0A0C10]" style={{ height: 'min(78vh, 640px)', minHeight: 420 }} />}>
+          <WorkScene
+            projects={[spheraProject, freshCartProject, babyZoneProject, nutriPlanProject, lensStudioProject]}
+            active={activeProject}
+            onSelect={setActiveProject}
+            onOpenCaseStudy={setSelectedCaseStudyId}
+            caseStudyLabel={t('caseStudy')}
+          />
+        </Suspense>
 
         {/* Project 01: Sphera Social */}
         <div className="reveal mb-14 sm:mb-20 rounded-3xl bg-surface-1 border border-line-strong p-3.5 sm:p-8 lg:p-10 shadow-card-lg relative overflow-hidden text-start">
