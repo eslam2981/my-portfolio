@@ -1,10 +1,14 @@
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { loadRobot } from '../robot/useRobot';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { tuneMaterials } from '../robot/materials';
+import {
+  ENTER_END, LAPTOP_END, clamp01, seg, presentAmount, activeIndexAt, progressForLaptop,
+} from './workSequence';
 import spheraShot from '../assets/2-sphera.png';
 import freshCartShot from '../assets/1-freshcart-new.png';
 import babyZoneShot from '../assets/3-babyzone.png';
@@ -12,43 +16,35 @@ import nutriPlanShot from '../assets/4-nutriplan.png';
 import lensStudioShot from '../assets/5-lensstudio.png';
 
 /**
- * Work pilot (branch work-3d-pilot), rebuilt per Soly's scroll direction:
- * the scene is FULL-BLEED — no box, no frame, the desk extends past every
- * edge of the viewport so its end is never visible at any scroll phase or
- * camera angle. The section pins for a two-stage scroll sequence:
- *   stage 1 (enter)  — a cinematic camera move into the studio;
- *   stage 2 (laptops)— the laptops themselves slide forward on the desk
- *                      and present one by one as you scroll;
- *   exit             — after the last laptop the camera angle settles
- *                      back and up, and the scene releases to the cards.
- * Scrolling back up reverses the whole sequence exactly. Content below
- * is untouched; the name card (right, active lit) opens the existing
- * case study. No description/features inside the scene.
+ * Work pilot (branch work-3d-pilot).
+ *
+ * A real place, not an endless floor: a walnut desk as a piece of
+ * furniture — thick top with a front edge, apron rails, metal legs
+ * standing on a studio floor — with the robot presenting behind it
+ * and the five project laptops sitting on its surface. The scene is
+ * full-bleed (no box/frame confining it) and the camera sees the
+ * whole desk; its side ends sit inside the frame, never cropped
+ * badly, at every scroll phase.
+ *
+ * Scroll sequence (pinned, two stages, exactly reversible):
+ *   stage 1 — entering, a cinematic camera move into the studio;
+ *   stage 2 — the laptops themselves slide forward on the desk and
+ *             present one by one, in order, each exactly once;
+ *   exit    — after the last laptop returns, the camera angle
+ *             settles back/up and the scene releases to the cards.
+ *
+ * One smoothed progress value drives camera, laptops, robot and the
+ * name card together (see workSequence.js). Earlier builds damped
+ * each of those separately, so they drifted out of sync — laptops
+ * skipped, repeated, confused. Now every pose is a pure function of
+ * the same value: deterministic down and back up, no lag, no crash.
+ * Content below is untouched; no description/features in the scene.
  */
 
 const SHOTS = [spheraShot, freshCartShot, babyZoneShot, nutriPlanShot, lensStudioShot];
 const LIME = '#CEFF00';
-
-// Scroll-sequence phases over the pinned track (0..1).
-const ENTER_END = 0.16; // camera flies in
-const LAPTOP_END = 0.84; // five laptops present one by one
-// 0.84..1 = exit: camera angle settles back/up, scene releases.
-const clamp01 = (v) => Math.min(1, Math.max(0, v));
-const smooth = (t) => { const c = clamp01(t); return c * c * c * (c * (c * 6 - 15) + 10); };
-const seg = (p, a, b) => smooth((p - a) / (b - a));
-/** How presented laptop i is (0 resting in the arc, 1 slid forward). */
-function presentAmount(p, i) {
-  const seq = clamp01((p - ENTER_END) / (LAPTOP_END - ENTER_END)) * 5; // 0..5
-  const local = seq - i; // this laptop's slot
-  if (local <= 0) return 0;
-  if (i === 4) return smooth(local / 0.4) * (1 - seg(p, LAPTOP_END + 0.04, 0.98));
-  // rise, hold while it is the focus, slide back as the next one comes
-  return smooth(local / 0.34) * (1 - smooth((local - 0.92) / 0.34));
-}
-function activeIndexAt(p) {
-  const seq = clamp01((p - ENTER_END) / (LAPTOP_END - ENTER_END)) * 5;
-  return Math.min(4, Math.max(0, Math.floor(seq + 0.1)));
-}
+const DESK_TOP = 0; // laptops and robot contact live on this surface
+const FLOOR_Y = -2.56;
 
 // Soft radial sprite texture for glows/contact shadows — no hard edges.
 let glowTex = null;
@@ -67,6 +63,54 @@ function radialTexture() {
   ctx.fillRect(0, 0, 256, 256);
   glowTex = new THREE.CanvasTexture(c);
   return glowTex;
+}
+
+// Procedural walnut veneer for the desktop — grain streaks and a few
+// soft knots, deterministic so it looks the same on every load.
+let woodTex = null;
+function walnutTexture() {
+  if (woodTex) return woodTex;
+  const c = document.createElement('canvas');
+  c.width = 1024;
+  c.height = 512;
+  const ctx = c.getContext('2d');
+  const base = ctx.createLinearGradient(0, 0, 0, 512);
+  base.addColorStop(0, '#4a3320');
+  base.addColorStop(0.5, '#3e2b1b');
+  base.addColorStop(1, '#45301e');
+  ctx.fillStyle = base;
+  ctx.fillRect(0, 0, 1024, 512);
+  let seed = 7;
+  const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  for (let i = 0; i < 340; i += 1) {
+    const y = rand() * 512;
+    const dark = rand() > 0.42;
+    ctx.strokeStyle = dark
+      ? `rgba(24,14,7,${0.03 + rand() * 0.09})`
+      : `rgba(146,104,64,${0.04 + rand() * 0.1})`;
+    ctx.lineWidth = 0.6 + rand() * 2.4;
+    ctx.beginPath();
+    for (let x = 0; x <= 1024; x += 32) {
+      const yy = y + Math.sin(x * 0.008 + i) * 3 + Math.sin(x * 0.03 + i * 2.7) * 1.2;
+      if (x === 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
+    }
+    ctx.stroke();
+  }
+  for (let i = 0; i < 7; i += 1) {
+    const x = 90 + rand() * 844;
+    const y = 50 + rand() * 412;
+    for (let r = 16; r > 2; r -= 3.5) {
+      ctx.strokeStyle = `rgba(26,15,8,${0.05 + (16 - r) * 0.012})`;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.ellipse(x, y, r * 2.1, r, 0.12, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
+  woodTex = new THREE.CanvasTexture(c);
+  woodTex.colorSpace = THREE.SRGBColorSpace;
+  woodTex.anisotropy = 8;
+  return woodTex;
 }
 
 // Blender-modeled laptop (rounded body, hinge, full keyboard, trackpad,
@@ -88,8 +132,41 @@ function loadLaptop() {
   return laptopPromise;
 }
 
-function Laptop({ shot, index, x, baseZ, rotY, onSelect, progressRef }) {
+/**
+ * The single clock of the sequence. Raw scroll progress is damped
+ * once, here, and every consumer reads the same smoothed value in
+ * the same frame (this component mounts first inside the Canvas).
+ * The name card lights from the same value, so card, camera and
+ * laptops can never disagree about which laptop is presenting.
+ */
+function SequenceDriver({ progressRef, smoothRef, reduced, onActive }) {
+  const state = useRef({ started: false, lastActive: -1 });
+  useFrame((_, rawDt) => {
+    const dt = Math.min(rawDt, 0.1);
+    const target = clamp01(progressRef.current);
+    if (!state.current.started || reduced) {
+      // First frame (e.g. refresh mid-section): start exactly where
+      // the scroll is — never sweep through laptops to catch up.
+      smoothRef.current = target;
+      state.current.started = true;
+    } else {
+      const diff = target - smoothRef.current;
+      smoothRef.current = Math.abs(diff) < 0.0004
+        ? target
+        : smoothRef.current + diff * (1 - Math.exp(-12 * dt));
+    }
+    const idx = activeIndexAt(smoothRef.current);
+    if (idx !== state.current.lastActive) {
+      state.current.lastActive = idx;
+      onActive(idx);
+    }
+  });
+  return null;
+}
+
+function Laptop({ shot, index, x, baseZ, rotY, onSelect, smoothRef }) {
   const group = useRef();
+  const glow = useRef();
   const [model, setModel] = useState(null);
   const tex = useLoader(THREE.TextureLoader, shot);
   useEffect(() => {
@@ -124,33 +201,31 @@ function Laptop({ shot, index, x, baseZ, rotY, onSelect, progressRef }) {
     return () => { alive = false; };
   }, [tex]);
 
-  const glow = useRef();
-  useFrame((_, dt) => {
+  useFrame(() => {
     const g = group.current;
     if (!g) return;
-    // The laptop itself moves with the scroll: slides forward on the desk
-    // toward the visitor and toward centre while it is being presented,
-    // then slides back into the arc. It never leaves the desk surface.
-    const a = presentAmount(progressRef.current, index);
-    const k = 1 - Math.exp(-9 * dt);
-    g.position.x += ((x * (1 - a * 0.42)) - g.position.x) * k;
-    g.position.z += ((baseZ + a * 1.5) - g.position.z) * k;
-    g.position.y += (0 - g.position.y) * k;
-    g.rotation.y += ((rotY * (1 - a * 0.72)) - g.rotation.y) * k;
-    if (glow.current) glow.current.material.opacity = a * 0.17;
+    // Pose is a pure function of the shared progress: the laptop
+    // slides forward on the desk toward the visitor and centre
+    // while presented, then slides back into the arc. It never
+    // leaves the desktop surface, and scrolling back up retraces
+    // the exact same path.
+    const a = presentAmount(smoothRef.current, index);
+    g.position.set(x * (1 - a * 0.45), DESK_TOP, baseZ + a * 1.25);
+    g.rotation.y = rotY * (1 - a * 0.75);
+    if (glow.current) glow.current.material.opacity = a * 0.16;
   });
 
   return (
     <group
       ref={group}
-      position={[x, 0, baseZ]}
+      position={[x, DESK_TOP, baseZ]}
       rotation={[0, rotY, 0]}
       onClick={(e) => { e.stopPropagation(); onSelect(); }}
       onPointerOver={(e) => { e.stopPropagation(); document.body.style.cursor = 'pointer'; }}
       onPointerOut={() => { document.body.style.cursor = ''; }}
     >
       {model && (
-        <group scale={3.08} position={[0, 0, 0.18]}>
+        <group scale={3.15} position={[0, 0, 0.18]}>
           <primitive object={model} />
         </group>
       )}
@@ -162,21 +237,22 @@ function Laptop({ shot, index, x, baseZ, rotY, onSelect, progressRef }) {
           blending={THREE.AdditiveBlending} depthWrite={false}
         />
       </mesh>
-      {/* soft radial contact shadow — no hard rectangle */}
+      {/* soft radial contact shadow on the desktop — no hard rectangle */}
       <mesh position={[0, 0.012, 0.4]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[2.7, 2.0]} />
         <meshBasicMaterial
-          map={radialTexture()} color="#000000" transparent opacity={0.78} depthWrite={false}
+          map={radialTexture()} color="#000000" transparent opacity={0.72} depthWrite={false}
         />
       </mesh>
     </group>
   );
 }
 
-function Robot({ reduced, progressRef, xs }) {
+function Robot({ reduced, smoothRef, xs }) {
   const [root, setRoot] = useState(null);
   const mixer = useRef(null);
   const group = useRef();
+  const shadow = useRef();
 
   useEffect(() => {
     let alive = true;
@@ -216,73 +292,140 @@ function Robot({ reduced, progressRef, xs }) {
 
   useFrame((state, dt) => {
     mixer.current?.update(dt);
-    if (group.current && !reduced) {
-      const t = state.clock.elapsedTime;
-      group.current.position.y = 0.5 + Math.sin(t * 1.05) * 0.045;
-      // presenter sway — alive, but always facing the visitor
-      group.current.rotation.y = Math.sin(t * 0.32) * 0.055;
-      // presenter step: drifts opposite the laptop being presented
-      const p = progressRef.current;
-      const focusX = xs[activeIndexAt(p)] * presentAmount(p, activeIndexAt(p));
-      group.current.position.x += ((-focusX * 0.16) - group.current.position.x) * (1 - Math.exp(-3 * dt));
-      group.current.rotation.z = Math.sin(t * 0.45 + 1) * 0.012;
-    }
+    if (!group.current) return;
+    const t = state.clock.elapsedTime;
+    const p = smoothRef.current;
+    const idx = activeIndexAt(p);
+    const focusX = xs[idx] * presentAmount(p, idx);
+    // Presenter step: drifts opposite the laptop being presented,
+    // from the same shared progress as everything else.
+    group.current.position.x = -focusX * 0.14;
+    group.current.position.y = reduced ? 0.55 : 0.55 + Math.sin(t * 1.05) * 0.045;
+    group.current.rotation.y = reduced ? 0 : Math.sin(t * 0.32) * 0.055;
+    group.current.rotation.z = reduced ? 0 : Math.sin(t * 0.45 + 1) * 0.012;
+    if (shadow.current) shadow.current.position.x = group.current.position.x;
   });
 
   if (!root) return null;
   return (
-    <group ref={group} position={[0, 0.5, -2.1]}>
-      <primitive object={root} />
-      {/* dark contact shadow under the hover — no lime pool */}
-      <mesh position={[0, -0.48, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+    <>
+      <group ref={group} position={[0, 0.55, -1.95]}>
+        <primitive object={root} />
+      </group>
+      {/* dark contact shadow on the desktop under the hover — no lime pool */}
+      <mesh ref={shadow} position={[0, DESK_TOP + 0.015, -1.95]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[3.0, 3.0]} />
         <meshBasicMaterial
           map={radialTexture()} color="#000000" transparent opacity={0.55} depthWrite={false}
         />
       </mesh>
-    </group>
+    </>
   );
 }
 
+/**
+ * The desk as a real piece of furniture in a real place: walnut top
+ * with thickness and a front edge, apron rails, black metal legs
+ * with feet and stretchers, standing on a studio floor that fogs
+ * into the backdrop. Laptops and robot sit ON the desktop surface.
+ */
 function Desk({ xs }) {
+  const topGeo = useMemo(() => new RoundedBoxGeometry(12.4, 0.3, 5.8, 3, 0.055), []);
+  const legGeo = useMemo(() => new RoundedBoxGeometry(0.22, 2.26, 0.22, 2, 0.03), []);
+  const wood = useMemo(() => walnutTexture(), []);
+  const legXs = [-5.75, 5.75];
+  const legZs = [2.45, -2.25];
   return (
     <group>
-      {/* Endless desk: extends far past every viewport edge and fogs into
-          the background, so no desk end, horizon line or scene edge is
-          EVER visible at any scroll phase or camera angle (Soly's bug
-          reports). Satin finish — soft reflections, no specular blob. */}
-      <mesh position={[0, -0.16, 6]} receiveShadow>
-        <boxGeometry args={[80, 0.32, 44]} />
-        <meshStandardMaterial
-          color="#1a2338" metalness={0.5} roughness={0.34} envMapIntensity={1.1}
-        />
+      {/* studio floor — the desk stands on it, horizon fogged away */}
+      <mesh position={[0, FLOOR_Y, 4]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[90, 60]} />
+        <meshStandardMaterial color="#0b0e15" metalness={0.1} roughness={0.92} envMapIntensity={0.35} />
       </mesh>
-      {/* broad soft light pool on the desk top — the table surface must
-          read clearly so laptops/robot sit ON it, never float in air;
-          it fades out long before any desk edge (none is ever visible) */}
-      <mesh position={[0, 0.004, 1.1]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[16, 8]} />
+      {/* soft light pool on the floor under the desk */}
+      <mesh position={[0, FLOOR_Y + 0.01, 0.6]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[19, 10]} />
         <meshBasicMaterial
-          map={radialTexture()} color="#4a669c" transparent opacity={0.2}
+          map={radialTexture()} color="#2e3c58" transparent opacity={0.22}
           blending={THREE.AdditiveBlending} depthWrite={false}
         />
       </mesh>
-      {/* screen-light streaks reflected on the desk */}
+
+      {/* desktop slab: real thickness, front edge, side ends */}
+      <mesh geometry={topGeo} position={[0, -0.15, 0.1]} castShadow receiveShadow>
+        <meshStandardMaterial color="#17120d" metalness={0.05} roughness={0.5} envMapIntensity={0.6} />
+      </mesh>
+      {/* walnut veneer surface the laptops actually sit on */}
+      <mesh position={[0, 0.002, 0.1]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[12.28, 5.68]} />
+        <meshStandardMaterial
+          map={wood} metalness={0.02} roughness={0.46} envMapIntensity={0.75}
+        />
+      </mesh>
+      {/* warm sheen across the desktop so the surface reads clearly */}
+      <mesh position={[0, 0.006, 0.7]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[13, 6]} />
+        <meshBasicMaterial
+          map={radialTexture()} color="#8a6a44" transparent opacity={0.13}
+          blending={THREE.AdditiveBlending} depthWrite={false}
+        />
+      </mesh>
+      {/* screen-light streaks reflected on the desktop */}
       {xs.map((x) => (
-        <mesh key={x} position={[x, 0.006, 1.55]} rotation={[-Math.PI / 2, 0, 0]}>
-          <planeGeometry args={[1.55, 2.1]} />
+        <mesh key={x} position={[x, 0.008, 1.95]} rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[1.5, 2.0]} />
           <meshBasicMaterial
-            map={radialTexture()} color="#9db8e8" transparent opacity={0.14}
+            map={radialTexture()} color="#aebfe0" transparent opacity={0.1}
             blending={THREE.AdditiveBlending} depthWrite={false}
           />
         </mesh>
       ))}
+
+      {/* apron rails under the top */}
+      <mesh position={[0, -0.5, 2.55]} castShadow>
+        <boxGeometry args={[11.5, 0.4, 0.18]} />
+        <meshStandardMaterial color="#1b1916" metalness={0.45} roughness={0.55} envMapIntensity={0.7} />
+      </mesh>
+      <mesh position={[0, -0.5, -2.35]} castShadow>
+        <boxGeometry args={[11.5, 0.4, 0.18]} />
+        <meshStandardMaterial color="#1b1916" metalness={0.45} roughness={0.55} envMapIntensity={0.7} />
+      </mesh>
+      {legXs.map((x) => (
+        <mesh key={`apron-${x}`} position={[x, -0.5, 0.1]} castShadow>
+          <boxGeometry args={[0.18, 0.4, 4.72]} />
+          <meshStandardMaterial color="#1b1916" metalness={0.45} roughness={0.55} envMapIntensity={0.7} />
+        </mesh>
+      ))}
+
+      {/* legs, feet, stretchers, back crossbar */}
+      {legXs.map((x) => legZs.map((z) => (
+        <group key={`leg-${x}-${z}`}>
+          <mesh geometry={legGeo} position={[x, -1.43, z]} castShadow>
+            <meshStandardMaterial color="#14161a" metalness={0.72} roughness={0.42} envMapIntensity={0.9} />
+          </mesh>
+          <mesh position={[x, FLOOR_Y + 0.035, z]} castShadow>
+            <boxGeometry args={[0.36, 0.07, 0.36]} />
+            <meshStandardMaterial color="#101216" metalness={0.6} roughness={0.5} envMapIntensity={0.7} />
+          </mesh>
+        </group>
+      )))}
+      {legXs.map((x) => (
+        <mesh key={`stretcher-${x}`} position={[x, -2.08, 0.1]} castShadow>
+          <boxGeometry args={[0.12, 0.14, 4.7]} />
+          <meshStandardMaterial color="#14161a" metalness={0.72} roughness={0.42} envMapIntensity={0.9} />
+        </mesh>
+      ))}
+      <mesh position={[0, -1.92, -2.25]} castShadow>
+        <boxGeometry args={[11.5, 0.16, 0.12]} />
+        <meshStandardMaterial color="#14161a" metalness={0.72} roughness={0.42} envMapIntensity={0.9} />
+      </mesh>
+
       {/* soft halo behind the robot — pure radial gradient, alpha reaches
           zero well inside the plane, so no rectangular edge can show */}
-      <mesh position={[0, 2.4, -5.4]}>
+      <mesh position={[0, 2.6, -5.4]}>
         <planeGeometry args={[16, 16]} />
         <meshBasicMaterial
-          map={radialTexture()} color="#2c3d55" transparent opacity={0.3}
+          map={radialTexture()} color="#2c3d55" transparent opacity={0.28}
           blending={THREE.AdditiveBlending} depthWrite={false}
         />
       </mesh>
@@ -297,7 +440,7 @@ function EnvLight() {
     const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     // eslint-disable-next-line react-hooks/immutability
     scene.environment = env;
-     
+
     scene.environmentIntensity = 0.42;
     return () => { scene.environment = null; env.dispose(); pmrem.dispose(); };
   }, [gl, scene]);
@@ -305,67 +448,63 @@ function EnvLight() {
 }
 
 /**
- * Two-stage cinematic camera (Soly: professional movement that fits the
- * moment). Stage 1 — entering the pinned section, the camera sweeps in
- * from wide/high/side and settles frontal. Stage 2 — while the laptops
- * present one by one, the camera makes a slow tracking dolly that
- * follows the presented laptop with a gentle push-in. Exit — after the
- * last laptop, the angle settles back and up as the scene releases.
- * A whisper of living drift + pointer parallax keeps it alive with no
- * scroll; everything is damped per frame (no shake, no lag), and
- * reduced-motion pins the settled frontal framing.
+ * Professional camera that fits the moment, driven by the same
+ * shared progress as the laptops: a cinematic sweep in from
+ * wide/high/side, a slow tracking dolly that follows the presented
+ * laptop with a gentle push-in while it holds, then a settle
+ * back/up as the scene releases. A whisper of living drift and
+ * pointer parallax keeps it alive with no scroll; the whole desk
+ * stays in frame at the settled framing.
  */
-function CameraRig({ progressRef, reduced, xs }) {
+function CameraRig({ smoothRef, reduced, xs }) {
   const { camera, size } = useThree();
-  const smooth = useRef({ p: 0, px: 0, py: 0, look: new THREE.Vector3(0, 1, -0.4) });
+  const pointer = useRef({ x: 0, y: 0 });
 
   useEffect(() => {
     const aspect = size.width / Math.max(size.height, 1);
     // eslint-disable-next-line react-hooks/immutability
-    camera.fov = aspect < 1 ? 52 : 38;
+    camera.fov = aspect < 1 ? 54 : 38;
     camera.updateProjectionMatrix();
   }, [camera, size]);
 
-  useFrame((state, dt) => {
+  useFrame((state, rawDt) => {
+    const dt = Math.min(rawDt, 0.1);
     const aspect = size.width / Math.max(size.height, 1);
     const mobile = aspect < 1;
-    const s = smooth.current;
-    const target = reduced ? 0.3 : progressRef.current;
-    s.p += (target - s.p) * (1 - Math.exp(-8 * dt));
-    const p = clamp01(s.p);
+    const p = clamp01(smoothRef.current);
 
-    const enter = seg(p, 0, ENTER_END); // 0 wide/side -> 1 settled
-    const exit = seg(p, LAPTOP_END, 1); // 0 -> 1 pulled back/up
+    const enter = seg(p, 0, ENTER_END);
+    const exit = seg(p, LAPTOP_END, 1);
     const idx = activeIndexAt(p);
-    const focusX = xs[idx] * presentAmount(p, idx);
+    const present = presentAmount(p, idx);
+    const focusX = xs[idx] * present;
 
     const t = state.clock.elapsedTime;
     const drift = reduced ? 0 : 1;
-    const idleX = Math.sin(t * 0.13) * 0.22 * drift;
-    const idleY = Math.sin(t * 0.1 + 1.3) * 0.07 * drift;
-    const idleZ = Math.sin(t * 0.16 + 0.6) * 0.2 * drift;
-    s.px += ((reduced ? 0 : state.pointer.x) - s.px) * (1 - Math.exp(-2.4 * dt));
-    s.py += ((reduced ? 0 : state.pointer.y) - s.py) * (1 - Math.exp(-2.4 * dt));
+    const idleX = Math.sin(t * 0.13) * 0.14 * drift;
+    const idleY = Math.sin(t * 0.1 + 1.3) * 0.05 * drift;
+    const idleZ = Math.sin(t * 0.16 + 0.6) * 0.13 * drift;
+    const pk = 1 - Math.exp(-2.6 * dt);
+    pointer.current.x += ((reduced ? 0 : state.pointer.x) - pointer.current.x) * pk;
+    pointer.current.y += ((reduced ? 0 : state.pointer.y) - pointer.current.y) * pk;
 
-    const baseZ = mobile ? 15.5 : 11.7;
-    const baseY = mobile ? 5.6 : 3.95;
+    const baseZ = mobile ? 16.8 : 13.4;
+    const baseY = mobile ? 6.4 : 4.6;
     camera.position.set(
-      // enter from the side, track the presented laptop, exit to the
-      // other side — one continuous professional move
-      (1 - enter) * (mobile ? -2.2 : -4.4)
-        + focusX * 0.22 * enter * (1 - exit)
-        + exit * (mobile ? 1.6 : 3.2)
-        + idleX + s.px * 0.4,
-      baseY + (1 - enter) * 1.7 - enter * 0.35 + exit * 1.5 + idleY + s.py * 0.18,
-      baseZ + (1 - enter) * 2.6 - enter * 0.9 + exit * 2.4 + idleZ,
+      (1 - enter) * (mobile ? -3.0 : -5.2)
+        + focusX * 0.12 * enter * (1 - exit)
+        + exit * (mobile ? 2.0 : 3.2)
+        + idleX + pointer.current.x * 0.35,
+      baseY + (1 - enter) * (mobile ? 2.4 : 1.9) + exit * (mobile ? 1.6 : 1.3)
+        + idleY + pointer.current.y * 0.16,
+      baseZ + (1 - enter) * (mobile ? 4.0 : 3.6) - present * 0.3 * enter * (1 - exit)
+        + exit * (mobile ? 3.0 : 2.6) + idleZ,
     );
-    const lookTarget = new THREE.Vector3(
-      focusX * 0.3 * enter * (1 - exit) + s.px * 0.15,
-      1.35 - exit * 0.25 + s.py * 0.08,
-      -0.3 + presentAmount(p, idx) * 0.5,
+    camera.lookAt(
+      focusX * 0.18 * enter * (1 - exit) + pointer.current.x * 0.14,
+      (mobile ? 1.0 : 0.95) - exit * 0.2 + pointer.current.y * 0.07,
+      -0.2 + present * 0.35,
     );
-    s.look.lerp(lookTarget, 1 - Math.exp(-8 * dt));
-    camera.lookAt(s.look);
   });
   return null;
 }
@@ -386,17 +525,17 @@ export default function WorkScene({ projects, active, onSelect, onOpenCaseStudy,
     if (!el) return undefined;
     const io = new IntersectionObserver(
       ([entry]) => setVisible(entry.isIntersecting),
-      { rootMargin: '160px' },
+      { rootMargin: '400px' },
     );
     io.observe(el);
     return () => io.disconnect();
   }, []);
 
-  // Pinned-track progress: 0 when the stage pins, 1 when it releases.
-  // Stored in a ref (scroll never re-renders); only the active name
-  // changes state, once per laptop.
-  const progressRef = useRef(reduced ? 0.3 : 0);
-  const lastIdxRef = useRef(active);
+  // Raw scroll progress (ref only — scrolling never re-renders) and
+  // the one smoothed value every consumer shares.
+  const initialProgress = reduced ? progressForLaptop(2) : 0;
+  const progressRef = useRef(initialProgress);
+  const smoothRef = useRef(initialProgress);
   useEffect(() => {
     const el = track.current;
     if (!el || reduced) return undefined;
@@ -406,14 +545,7 @@ export default function WorkScene({ projects, active, onSelect, onOpenCaseStudy,
       const rect = el.getBoundingClientRect();
       const vh = window.innerHeight || 1;
       const travel = Math.max(rect.height - vh, 1);
-      const p = clamp01(-rect.top / travel);
-      progressRef.current = p;
-      const idx = activeIndexAt(p);
-      if (idx !== lastIdxRef.current) {
-        lastIdxRef.current = idx;
-        setActiveIdx(idx);
-        onSelect(idx);
-      }
+      progressRef.current = clamp01(-rect.top / travel);
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
     update();
@@ -424,12 +556,33 @@ export default function WorkScene({ projects, active, onSelect, onOpenCaseStudy,
       window.removeEventListener('resize', onScroll);
       if (raf) cancelAnimationFrame(raf);
     };
-  }, [reduced, onSelect]);
+  }, [reduced]);
+
+  const handleActive = useCallback((i) => {
+    setActiveIdx(i);
+    onSelect(i);
+  }, [onSelect]);
 
   const xs = [-4.3, -2.15, 0, 2.15, 4.3];
-  const baseZs = [0.88, 0.24, -0.04, 0.24, 0.88]; // arc: ends closer, real depth
+  const baseZs = [0.72, 0.16, -0.1, 0.16, 0.72]; // arc: ends closer, real depth
   const rots = [0.42, 0.18, 0, -0.18, -0.42];
-  const pick = (i) => { lastIdxRef.current = i; setActiveIdx(i); onSelect(i); };
+
+  // Picking a name/laptop scrolls the sequence to that laptop's
+  // presentation hold — the card and the scene always agree.
+  const pick = (i) => {
+    handleActive(i);
+    if (reduced) {
+      progressRef.current = progressForLaptop(i);
+      return;
+    }
+    const el = track.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const vh = window.innerHeight || 1;
+    const travel = Math.max(rect.height - vh, 1);
+    const top = window.scrollY + rect.top + progressForLaptop(i) * travel;
+    window.scrollTo({ top, behavior: 'smooth' });
+  };
 
   return (
     <div
@@ -437,37 +590,50 @@ export default function WorkScene({ projects, active, onSelect, onOpenCaseStudy,
       className="relative w-full"
       style={{ height: reduced ? '100svh' : undefined }}
     >
-      <div className={reduced ? 'relative h-full w-full' : 'relative h-[340svh] sm:h-[380svh] w-full'}>
+      <div className={reduced ? 'relative h-full w-full' : 'relative h-[360svh] sm:h-[400svh] w-full'}>
         <div
           ref={stage}
+          data-active-index={activeIdx}
           className="sticky top-0 h-[100svh] w-full overflow-hidden bg-[#0A0C10]"
         >
           <Canvas
             shadows
-            dpr={[1, 1.5]}
+            dpr={[1, typeof window !== 'undefined' && window.innerWidth < 640 ? 1.25 : 1.5]}
             frameloop={visible ? 'always' : 'never'}
             gl={{ antialias: true, powerPreference: 'high-performance' }}
-            camera={{ position: [-3.6, 4.6, 12.4], fov: 38, near: 0.1, far: 80 }}
+            camera={{ position: [-5.2, 6.25, 16.5], fov: 38, near: 0.1, far: 90 }}
           >
             <color attach="background" args={['#0A0C10']} />
-            <fog attach="fog" args={['#0A0C10', 13, 30]} />
-            <CameraRig progressRef={progressRef} reduced={reduced} xs={xs} />
+            <fog attach="fog" args={['#0A0C10', 16, 38]} />
+            <SequenceDriver
+              progressRef={progressRef}
+              smoothRef={smoothRef}
+              reduced={reduced}
+              onActive={handleActive}
+            />
+            <CameraRig smoothRef={smoothRef} reduced={reduced} xs={xs} />
             <EnvLight />
             <ambientLight intensity={0.5} />
             <directionalLight
-              position={[4, 8, 6]}
-              intensity={2.7}
+              position={[5, 9, 7]}
+              intensity={2.6}
               castShadow
               shadow-mapSize={[1024, 1024]}
               shadow-radius={10}
               shadow-bias={-0.0002}
+              shadow-camera-left={-8.5}
+              shadow-camera-right={8.5}
+              shadow-camera-top={8}
+              shadow-camera-bottom={-5}
+              shadow-camera-near={1}
+              shadow-camera-far={28}
             />
             <pointLight position={[-6, 4, 4]} intensity={22} color="#bcd2ff" />
             <pointLight position={[0, 3.2, 3]} intensity={13} color="#ffffff" />
             <pointLight position={[0, 4.2, -3.4]} intensity={4} color="#CEFF00" />
             <Suspense fallback={null}>
               <Desk xs={xs} />
-              <Robot reduced={reduced} progressRef={progressRef} xs={xs} />
+              <Robot reduced={reduced} smoothRef={smoothRef} xs={xs} />
               {projects.map((p, i) => (
                 <Laptop
                   key={p.id}
@@ -477,7 +643,7 @@ export default function WorkScene({ projects, active, onSelect, onOpenCaseStudy,
                   baseZ={baseZs[i]}
                   rotY={rots[i]}
                   onSelect={() => pick(i)}
-                  progressRef={progressRef}
+                  smoothRef={smoothRef}
                 />
               ))}
             </Suspense>

@@ -66,7 +66,7 @@ export default function Projects() {
       {/* Work 3D scene — full-bleed pinned scroll sequence, no box/frame:
           camera enters, laptops present one by one, camera settles out.
           It lives OUTSIDE the content container so nothing confines it. */}
-      <Suspense fallback={<div className="w-full bg-[#0A0C10]" style={{ height: '340svh' }} />}>
+      <Suspense fallback={<div className="w-full bg-[#0A0C10] h-[360svh] sm:h-[400svh]" />}>
         <WorkScene
           projects={[spheraProject, freshCartProject, babyZoneProject, nutriPlanProject, lensStudioProject]}
           active={activeProject}
