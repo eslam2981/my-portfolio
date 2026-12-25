@@ -61,16 +61,22 @@ export default function Projects() {
           </div>
         </div>
 
-        {/* Work 3D pilot scene (branch work-3d-pilot) */}
-        <Suspense fallback={<div className="mb-14 sm:mb-20 rounded-3xl border border-line-strong bg-[#0A0C10]" style={{ height: 'min(78vh, 640px)', minHeight: 420 }} />}>
-          <WorkScene
-            projects={[spheraProject, freshCartProject, babyZoneProject, nutriPlanProject, lensStudioProject]}
-            active={activeProject}
-            onSelect={setActiveProject}
-            onOpenCaseStudy={setSelectedCaseStudyId}
-            caseStudyLabel={t('caseStudy')}
-          />
-        </Suspense>
+      </div>
+
+      {/* Work 3D scene — full-bleed pinned scroll sequence, no box/frame:
+          camera enters, laptops present one by one, camera settles out.
+          It lives OUTSIDE the content container so nothing confines it. */}
+      <Suspense fallback={<div className="w-full bg-[#0A0C10]" style={{ height: '340svh' }} />}>
+        <WorkScene
+          projects={[spheraProject, freshCartProject, babyZoneProject, nutriPlanProject, lensStudioProject]}
+          active={activeProject}
+          onSelect={setActiveProject}
+          onOpenCaseStudy={setSelectedCaseStudyId}
+          caseStudyLabel={t('caseStudy')}
+        />
+      </Suspense>
+
+      <div className="max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1536px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 pt-14 sm:pt-20">
 
         {/* Project 01: Sphera Social */}
         <div className="reveal mb-14 sm:mb-20 rounded-3xl bg-surface-1 border border-line-strong p-3.5 sm:p-8 lg:p-10 shadow-card-lg relative overflow-hidden text-start">
